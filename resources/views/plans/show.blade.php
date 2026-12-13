@@ -52,8 +52,8 @@
   @foreach ($m->placements as $p)
   <tr><td colspan="8" style="padding:6px 0">
     <form method="post" action="{{ route('placements.update', $p) }}" class="row-form">@csrf @method('put')
-      <input type="text" name="channel" value="{{ $p->channel }}" required aria-label="Kanaal" list="kanalen">
-      <input type="text" name="media_partner" value="{{ $p->media_partner }}" aria-label="Mediapartner" list="mediapartners">
+      <span class="combo"><input type="text" name="channel" value="{{ $p->channel }}" required aria-label="Kanaal" data-combo="kanalen" autocomplete="off"></span>
+      <span class="combo"><input type="text" name="media_partner" value="{{ $p->media_partner }}" aria-label="Mediapartner" data-combo="mediapartners" autocomplete="off"></span>
       <input type="number" name="share_pct" value="{{ (float) $p->share_pct }}" step="0.01" min="0" max="100" aria-label="Aandeel in procent">
       <input type="number" name="cpm" value="{{ $p->cpm !== null ? (float) $p->cpm : '' }}" step="0.01" min="0" aria-label="CPM">
       <input type="number" name="cpc" value="{{ $p->cpc !== null ? (float) $p->cpc : '' }}" step="0.01" min="0" aria-label="CPC">
@@ -66,8 +66,8 @@
   @endforeach
   <tr><td colspan="8" style="padding:6px 0">
     <form method="post" action="{{ route('placements.store', $m) }}" class="row-form">@csrf
-      <input type="text" name="channel" placeholder="Kies of typ kanaal" required aria-label="Nieuw kanaal" list="kanalen">
-      <input type="text" name="media_partner" placeholder="Mediapartner" aria-label="Mediapartner" list="mediapartners">
+      <span class="combo"><input type="text" name="channel" placeholder="Kies of typ kanaal" required aria-label="Nieuw kanaal" data-combo="kanalen" autocomplete="off"></span>
+      <span class="combo"><input type="text" name="media_partner" placeholder="Mediapartner" aria-label="Mediapartner" data-combo="mediapartners" autocomplete="off"></span>
       <input type="number" name="share_pct" placeholder="%" step="0.01" min="0" max="100" required aria-label="Aandeel in procent">
       <input type="number" name="cpm" placeholder="CPM" step="0.01" min="0" aria-label="CPM">
       <input type="number" name="cpc" placeholder="CPC" step="0.01" min="0" aria-label="CPC">
@@ -80,8 +80,9 @@
   <form method="post" action="{{ route('markets.destroy', $m) }}" style="margin-top:8px">@csrf @method('delete')<button class="btn danger sm">Markt {{ $m->name }} verwijderen</button></form>
 </div>
 @endforeach
-<datalist id="kanalen">@foreach (\App\Models\Placement::channelOptions() as $ch)<option value="{{ $ch }}">@endforeach</datalist>
-<datalist id="mediapartners">@foreach (\App\Models\Placement::query()->whereNotNull('media_partner')->distinct()->orderBy('media_partner')->pluck('media_partner') as $mp)<option value="{{ $mp }}">@endforeach</datalist>
+<script type="application/json" id="combo-kanalen">@json(\App\Models\Placement::channelOptions())</script>
+<script type="application/json" id="combo-mediapartners">@json(\App\Models\Placement::partnerOptions())</script>
+<script src="{{ asset('js/combo.js') }}?v=1" defer></script>
 <form method="post" action="{{ route('markets.store', $plan) }}" class="filters" style="margin-top:16px">@csrf
   <input type="text" name="name" placeholder="Nieuwe markt, bv. België" required aria-label="Nieuwe markt">
   <input type="number" name="share_pct" placeholder="% van totaal" step="0.01" min="0" max="100" required style="width:140px" aria-label="Aandeel in procent">
