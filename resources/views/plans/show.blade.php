@@ -48,7 +48,7 @@
     <button class="btn ghost sm">Bewaren</button>
   </form>
   <table>
-  <tr><th colspan="8" style="padding-left:0"><div class="row-head"><span class="w-txt">Kanaal</span><span class="w-txt">Mediapartner</span><span>Aandeel %</span><span>CPM (€)</span><span>CPC (€)</span><span>Management fee<br>per maand (€)</span><span class="w-auto">Partners</span></div></th></tr>
+  <tr><th colspan="8" style="padding-left:0"><div class="row-head"><span class="w-txt">Kanaal</span><span class="w-txt">Mediapartner</span><span>Aandeel %</span><span>CPM (€)</span><span>CPC (€)</span><span>Management fee<br>per maand (€)</span><span class="w-months">Loopt in</span><span class="w-auto">Partners</span></div></th></tr>
   @foreach ($m->placements as $p)
   <tr><td colspan="8" style="padding:6px 0">
     <form method="post" action="{{ route('placements.update', $p) }}" class="row-form">@csrf @method('put')
@@ -58,6 +58,7 @@
       <input type="number" name="cpm" value="{{ $p->cpm !== null ? (float) $p->cpm : '' }}" step="0.01" min="0" aria-label="CPM">
       <input type="number" name="cpc" value="{{ $p->cpc !== null ? (float) $p->cpc : '' }}" step="0.01" min="0" aria-label="CPC">
       <input type="number" name="management_fee" value="{{ (float) $p->management_fee }}" step="0.01" min="0" aria-label="Management fee per maand">
+      @include('plans._months', ['selected' => $p->runsAllYear() ? [] : $p->months(), 'label' => $p->monthsLabel()])
       <label class="check"><input type="checkbox" name="visible_to_partners" value="1" @checked($p->visible_to_partners)> zichtbaar</label>
       <span class="actions"><button class="btn ghost sm">Bewaren</button><button class="btn danger sm" form="del-placement-{{ $p->id }}">Verwijderen</button></span>
     </form>
@@ -72,6 +73,7 @@
       <input type="number" name="cpm" placeholder="CPM" step="0.01" min="0" aria-label="CPM">
       <input type="number" name="cpc" placeholder="CPC" step="0.01" min="0" aria-label="CPC">
       <input type="number" name="management_fee" placeholder="€ per maand" step="0.01" min="0" aria-label="Management fee per maand">
+      @include('plans._months', ['selected' => [], 'label' => 'Hele jaar'])
       <label class="check"><input type="checkbox" name="visible_to_partners" value="1"> zichtbaar</label>
       <span class="actions"><button class="btn sm">Toevoegen</button></span>
     </form>

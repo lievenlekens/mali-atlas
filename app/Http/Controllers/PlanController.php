@@ -99,7 +99,7 @@ class PlanController extends Controller
             foreach ($plan->markets as $m) {
                 $nm = $copy->markets()->create($m->only(['name', 'share_pct', 'position']));
                 foreach ($m->placements as $p) {
-                    $nm->placements()->create($p->only(['channel', 'media_partner', 'share_pct', 'cpm', 'cpc', 'management_fee', 'visible_to_partners', 'position']));
+                    $nm->placements()->create($p->only(['channel', 'media_partner', 'share_pct', 'cpm', 'cpc', 'management_fee', 'active_months', 'visible_to_partners', 'position']));
                 }
             }
 

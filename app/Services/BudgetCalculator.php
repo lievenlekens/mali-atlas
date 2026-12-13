@@ -38,16 +38,28 @@ class BudgetCalculator
             $marketBudget = $total * (float) $market->share_pct / 100;
             foreach ($market->placements as $p) {
                 $yearly = $marketBudget * (float) $p->share_pct / 100;
-                $months = array_map(fn ($pct) => round($yearly * $pct / 100, 2), $season);
+                // Alleen de maanden waarin het kanaal loopt; het seizoensgewicht wordt over die maanden herverdeeld.
+                $active = $p->months();
+                $weights = [];
+                foreach ($season as $i => $pct) {
+                    $weights[$i] = in_array($i + 1, $active, true) ? $pct : 0.0;
+                }
+                $sum = array_sum($weights);
+                if ($sum <= 0) {
+                    $weights = array_map(fn ($i) => in_array($i + 1, $active, true) ? 1.0 : 0.0, array_keys($season));
+                    $sum = array_sum($weights);
+                }
+                $months = array_map(fn ($w) => round($yearly * $w / $sum, 2), $weights);
                 $fee = (float) $p->management_fee;
-                $media = array_map(fn ($m) => round(max(0, $m - $fee), 2), $months);
+                $media = array_map(fn ($m, $i) => in_array($i + 1, $active, true) ? round(max(0, $m - $fee), 2) : 0.0, $months, array_keys($months));
                 $mediaTotal = array_sum($media);
                 $rows[] = [
                     'market' => $market,
                     'placement' => $p,
                     'yearly' => round($yearly, 2),
                     'months' => $months,
-                    'fee_total' => round($fee * 12, 2),
+                    'fee_total' => round($fee * count($active), 2),
+                    'active' => $active,
                     'media' => $media,
                     'media_total' => round($mediaTotal, 2),
                     'impressions' => $p->cpm > 0 ? (int) round($mediaTotal / (float) $p->cpm * 1000) : null,
@@ -114,7 +126,8 @@ class BudgetCalculator
             }
         }
         foreach ($this->rows() as $r) {
-            $min = min($r['months']);
+            $activeAmounts = array_values(array_filter($r['months'], fn ($v, $i) => in_array($i + 1, $r['active'], true), ARRAY_FILTER_USE_BOTH));
+            $min = $activeAmounts ? min($activeAmounts) : 0;
             if ($r['placement']->management_fee > 0 && $min < (float) $r['placement']->management_fee) {
                 $w[] = "Bij {$r['market']->name} · {$r['placement']->channel} is de management fee in sommige maanden hoger dan het maandbudget.";
             }

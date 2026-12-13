@@ -34,11 +34,40 @@ class Placement extends Model
         return $used ? ['Eerder gebruikt' => $used] : [];
     }
 
-    protected $fillable = ['channel', 'media_partner', 'share_pct', 'cpm', 'cpc', 'management_fee', 'visible_to_partners', 'position'];
+    protected $fillable = ['channel', 'media_partner', 'share_pct', 'cpm', 'cpc', 'management_fee', 'active_months', 'visible_to_partners', 'position'];
 
     protected function casts(): array
     {
-        return ['share_pct' => 'decimal:2', 'cpm' => 'decimal:2', 'cpc' => 'decimal:2', 'management_fee' => 'decimal:2', 'visible_to_partners' => 'boolean'];
+        return ['share_pct' => 'decimal:2', 'cpm' => 'decimal:2', 'cpc' => 'decimal:2', 'management_fee' => 'decimal:2', 'visible_to_partners' => 'boolean', 'active_months' => 'array'];
+    }
+
+    /** Maanden (1-12) waarin het kanaal loopt. Leeg = het hele jaar. */
+    public function months(): array
+    {
+        $m = array_values(array_unique(array_filter(array_map('intval', (array) ($this->active_months ?? [])), fn ($x) => $x >= 1 && $x <= 12)));
+        sort($m);
+
+        return $m ?: range(1, 12);
+    }
+
+    public function runsAllYear(): bool
+    {
+        return count($this->months()) === 12;
+    }
+
+    /** Korte omschrijving, bv. "apr – aug" of "jan, mrt, okt". */
+    public function monthsLabel(): string
+    {
+        $m = $this->months();
+        if (count($m) === 12) {
+            return 'Hele jaar';
+        }
+        $names = Plan::MONTHS;
+        $consecutive = $m === range($m[0], end($m));
+
+        return $consecutive && count($m) > 2
+            ? $names[$m[0] - 1].' – '.$names[end($m) - 1]
+            : implode(', ', array_map(fn ($x) => $names[$x - 1], $m));
     }
 
     public function market(): BelongsTo

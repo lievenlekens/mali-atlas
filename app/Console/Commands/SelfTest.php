@@ -89,6 +89,15 @@ class SelfTest extends Command
         $this->check('Waarschuwing als kanalen niet op 100% uitkomen', count(BudgetCalculator::for($plan->fresh())->warnings()) === 1);
         $g->update(['share_pct' => 28]);
 
+        // Kanaal dat maar een deel van het jaar loopt
+        $tt = $be->placements()->create(['channel' => 'TikTok zomer', 'share_pct' => 0, 'management_fee' => 100, 'active_months' => [4, 5, 6, 7, 8]]);
+        $tt->update(['share_pct' => 10]);
+        $row = collect(BudgetCalculator::for($plan->fresh())->rows())->first(fn ($r) => $r['placement']->id === $tt->id);
+        $this->check('Kanaal april tot augustus: niets in januari en december', $row['months'][0] == 0 && $row['months'][11] == 0);
+        $this->check('Kanaal april tot augustus: jaarbudget volledig verdeeld over die maanden', abs(array_sum($row['months']) - $row['yearly']) < 0.05);
+        $this->check('Management fee alleen in de actieve maanden', abs($row['fee_total'] - 500) < 0.01);
+        $tt->delete();
+
         // Rechten: niet gedeeld
         $plan->refresh();
         $this->check('Beheerder ziet plan', Access::canSeePlan($admin, $plan));

@@ -131,9 +131,15 @@ class PlanItemsController extends Controller
             'cpm' => 'nullable|numeric|min:0',
             'cpc' => 'nullable|numeric|min:0',
             'management_fee' => 'nullable|numeric|min:0',
+            'active_months' => 'nullable|array',
+            'active_months.*' => 'integer|between:1,12',
         ]);
         $data['management_fee'] = $data['management_fee'] ?? 0;
         $data['visible_to_partners'] = $request->boolean('visible_to_partners');
+        $months = array_values(array_unique(array_map('intval', $data['active_months'] ?? [])));
+        sort($months);
+        // Geen enkele of alle twaalf maanden aangevinkt = het hele jaar.
+        $data['active_months'] = (count($months) === 0 || count($months) === 12) ? null : $months;
 
         return $data;
     }

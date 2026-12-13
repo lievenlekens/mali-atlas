@@ -89,3 +89,16 @@ table.budget tr.total td{font-weight:600;border-top:2px solid var(--navy)}
 .combo-item mark{background:none;color:var(--navy);font-weight:600}
 .combo-free{border-top:1px solid var(--line);margin-top:6px;border-radius:0 0 7px 7px;color:var(--blue)}
 .combo-empty{padding:10px;color:var(--muted);font-size:13px}
+/* Maanden per kanaal */
+.months-pick{position:relative}
+.months-pick summary{list-style:none;cursor:pointer;width:118px;padding:9px 12px;border:1px solid #cfd5db;border-radius:8px;background:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.months-pick summary::-webkit-details-marker{display:none}
+.months-pick[open] summary{border-color:var(--blue)}
+.months-pick[open] .months-grid,.months-pick[open] .hint{position:relative}
+.months-pick[open]>div,.months-pick[open]>p{background:#fff}
+.months-pick[open]{z-index:20}
+.months-pick .months-grid{position:absolute;top:calc(100% + 4px);left:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px;padding:12px;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(1,48,71,.16);width:300px;background:#fff}
+.months-pick .months-grid label{font-weight:400;color:var(--text);display:flex;gap:6px;align-items:center;margin:0;font-size:13px}
+.months-pick .hint{display:none}
+.row-head .w-months{width:118px}
+table.budget td.off{color:#c3c9cf}
