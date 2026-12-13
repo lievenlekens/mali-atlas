@@ -6,7 +6,7 @@
 <style>body{background:#fff}.wrap{max-width:none;padding:24px}@page{size:A4 landscape;margin:12mm}@media print{.noprint{display:none}}</style>
 </head><body><main class="wrap">
 @php($F = \App\Support\Format::class)
-<div class="head"><div><span class="logo" style="color:var(--navy)">mali media group<span class="dot">.</span><small style="opacity:.7;font-size:12px;margin-left:8px">atlas</small></span>
+<div class="head"><div><span style="display:inline-flex;align-items:center;gap:10px">@include('partials.atlas-mark', ['size' => 30])<span class="logo" style="color:var(--navy)">mali media group<span class="dot">.</span><small style="opacity:.7;font-size:12px;margin-left:8px">atlas</small></span></span>
 <h1 style="margin-top:14px">{{ $plan->client->name }} · {{ $plan->name }} {{ $plan->year }}</h1>
 <p class="sub">Afgedrukt op {{ now()->format('d-m-Y') }}@if ($internal) · <strong style="color:var(--bad)">INTERNE VERSIE, niet doorsturen</strong>@endif</p></div>
 <div class="actions noprint"><button class="btn gold" onclick="window.print()">Afdrukken of bewaren als pdf</button></div></div>
