@@ -81,6 +81,6 @@ class PasswordController extends Controller
         $user->forceFill(['last_login_at' => now()])->save();
         Activity::record($request->boolean('invite') ? 'uitnodiging aanvaard' : 'wachtwoord opnieuw ingesteld');
 
-        return redirect()->route('home')->with('status', __('atlas.welcome'));
+        return redirect()->route($user->isInternal() ? 'clients.index' : 'portal.home')->with('status', __('atlas.welcome'));
     }
 }

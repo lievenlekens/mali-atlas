@@ -16,7 +16,7 @@ class SetLocale
         $user = $request->user();
         $locale = 'nl';
         if ($user && ! $user->isInternal()) {
-            $locale = $user->clients()->orderBy('clients.id')->value('language') ?: 'en';
+            $locale = $user->clients()->orderBy('clients.id')->value('language') ?: ($user->language ?: 'en');
         }
         app()->setLocale(in_array($locale, ['nl', 'fr', 'en'], true) ? $locale : 'en');
 
