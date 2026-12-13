@@ -34,11 +34,14 @@ class Placement extends Model
         return $used ? ['Eerder gebruikt' => $used] : [];
     }
 
-    protected $fillable = ['channel', 'media_partner', 'share_pct', 'cpm', 'cpc', 'management_fee', 'active_months', 'visible_to_partners', 'position'];
+    protected $fillable = ['channel', 'media_partner', 'share_pct', 'cpm', 'cpc', 'management_fee', 'booked_amount', 'invoiced_amount', 'realised_amount', 'tracked_on', 'active_months', 'visible_to_partners', 'position'];
 
     protected function casts(): array
     {
-        return ['share_pct' => 'decimal:2', 'cpm' => 'decimal:2', 'cpc' => 'decimal:2', 'management_fee' => 'decimal:2', 'visible_to_partners' => 'boolean', 'active_months' => 'array'];
+        return [
+            'share_pct' => 'decimal:2', 'cpm' => 'decimal:2', 'cpc' => 'decimal:2', 'management_fee' => 'decimal:2',
+            'booked_amount' => 'decimal:2', 'invoiced_amount' => 'decimal:2', 'realised_amount' => 'decimal:2', 'tracked_on' => 'date',
+            'visible_to_partners' => 'boolean', 'active_months' => 'array'];
     }
 
     /** Maanden (1-12) waarin het kanaal loopt. Leeg = het hele jaar. */

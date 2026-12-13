@@ -33,9 +33,37 @@
 <div class="errors" style="margin-top:20px"><strong>Controle</strong><ul>@foreach ($warnings as $w)<li>{{ $w }}</li>@endforeach</ul></div>
 @endif
 
-<div class="card" style="margin-top:20px"><h2>Budget per maand</h2>
+<div style="margin-top:20px">@include('plans._visual', ['rows' => $rows, 'amounts' => true, 'showKpis' => false])</div>
+
+<details class="card v-details" open><summary>Budget per maand (tabel)</summary>
 @include('plans._budget', ['amounts' => true, 'internal' => $internal])
+</details>
+
+@if ($internal && count($rows))
+@php($tr = $calc->tracking($rows))
+<div class="card" id="opvolging"><div class="v-head"><h2>Opvolging</h2><span class="small muted">Gepland {{ $F::eur($tr['planned']) }} · geboekt {{ $F::eur($tr['booked']) }} · gefactureerd {{ $F::eur($tr['invoiced']) }} · gerealiseerd {{ $F::eur($tr['realised']) }}</span></div>
+<p class="small muted" style="margin-top:-6px">Per kanaal het jaarbedrag. Gepland komt uit het plan. Geboekt en gefactureerd blijven intern; gerealiseerd (besteed) zien beslissers van de klant als voortgang, als het plan met bedragen gedeeld is.</p>
+<div class="track-form" style="font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)"><span>Kanaal</span><span style="text-align:right">Gepland</span><span>Geboekt (€)</span><span>Gefactureerd (€)</span><span>Gerealiseerd (€)</span><span></span></div>
+@foreach ($rows as $r)
+@php($p = $r['placement'])
+<form method="post" action="{{ route('placements.track', $p) }}" class="track-form" style="padding:8px 0;border-bottom:1px solid #f0f2f4">@csrf @method('put')
+  <span>{{ $p->channel }} <span class="small muted">· {{ $r['market']->name }}</span>@if ($p->tracked_on)<br><span class="small muted">bijgewerkt {{ $F::date($p->tracked_on) }}</span>@endif</span>
+  <span style="text-align:right;font-variant-numeric:tabular-nums"><strong>{{ $F::num($r['yearly']) }}</strong></span>
+  <input type="number" name="booked_amount" value="{{ $p->booked_amount !== null ? (float) $p->booked_amount : '' }}" step="0.01" min="0" aria-label="Geboekt {{ $p->channel }}">
+  <input type="number" name="invoiced_amount" value="{{ $p->invoiced_amount !== null ? (float) $p->invoiced_amount : '' }}" step="0.01" min="0" aria-label="Gefactureerd {{ $p->channel }}">
+  <input type="number" name="realised_amount" value="{{ $p->realised_amount !== null ? (float) $p->realised_amount : '' }}" step="0.01" min="0" aria-label="Gerealiseerd {{ $p->channel }}">
+  <button class="btn ghost sm">Bewaren</button>
+  @if ($r['yearly'] > 0)
+  <div class="t-bars" style="grid-column:1/-1">
+    @foreach ([['booked_amount', '#007BB0', 'Geboekt'], ['invoiced_amount', '#A8822E', 'Gefactureerd'], ['realised_amount', '#013047', 'Gerealiseerd']] as [$f, $c, $l])
+    @if ($p->$f !== null)<div class="t-bar" title="{{ $l }}: {{ $F::pct($p->$f / $r['yearly'] * 100) }} van gepland"><span style="width:{{ min(100, $p->$f / $r['yearly'] * 100) }}%;background:{{ $c }}"></span></div>@endif
+    @endforeach
+  </div>@endif
+</form>
+@endforeach
+<div class="v-legend" style="margin-top:12px"><span><i style="background:#007BB0"></i>Geboekt</span><span><i style="background:#A8822E"></i>Gefactureerd</span><span><i style="background:#013047"></i>Gerealiseerd</span><span>t.o.v. gepland</span></div>
 </div>
+@endif
 
 @if ($canManage)
 <div class="card"><h2>Markten en kanalen</h2>

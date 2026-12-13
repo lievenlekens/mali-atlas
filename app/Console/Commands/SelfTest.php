@@ -133,6 +133,12 @@ class SelfTest extends Command
         $this->check('Bedragen uit: ook beslisser ziet geen bedragen', ! Access::canSeeAmounts($boss, $plan->refresh()));
         $plan->forceFill(['share_budget' => true])->save();
 
+        // Opvolging: geboekt en gefactureerd blijven intern, besteed alleen voor wie bedragen ziet
+        $g->forceFill(['booked_amount' => 77777, 'invoiced_amount' => 66666, 'realised_amount' => 55555])->save();
+        $plan->load('markets.placements');
+        $t = BudgetCalculator::for($plan)->tracking();
+        $this->check('Opvolging telt geboekt, gefactureerd en gerealiseerd op', abs($t['booked'] - 77777) < 0.01 && abs($t['realised'] - 55555) < 0.01 && $t['has_realised']);
+
         // Wat er echt op het scherm komt
         $plan->tasks()->create(['title' => 'Interne taak geheim', 'visibility' => 'intern']);
         $plan->tasks()->create(['title' => 'Taak voor klant', 'visibility' => 'klant']);
@@ -146,6 +152,9 @@ class SelfTest extends Command
             $this->check("Scherm $label: geen Glenaki, commissie of management fee", $h !== null && ! str_contains($h, 'Glenaki') && ! str_contains($h, 'Management fee') && ! str_contains($h, 'Mediakost'));
             $this->check("Scherm $label: geen interne taak of beslissing", $h !== null && ! str_contains($h, 'Interne taak geheim') && ! str_contains($h, 'Interne beslissing geheim'));
         }
+        $this->check('Scherm beslisser toont besteed, maar niet geboekt of gefactureerd', str_contains($html($boss) ?? '', '55.555') && ! str_contains($html($boss) ?? '', '77.777') && ! str_contains($html($boss) ?? '', '66.666'));
+        $this->check('Scherm medewerker en partner tonen geen opvolgingsbedragen', collect([$staff, $partner])->every(fn ($u) => ! preg_match('/55\.555|77\.777|66\.666/', $html($u) ?? '')));
+        $this->check('Scherm toont de kalender', str_contains($html($staff) ?? '', 'v-cal'));
         $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
         $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));
         $this->check('Scherm partner toont alleen zichtbare kanalen', str_contains($html($partner) ?? '', 'Facebook') && ! str_contains($html($partner) ?? '', 'Google Ads'));

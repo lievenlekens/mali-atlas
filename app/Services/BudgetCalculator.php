@@ -29,6 +29,36 @@ class BudgetCalculator
     }
 
     /** Alle rijen met bedragen per maand. */
+    /** Totalen voor de opvolging: gepland, geboekt, gefactureerd, gerealiseerd. */
+    public function tracking(?array $rows = null): array
+    {
+        $rows ??= $this->rows();
+        $t = ['planned' => 0.0, 'booked' => 0.0, 'invoiced' => 0.0, 'realised' => 0.0, 'has_realised' => false];
+        foreach ($rows as $r) {
+            $p = $r['placement'];
+            $t['planned'] += $r['yearly'];
+            $t['booked'] += (float) $p->booked_amount;
+            $t['invoiced'] += (float) $p->invoiced_amount;
+            $t['realised'] += (float) $p->realised_amount;
+            $t['has_realised'] = $t['has_realised'] || $p->realised_amount !== null;
+        }
+
+        return $t;
+    }
+
+    /** Totaal per maand over alle rijen. */
+    public static function monthTotalsOf(array $rows): array
+    {
+        $m = array_fill(0, 12, 0.0);
+        foreach ($rows as $r) {
+            foreach ($r['months'] as $i => $v) {
+                $m[$i] += $v;
+            }
+        }
+
+        return $m;
+    }
+
     public function rows(): array
     {
         $total = (float) $this->plan->total_budget;
