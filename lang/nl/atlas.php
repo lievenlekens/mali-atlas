@@ -27,7 +27,7 @@ return [
     'of_total' => 'van het totaal',
     'of_year' => 'van het jaar',
     'no_rows' => 'Nog geen markten of kanalen.',
-    'fee' => 'Vergoeding',
+    'fee' => 'Management fee',
     'media_cost' => 'Mediakost',
     'password_title' => 'Wachtwoord wijzigen',
     'password_min' => 'Minstens 12 tekens.',

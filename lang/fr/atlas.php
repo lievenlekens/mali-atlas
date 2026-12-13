@@ -27,7 +27,7 @@ return [
     'of_total' => 'du total',
     'of_year' => 'de l\'année',
     'no_rows' => 'Pas encore de marchés ni de canaux.',
-    'fee' => 'Honoraires',
+    'fee' => 'Frais de gestion',
     'media_cost' => 'Coût média',
     'password_title' => 'Modifier le mot de passe',
     'password_min' => 'Au moins 12 caractères.',

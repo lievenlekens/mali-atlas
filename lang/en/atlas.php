@@ -27,7 +27,7 @@ return [
     'of_total' => 'of the total',
     'of_year' => 'of the year',
     'no_rows' => 'No markets or channels yet.',
-    'fee' => 'Fee',
+    'fee' => 'Management fee',
     'media_cost' => 'Media cost',
     'password_title' => 'Change password',
     'password_min' => 'At least 12 characters.',

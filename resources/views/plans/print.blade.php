@@ -15,6 +15,6 @@
 @include('plans._budget', ['rows' => $rows, 'amounts' => $amounts, 'internal' => $internal])
 @if ($internal)
 @php($in = $calc->internal())
-<p class="small">Intern: mediakost {{ $F::eur($in['media']) }} · vergoedingen {{ $F::eur($in['fees']) }} · commissie {{ $plan->commission_partner }} {{ $F::eur($in['commission']) }}</p>
+<p class="small">Intern: mediakost {{ $F::eur($in['media']) }} · management fees {{ $F::eur($in['fees']) }} · commissie {{ $plan->commission_partner }} {{ $F::eur($in['commission']) }}</p>
 @endif
 </main></body></html>
