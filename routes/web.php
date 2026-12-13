@@ -14,6 +14,10 @@ Route::post('/setup', [SetupController::class, 'store'])->middleware('throttle:5
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/forgot-password', [\App\Http\Controllers\PasswordController::class, 'showForgot'])->name('password.request');
+Route::post('/forgot-password', [\App\Http\Controllers\PasswordController::class, 'sendReset'])->middleware('throttle:5,10')->name('password.email');
+Route::get('/reset-password/{token}', [\App\Http\Controllers\PasswordController::class, 'showReset'])->name('password.reset');
+Route::post('/reset-password', [\App\Http\Controllers\PasswordController::class, 'reset'])->middleware('throttle:10,10')->name('password.update');
 
 Route::middleware('auth')->group(function () {
     Route::get('/', fn () => auth()->user()->isInternal() ? redirect()->route('clients.index') : redirect()->route('portal.home'))->name('home');
@@ -57,6 +61,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/gebruikers', [UserController::class, 'index'])->name('users.index');
             Route::post('/gebruikers', [UserController::class, 'store'])->name('users.store');
             Route::put('/gebruikers/{user}', [UserController::class, 'update'])->name('users.update');
+            Route::post('/gebruikers/{user}/uitnodigen', [UserController::class, 'invite'])->name('users.invite');
         });
     });
 });

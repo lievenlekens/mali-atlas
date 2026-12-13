@@ -3,7 +3,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Sign in · Atlas · Mali Media Group</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=6"></head>
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=7"></head>
 <body><div class="center"><div class="panel">
   @include('partials.atlas-logo')
   <p class="sub">Your marketing plans, budgets and agreements in one place.</p>
@@ -14,4 +14,5 @@
     <div class="field"><label class="check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label></div>
     <button class="btn gold" style="width:100%;justify-content:center">Sign in</button>
   </form>
+  <p class="small" style="margin:16px 0 0;text-align:center"><a href="{{ route('password.request') }}">Forgot your password?</a></p>
 </div></div></body></html>

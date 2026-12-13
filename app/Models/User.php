@@ -17,13 +17,13 @@ class User extends Authenticatable
         'extern' => 'Extern (klant of partner)',
     ];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'organisation'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'organisation', 'language'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed'];
+        return ['email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'invited_at' => 'datetime', 'password' => 'hashed'];
     }
 
     public function clients(): BelongsToMany
