@@ -17,11 +17,13 @@ use Illuminate\Support\Facades\DB;
  */
 class SelfTest extends Command
 {
-    protected $signature = 'atlas:selftest';
+    protected $signature = 'atlas:selftest {--stil : Alleen fouten tonen, op de foutuitvoer (voor de dagelijkse controle)}';
 
     protected $description = 'Test rechten per rol en budgetberekening (verandert niets in de database)';
 
     private int $fails = 0;
+
+    private array $failed = [];
 
     public function handle(): int
     {
@@ -32,6 +34,13 @@ class SelfTest extends Command
             DB::rollBack();
             Auth::logout();
         }
+        if ($this->option('stil')) {
+            if ($this->fails) {
+                fwrite(STDERR, "Atlas: {$this->fails} controle(s) mislukt.\n".implode("\n", $this->failed)."\n");
+            }
+
+            return $this->fails ? self::FAILURE : self::SUCCESS;
+        }
         $this->line('');
         $this->fails ? $this->error("{$this->fails} controle(s) mislukt.") : $this->info('Alle controles geslaagd.');
 
@@ -40,8 +49,13 @@ class SelfTest extends Command
 
     private function check(string $label, bool $ok): void
     {
-        $this->line(($ok ? '<info>OK  </info> ' : '<error>FOUT</error> ').$label);
-        $this->fails += $ok ? 0 : 1;
+        if (! $this->option('stil')) {
+            $this->line(($ok ? '<info>OK  </info> ' : '<error>FOUT</error> ').$label);
+        }
+        if (! $ok) {
+            $this->fails++;
+            $this->failed[] = 'FOUT '.$label;
+        }
     }
 
     private function run_(): void
