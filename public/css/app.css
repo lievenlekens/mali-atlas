@@ -78,3 +78,5 @@ table.budget tr.total td{font-weight:600;border-top:2px solid var(--navy)}
 /* kolommen kanalen: koppen en velden even breed */
 .row-form input[type=text]{width:180px}.row-form input[type=number]{width:120px}
 .row-head{gap:6px;align-items:flex-end}.row-head span{width:120px;white-space:normal;line-height:1.3}.row-head .w-txt{width:180px}.row-head .w-auto{width:auto}
+.row-form input[type=text]{width:165px}.row-form input[type=number]{width:94px}
+.row-head span{width:94px}.row-head .w-txt{width:165px}
