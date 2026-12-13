@@ -56,6 +56,6 @@ class AuthController extends Controller
         ]);
         $request->user()->forceFill(['password' => Hash::make($data['password'])])->save();
 
-        return redirect()->route('home')->with('status', 'Wachtwoord gewijzigd.');
+        return redirect()->route('home')->with('status', __('atlas.password_changed'));
     }
 }

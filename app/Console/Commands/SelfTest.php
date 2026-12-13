@@ -128,6 +128,14 @@ class SelfTest extends Command
         $this->check('Scherm partner toont alleen zichtbare kanalen', str_contains($html($partner) ?? '', 'Facebook') && ! str_contains($html($partner) ?? '', 'Google Ads'));
         $this->check('Scherm partner toont geen klant-beslissingen', ! str_contains($html($partner) ?? '', 'Gedeelde beslissing'));
         $this->check('Scherm vreemde klant: geweigerd', $html($stranger) === null);
+        $client->update(['language' => 'fr']);
+        $fr = $html($boss) ?? '';
+        $this->check('Franstalige klant ziet het plan in het Frans', str_contains($fr, 'Budget par mois') && str_contains($fr, 'Marché'));
+        $client->update(['language' => 'en']);
+        $en = $html($staff) ?? '';
+        $this->check('Engelstalige klant ziet het plan in het Engels, zonder interne kolommen', str_contains($en, 'Calendar') && ! str_contains($en, 'Media cost') && ! str_contains($en, 'Fee'));
+        $client->update(['language' => 'nl']);
+        app()->setLocale('nl');
         $plan->forceFill(['shared_at' => null])->save();
         $this->check('Na stoppen met delen: beslisser geweigerd', $html($boss) === null);
     }
