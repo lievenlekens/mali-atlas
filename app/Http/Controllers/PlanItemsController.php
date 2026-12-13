@@ -64,6 +64,22 @@ class PlanItemsController extends Controller
         return back()->with('status', 'Kanaal bewaard.');
     }
 
+    /** Opvolging: geboekt, gefactureerd en gerealiseerd (alleen intern te bewerken). */
+    public function trackPlacement(Request $request, Placement $placement)
+    {
+        $plan = $placement->market->plan;
+        $this->manage($request, $plan);
+        $data = $request->validate([
+            'booked_amount' => 'nullable|numeric|min:0|max:99999999',
+            'invoiced_amount' => 'nullable|numeric|min:0|max:99999999',
+            'realised_amount' => 'nullable|numeric|min:0|max:99999999',
+        ]);
+        $placement->forceFill($data + ['tracked_on' => now()->toDateString()])->save();
+        Activity::record('opvolging bijgewerkt', $plan, details: $placement->channel.': geboekt '.($data['booked_amount'] ?? '–').', gefactureerd '.($data['invoiced_amount'] ?? '–').', gerealiseerd '.($data['realised_amount'] ?? '–'));
+
+        return back()->with('status', 'Opvolging bewaard.')->withFragment('opvolging');
+    }
+
     public function destroyPlacement(Request $request, Placement $placement)
     {
         $plan = $placement->market->plan;

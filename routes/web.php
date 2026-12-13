@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/markten/{market}', [PlanItemsController::class, 'destroyMarket'])->name('markets.destroy');
         Route::post('/markten/{market}/kanalen', [PlanItemsController::class, 'storePlacement'])->name('placements.store');
         Route::put('/kanalen/{placement}', [PlanItemsController::class, 'updatePlacement'])->name('placements.update');
+        Route::put('/kanalen/{placement}/opvolging', [PlanItemsController::class, 'trackPlacement'])->name('placements.track');
         Route::delete('/kanalen/{placement}', [PlanItemsController::class, 'destroyPlacement'])->name('placements.destroy');
         Route::post('/plannen/{plan}/beslissingen', [PlanItemsController::class, 'storeDecision'])->name('decisions.store');
         Route::post('/plannen/{plan}/taken', [PlanItemsController::class, 'storeTask'])->name('tasks.store');
