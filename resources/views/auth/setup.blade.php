@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="nl"><head>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Eerste beheerder · Atlas</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=2"></head>
 <body><div class="center"><div class="panel">
-  <span class="logo">mali media group<span class="dot">.</span></span>
+  @include('partials.atlas-logo')
   <h1>Eerste beheerder</h1><p class="sub">Er is nog geen beheerder. Maak je eigen account aan; deze pagina verdwijnt daarna.</p>
   @include('partials.messages')
   <form method="post" action="{{ route('setup') }}">@csrf
