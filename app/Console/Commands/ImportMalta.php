@@ -33,7 +33,10 @@ class ImportMalta extends Command
         }
 
         DB::transaction(function () use (&$client, &$plan) {
-            $client ??= tap(new Client)->forceFill(['name' => 'Visit Malta', 'language' => 'en'])->save();
+            if (! $client) {
+                $client = (new Client)->forceFill(['name' => 'Visit Malta', 'language' => 'en']);
+                $client->save();
+            }
 
             $plan = (new Plan)->forceFill([
                 'client_id' => $client->id,
