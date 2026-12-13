@@ -25,7 +25,7 @@
   @endforeach
   @if ($internal)
   @php($in = $calc->internal())
-  <div class="stat"><div class="l">Intern: vergoeding + commissie</div><div class="n">{{ $F::eur($in['fees'] + $in['commission']) }}</div><div class="x">Nooit zichtbaar voor de klant</div></div>
+  <div class="stat"><div class="l">Intern: management fee + commissie</div><div class="n">{{ $F::eur($in['fees'] + $in['commission']) }}</div><div class="x">Nooit zichtbaar voor de klant</div></div>
   @endif
 </div>
 
@@ -39,7 +39,7 @@
 
 @if ($canManage)
 <div class="card"><h2>Markten en kanalen</h2>
-<p class="small muted">Totaalbudget → markt (%) → kanaal (%) → maand (seizoensverdeling). De managementvergoeding per maand gaat van het kanaalbudget af; de rest is mediakost, waarop CPM en CPC de verwachte views en kliks geven.</p>
+<p class="small muted">Totaalbudget → markt (%) → kanaal (%) → maand (seizoensverdeling). De management fee per maand gaat van het kanaalbudget af; de rest is mediakost, waarop CPM en CPC de verwachte views en kliks geven.</p>
 @foreach ($plan->markets as $m)
 <div class="sub-card">
   <form method="post" action="{{ route('markets.update', $m) }}" class="filters">@csrf @method('put')
@@ -48,7 +48,7 @@
     <button class="btn ghost sm">Bewaren</button>
   </form>
   <table>
-  <tr><th colspan="8" style="padding-left:0"><div class="row-head"><span class="w-txt">Kanaal</span><span class="w-txt">Mediapartner</span><span>Aandeel %</span><span>CPM (€)</span><span>CPC (€)</span><span>Vergoeding<br>per maand (€)</span><span class="w-auto">Partners</span></div></th></tr>
+  <tr><th colspan="8" style="padding-left:0"><div class="row-head"><span class="w-txt">Kanaal</span><span class="w-txt">Mediapartner</span><span>Aandeel %</span><span>CPM (€)</span><span>CPC (€)</span><span>Management fee<br>per maand (€)</span><span class="w-auto">Partners</span></div></th></tr>
   @foreach ($m->placements as $p)
   <tr><td colspan="8" style="padding:6px 0">
     <form method="post" action="{{ route('placements.update', $p) }}" class="row-form">@csrf @method('put')
@@ -57,7 +57,7 @@
       <input type="number" name="share_pct" value="{{ (float) $p->share_pct }}" step="0.01" min="0" max="100" aria-label="Aandeel in procent">
       <input type="number" name="cpm" value="{{ $p->cpm !== null ? (float) $p->cpm : '' }}" step="0.01" min="0" aria-label="CPM">
       <input type="number" name="cpc" value="{{ $p->cpc !== null ? (float) $p->cpc : '' }}" step="0.01" min="0" aria-label="CPC">
-      <input type="number" name="management_fee" value="{{ (float) $p->management_fee }}" step="0.01" min="0" aria-label="Managementvergoeding per maand">
+      <input type="number" name="management_fee" value="{{ (float) $p->management_fee }}" step="0.01" min="0" aria-label="Management fee per maand">
       <label class="check"><input type="checkbox" name="visible_to_partners" value="1" @checked($p->visible_to_partners)> zichtbaar</label>
       <span class="actions"><button class="btn ghost sm">Bewaren</button><button class="btn danger sm" form="del-placement-{{ $p->id }}">Verwijderen</button></span>
     </form>
@@ -71,7 +71,7 @@
       <input type="number" name="share_pct" placeholder="%" step="0.01" min="0" max="100" required aria-label="Aandeel in procent">
       <input type="number" name="cpm" placeholder="CPM" step="0.01" min="0" aria-label="CPM">
       <input type="number" name="cpc" placeholder="CPC" step="0.01" min="0" aria-label="CPC">
-      <input type="number" name="management_fee" placeholder="€ per maand" step="0.01" min="0" aria-label="Managementvergoeding per maand">
+      <input type="number" name="management_fee" placeholder="€ per maand" step="0.01" min="0" aria-label="Management fee per maand">
       <label class="check"><input type="checkbox" name="visible_to_partners" value="1"> zichtbaar</label>
       <span class="actions"><button class="btn sm">Toevoegen</button></span>
     </form>
@@ -109,7 +109,7 @@
       <div class="field"><label>Facturatie</label><select name="invoice_mode"><option value="gelijk" @selected($plan->invoice_mode === 'gelijk')>Gelijk per maand</option><option value="besteding" @selected($plan->invoice_mode === 'besteding')>Volgens besteding</option></select></div>
     </div>
     @php($in = $calc->internal())
-    <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · vergoedingen {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::num($v), $in['invoice'])) }}</p>
+    <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · management fees {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::num($v), $in['invoice'])) }}</p>
     <div class="field"><label>Interne notities</label><textarea name="internal_notes" style="font-family:inherit;min-height:60px">{{ $plan->internal_notes }}</textarea></div>
   </div>
   <div class="field"><label>Reden van de wijziging (komt in het logboek)</label><input type="text" name="reason" placeholder="bv. budget verschoven op vraag van de klant"></div>

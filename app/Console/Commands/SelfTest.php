@@ -120,7 +120,7 @@ class SelfTest extends Command
         $html = fn (User $u) => $this->render($u, $plan);
         foreach (['beslisser' => $boss, 'medewerker' => $staff, 'partner' => $partner] as $label => $u) {
             $h = $html($u);
-            $this->check("Scherm $label: geen Glenaki, commissie of vergoeding", $h !== null && ! str_contains($h, 'Glenaki') && ! str_contains($h, 'Vergoeding') && ! str_contains($h, 'Mediakost'));
+            $this->check("Scherm $label: geen Glenaki, commissie of management fee", $h !== null && ! str_contains($h, 'Glenaki') && ! str_contains($h, 'Management fee') && ! str_contains($h, 'Mediakost'));
             $this->check("Scherm $label: geen interne taak of beslissing", $h !== null && ! str_contains($h, 'Interne taak geheim') && ! str_contains($h, 'Interne beslissing geheim'));
         }
         $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
@@ -133,7 +133,7 @@ class SelfTest extends Command
         $this->check('Franstalige klant ziet het plan in het Frans', str_contains($fr, 'Budget par mois') && str_contains($fr, 'Marché'));
         $client->update(['language' => 'en']);
         $en = $html($staff) ?? '';
-        $this->check('Engelstalige klant ziet het plan in het Engels, zonder interne kolommen', str_contains($en, 'Calendar') && ! str_contains($en, 'Media cost') && ! str_contains($en, 'Fee'));
+        $this->check('Engelstalige klant ziet het plan in het Engels, zonder interne kolommen', str_contains($en, 'Calendar') && ! str_contains($en, 'Media cost') && ! str_contains($en, 'Management fee'));
         $client->update(['language' => 'nl']);
         app()->setLocale('nl');
         $plan->forceFill(['shared_at' => null])->save();

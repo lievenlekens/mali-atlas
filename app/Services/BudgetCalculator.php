@@ -116,7 +116,7 @@ class BudgetCalculator
         foreach ($this->rows() as $r) {
             $min = min($r['months']);
             if ($r['placement']->management_fee > 0 && $min < (float) $r['placement']->management_fee) {
-                $w[] = "Bij {$r['market']->name} · {$r['placement']->channel} is de managementvergoeding in sommige maanden hoger dan het maandbudget.";
+                $w[] = "Bij {$r['market']->name} · {$r['placement']->channel} is de management fee in sommige maanden hoger dan het maandbudget.";
             }
         }
 
