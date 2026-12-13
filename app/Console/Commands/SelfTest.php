@@ -147,6 +147,15 @@ class SelfTest extends Command
         app()->setLocale('nl');
         $plan->forceFill(['shared_at' => null])->save();
         $this->check('Na stoppen met delen: beslisser geweigerd', $html($boss) === null);
+
+        // Uitnodigingen en wachtwoord vergeten
+        $boss->forceFill(['language' => 'fr'])->save();
+        $token = \Illuminate\Support\Facades\Password::broker('invites')->createToken($boss);
+        $this->check('Uitnodigingslink is geldig', \Illuminate\Support\Facades\Password::broker('invites')->tokenExists($boss, $token));
+        $mail = new \App\Mail\AccessLink($boss, 'https://atlas.malimedia.be/test', 'invite');
+        $this->check('Uitnodiging in de taal van de gebruiker (Frans)', str_contains($mail->render(), 'Choisir mon mot de passe') || str_contains($mail->render(), 'mot de passe'));
+        $this->check('Uitnodiging bevat geen interne gegevens', ! str_contains($mail->render(), 'Glenaki'));
+        app()->setLocale('nl');
     }
 
     /** Rendert de klantweergave zoals de gebruiker ze zou krijgen; null als de toegang geweigerd wordt. */
