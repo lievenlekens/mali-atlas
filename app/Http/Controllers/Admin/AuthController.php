@@ -31,7 +31,7 @@ class AuthController extends Controller
             return redirect()->intended(route('home'));
         }
 
-        return back()->withErrors(['email' => 'E-mailadres of wachtwoord klopt niet.'])->onlyInput('email');
+        return back()->withErrors(['email' => 'Email address or password is incorrect.'])->onlyInput('email');
     }
 
     public function logout(Request $request)
