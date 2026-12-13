@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Activity;
+use App\Models\Plan;
+use App\Services\BudgetCalculator;
+use App\Support\Access;
+use Illuminate\Http\Request;
+
+/**
+ * Wat klanten en partners zien. Niets dan wat gedeeld is; interne velden komen hier nooit in.
+ * Medewerkers van Mali Media kunnen dit ook openen om te zien wat de klant ziet.
+ */
+class PortalController extends Controller
+{
+    public function index(Request $request)
+    {
+        $u = $request->user();
+        $clients = Access::clients($u)->with(['plans' => fn ($q) => $q->whereNotNull('shared_at')])->orderBy('name')->get();
+
+        return view('portal.index', compact('clients'));
+    }
+
+    public function plan(Request $request, Plan $plan)
+    {
+        return view('portal.plan', $this->data($request, $plan, 'klantweergave bekeken'));
+    }
+
+    public function print(Request $request, Plan $plan)
+    {
+        $d = $this->data($request, $plan, 'klantafdruk gemaakt');
+
+        return view('plans.print', $d + ['internal' => false]);
+    }
+
+    private function data(Request $request, Plan $plan, string $action): array
+    {
+        $u = $request->user();
+        // Ook interne medewerkers zien hier exact de klantversie: alleen gedeelde plannen.
+        abort_unless($plan->isShared() && Access::canSeePlan($u, $plan), 404);
+        $plan->load(['client', 'markets.placements']);
+        $calc = BudgetCalculator::for($plan);
+        $rows = $calc->rows();
+        $asClient = $u->isInternal() ? 'klant_beslisser' : Access::roleAt($u, $plan->client_id);
+        $amounts = $u->isInternal() ? $plan->share_budget : Access::canSeeAmounts($u, $plan);
+        if ($asClient === 'partner') {
+            $rows = array_values(array_filter($rows, fn ($r) => $r['placement']->visible_to_partners));
+        }
+        $visibilities = $u->isInternal() ? ['klant', 'partner'] : Access::taskVisibilities($u, $plan);
+        $tasks = $plan->tasks()->with('assignee')->whereIn('visibility', $visibilities ?: ['-'])->get();
+        $decisionVis = $u->isInternal() ? ['klant'] : Access::canSeeDecisions($u, $plan);
+        $decisions = $plan->decisions()->whereIn('visibility', $decisionVis ?: ['-'])->get();
+        if (! $u->isInternal()) {
+            Activity::record($action, $plan);
+        }
+
+        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient');
+    }
+}

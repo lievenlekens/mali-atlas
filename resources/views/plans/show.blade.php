@@ -1,0 +1,165 @@
+@extends('layouts.app')
+@section('title', $plan->name)
+@section('content')
+@php($F = \App\Support\Format::class)
+@php($rows = $calc->rows())
+@php($warnings = $calc->warnings())
+<div class="head">
+  <div><p class="small muted" style="margin:0"><a href="{{ route('clients.show', $plan->client) }}">{{ $plan->client->name }}</a></p>
+  <h1>{{ $plan->name }} · {{ $plan->year }}</h1>
+  <p class="sub"><span class="badge b-{{ $plan->status }}">{{ \App\Models\Plan::STATUSES[$plan->status] }}</span>
+  @if ($plan->isShared())<span class="badge b-active">Gedeeld met klant sinds {{ $F::date($plan->shared_at) }}</span>@else<span class="badge b-cancelled">Alleen intern</span>@endif</p></div>
+  <div class="actions">
+    @if ($plan->isShared())<a class="btn ghost" href="{{ route('portal.plan', $plan) }}">Bekijk als klant</a>@endif
+    <a class="btn ghost" href="{{ route('plans.print', $plan) }}" target="_blank">Afdruk (klant)</a>
+    @if ($internal)<a class="btn ghost" href="{{ route('plans.print', [$plan, 'intern' => 1]) }}" target="_blank">Afdruk (intern)</a>@endif
+    <a class="btn ghost" href="{{ route('plans.log', $plan) }}">Logboek</a>
+    @if ($canManage)<form method="post" action="{{ route('plans.duplicate', $plan) }}">@csrf<button class="btn ghost">Kopie</button></form>@endif
+  </div>
+</div>
+
+<div class="grid g4">
+  <div class="stat accent"><div class="l">Totaalbudget</div><div class="n">{{ $F::eur($plan->total_budget) }}</div></div>
+  @foreach ($plan->markets->take(2) as $m)
+  <div class="stat"><div class="l">{{ $m->name }}</div><div class="n">{{ $F::eur($plan->total_budget * $m->share_pct / 100) }}</div><div class="x">{{ $F::pct($m->share_pct) }}</div></div>
+  @endforeach
+  @if ($internal)
+  @php($in = $calc->internal())
+  <div class="stat"><div class="l">Intern: vergoeding + commissie</div><div class="n">{{ $F::eur($in['fees'] + $in['commission']) }}</div><div class="x">Nooit zichtbaar voor de klant</div></div>
+  @endif
+</div>
+
+@if ($warnings)
+<div class="errors" style="margin-top:20px"><strong>Controle</strong><ul>@foreach ($warnings as $w)<li>{{ $w }}</li>@endforeach</ul></div>
+@endif
+
+<div class="card" style="margin-top:20px"><h2>Budget per maand</h2>
+@include('plans._budget', ['amounts' => true, 'internal' => $internal])
+</div>
+
+@if ($canManage)
+<div class="card"><h2>Markten en kanalen</h2>
+<p class="small muted">Totaalbudget → markt (%) → kanaal (%) → maand (seizoensverdeling). De managementvergoeding per maand gaat van het kanaalbudget af; de rest is mediakost, waarop CPM en CPC de verwachte views en kliks geven.</p>
+@foreach ($plan->markets as $m)
+<div class="sub-card">
+  <form method="post" action="{{ route('markets.update', $m) }}" class="filters">@csrf @method('put')
+    <input type="text" name="name" value="{{ $m->name }}" required aria-label="Markt">
+    <input type="number" name="share_pct" value="{{ (float) $m->share_pct }}" step="0.01" min="0" max="100" style="width:110px" aria-label="Aandeel markt in procent"> <span class="muted">%</span>
+    <button class="btn ghost sm">Bewaren</button>
+  </form>
+  <table>
+  <tr><th colspan="8" style="padding-left:0"><div class="row-head"><span style="width:170px">Kanaal</span><span style="width:170px">Mediapartner</span><span>%</span><span>CPM (€)</span><span>CPC (€)</span><span>Vergoeding/mnd</span><span style="width:auto">Partners</span></div></th></tr>
+  @foreach ($m->placements as $p)
+  <tr><td colspan="8" style="padding:6px 0">
+    <form method="post" action="{{ route('placements.update', $p) }}" class="row-form">@csrf @method('put')
+      <input type="text" name="channel" value="{{ $p->channel }}" required aria-label="Kanaal">
+      <input type="text" name="media_partner" value="{{ $p->media_partner }}" aria-label="Mediapartner">
+      <input type="number" name="share_pct" value="{{ (float) $p->share_pct }}" step="0.01" min="0" max="100" aria-label="Aandeel in procent">
+      <input type="number" name="cpm" value="{{ $p->cpm !== null ? (float) $p->cpm : '' }}" step="0.01" min="0" aria-label="CPM">
+      <input type="number" name="cpc" value="{{ $p->cpc !== null ? (float) $p->cpc : '' }}" step="0.01" min="0" aria-label="CPC">
+      <input type="number" name="management_fee" value="{{ (float) $p->management_fee }}" step="0.01" min="0" aria-label="Managementvergoeding per maand">
+      <label class="check"><input type="checkbox" name="visible_to_partners" value="1" @checked($p->visible_to_partners)> zichtbaar</label>
+      <span class="actions"><button class="btn ghost sm">Bewaren</button><button class="btn danger sm" form="del-placement-{{ $p->id }}">Verwijderen</button></span>
+    </form>
+    <form method="post" action="{{ route('placements.destroy', $p) }}" id="del-placement-{{ $p->id }}" style="display:none">@csrf @method('delete')</form>
+  </td></tr>
+  @endforeach
+  <tr><td colspan="8" style="padding:6px 0">
+    <form method="post" action="{{ route('placements.store', $m) }}" class="row-form">@csrf
+      <input type="text" name="channel" placeholder="Nieuw kanaal, bv. Google Ads" required aria-label="Nieuw kanaal">
+      <input type="text" name="media_partner" placeholder="Mediapartner" aria-label="Mediapartner">
+      <input type="number" name="share_pct" placeholder="%" step="0.01" min="0" max="100" required aria-label="Aandeel in procent">
+      <input type="number" name="cpm" placeholder="CPM" step="0.01" min="0" aria-label="CPM">
+      <input type="number" name="cpc" placeholder="CPC" step="0.01" min="0" aria-label="CPC">
+      <input type="number" name="management_fee" placeholder="Vergoeding" step="0.01" min="0" aria-label="Managementvergoeding per maand">
+      <label class="check"><input type="checkbox" name="visible_to_partners" value="1"> zichtbaar</label>
+      <span class="actions"><button class="btn sm">Toevoegen</button></span>
+    </form>
+  </td></tr>
+  </table>
+  <form method="post" action="{{ route('markets.destroy', $m) }}" style="margin-top:8px">@csrf @method('delete')<button class="btn danger sm">Markt {{ $m->name }} verwijderen</button></form>
+</div>
+@endforeach
+<form method="post" action="{{ route('markets.store', $plan) }}" class="filters" style="margin-top:16px">@csrf
+  <input type="text" name="name" placeholder="Nieuwe markt, bv. België" required aria-label="Nieuwe markt">
+  <input type="number" name="share_pct" placeholder="% van totaal" step="0.01" min="0" max="100" required style="width:140px" aria-label="Aandeel in procent">
+  <button class="btn">Markt toevoegen</button>
+</form>
+<p class="hint">"Zichtbaar" betekent: partners en agencies van de klant zien dit kanaal (zonder bedragen).</p>
+</div>
+
+<div class="card"><h2>Plan, seizoen en interne afspraken</h2>
+<form method="post" action="{{ route('plans.update', $plan) }}">@csrf @method('put')
+  <div class="grid g4">
+    <div class="field"><label>Naam</label><input type="text" name="name" value="{{ $plan->name }}" required></div>
+    <div class="field"><label>Jaar</label><input type="number" name="year" value="{{ $plan->year }}" required></div>
+    <div class="field"><label>Totaalbudget (€)</label><input type="number" name="total_budget" value="{{ (float) $plan->total_budget }}" step="0.01" min="0" required></div>
+    <div class="field"><label>Status</label><select name="status">@foreach (\App\Models\Plan::STATUSES as $k => $v)<option value="{{ $k }}" @selected($plan->status === $k)>{{ $v }}</option>@endforeach</select></div>
+  </div>
+  <div class="field"><label>Doelstellingen (zichtbaar voor de klant als het plan gedeeld is)</label><textarea name="objectives" style="font-family:inherit;min-height:70px">{{ $plan->objectives }}</textarea></div>
+  <label>Seizoensverdeling (% per maand, samen 100)</label>
+  <div class="season">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<div><span class="small muted">{{ $mn }}</span><input type="number" name="season[]" value="{{ $calc->season()[$i] }}" step="0.01" min="0" max="100" aria-label="Seizoen {{ $mn }}"></div>@endforeach</div>
+  <div class="intern-box">
+    <h2>Alleen intern</h2>
+    <div class="grid g3">
+      <div class="field"><label>Commissie naar</label><input type="text" name="commission_partner" value="{{ $plan->commission_partner }}" placeholder="bv. Glenaki"></div>
+      <div class="field"><label>Commissie (% van mediakost)</label><input type="number" name="commission_pct" value="{{ (float) $plan->commission_pct }}" step="0.01" min="0" max="100"></div>
+      <div class="field"><label>Facturatie</label><select name="invoice_mode"><option value="gelijk" @selected($plan->invoice_mode === 'gelijk')>Gelijk per maand</option><option value="besteding" @selected($plan->invoice_mode === 'besteding')>Volgens besteding</option></select></div>
+    </div>
+    @php($in = $calc->internal())
+    <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · vergoedingen {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::num($v), $in['invoice'])) }}</p>
+    <div class="field"><label>Interne notities</label><textarea name="internal_notes" style="font-family:inherit;min-height:60px">{{ $plan->internal_notes }}</textarea></div>
+  </div>
+  <div class="field"><label>Reden van de wijziging (komt in het logboek)</label><input type="text" name="reason" placeholder="bv. budget verschoven op vraag van de klant"></div>
+  <button class="btn">Plan bewaren</button>
+</form></div>
+
+<div class="card"><h2>Delen met de klant</h2>
+@if ($plan->isShared())
+<p>Gedeeld sinds {{ $F::date($plan->shared_at) }}. Beslissers {{ $plan->share_budget ? 'zien de bedragen' : 'zien geen bedragen' }}; medewerkers zien de kalender zonder bedragen; partners zien alleen de kanalen die op "zichtbaar" staan. Interne afspraken zijn nooit zichtbaar.</p>
+<form method="post" action="{{ route('plans.unshare', $plan) }}">@csrf<button class="btn danger">Niet langer delen</button></form>
+@else
+<p class="small muted">Wie toegang heeft tot deze klant, ziet het plan pas na delen.</p>
+<form method="post" action="{{ route('plans.share', $plan) }}" class="actions">@csrf
+  <label class="check"><input type="checkbox" name="share_budget" value="1" checked> Bedragen tonen aan beslissers van de klant</label>
+  <button class="btn gold">Delen met klant</button>
+</form>
+@endif
+</div>
+@endif
+
+<div class="grid g2">
+<div class="card"><h2>Beslissingen</h2>
+@forelse ($plan->decisions as $d)
+<div class="item"><strong>{{ $d->title }}</strong> <span class="badge {{ $d->visibility === 'klant' ? 'b-active' : 'b-cancelled' }}">{{ $d->visibility === 'klant' ? 'Klant ziet dit' : 'Intern' }}</span>
+<div class="small muted">{{ $F::date($d->decided_on) }}{{ $d->decided_by ? ' · '.$d->decided_by : '' }}{{ $d->budget_impact !== null ? ' · '.$F::eur($d->budget_impact) : '' }} · genoteerd door {{ $d->user?->name }}</div>
+@if ($d->reason)<div>{{ $d->reason }}</div>@endif</div>
+@empty<p class="muted">Nog geen beslissingen.</p>@endforelse
+<form method="post" action="{{ route('decisions.store', $plan) }}" style="margin-top:14px">@csrf
+  <div class="grid g2"><div class="field"><label>Wat werd beslist</label><input type="text" name="title" required></div>
+  <div class="field"><label>Datum</label><input type="date" name="decided_on" value="{{ now()->toDateString() }}" required></div></div>
+  <div class="field"><label>Waarom</label><textarea name="reason" style="font-family:inherit;min-height:60px"></textarea></div>
+  <div class="grid g3"><div class="field"><label>Door wie</label><input type="text" name="decided_by" placeholder="bv. marketingmanager klant"></div>
+  <div class="field"><label>Budgetimpact (€)</label><input type="number" name="budget_impact" step="0.01"></div>
+  <div class="field"><label>Zichtbaar</label><select name="visibility"><option value="intern">Alleen intern</option><option value="klant">Ook voor beslissers van de klant</option></select></div></div>
+  <button class="btn">Beslissing noteren</button>
+</form></div>
+
+<div class="card"><h2>Taken</h2>
+@forelse ($plan->tasks as $t)
+<div class="item"><form method="post" action="{{ route('tasks.update', $t) }}" class="actions" style="float:right">@csrf @method('put')
+<select name="status" onchange="this.form.submit()" aria-label="Status">@foreach (\App\Models\Task::STATUSES as $k => $v)<option value="{{ $k }}" @selected($t->status === $k)>{{ $v }}</option>@endforeach</select></form>
+<strong @if ($t->status === 'klaar') style="text-decoration:line-through;color:var(--muted)" @endif>{{ $t->title }}</strong>
+<div class="small muted">{{ $t->assignee?->name ?? 'Niemand toegewezen' }}{{ $t->due_on ? ' · tegen '.$F::date($t->due_on) : '' }} · {{ \App\Models\Task::VISIBILITY[$t->visibility] }}</div>
+@if ($t->description)<div>{{ $t->description }}</div>@endif</div>
+@empty<p class="muted">Nog geen taken.</p>@endforelse
+<form method="post" action="{{ route('tasks.store', $plan) }}" style="margin-top:14px">@csrf
+  <div class="field"><label>Taak</label><input type="text" name="title" required></div>
+  <div class="grid g3"><div class="field"><label>Voor wie</label><select name="assignee_id"><option value="">Niemand</option>@foreach ($people as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></div>
+  <div class="field"><label>Tegen</label><input type="date" name="due_on"></div>
+  <div class="field"><label>Zichtbaar</label><select name="visibility">@foreach (\App\Models\Task::VISIBILITY as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div></div>
+  <div class="field"><label>Uitleg</label><textarea name="description" style="font-family:inherit;min-height:50px"></textarea></div>
+  <button class="btn">Taak toevoegen</button>
+</form></div>
+</div>
+@endsection

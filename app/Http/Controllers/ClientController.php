@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Activity;
+use App\Models\Client;
+use App\Models\User;
+use App\Support\Access;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class ClientController extends Controller
+{
+    public function index(Request $request)
+    {
+        $clients = Access::clients($request->user())->withCount('plans')->orderBy('name')->get();
+
+        return view('clients.index', compact('clients'));
+    }
+
+    public function store(Request $request)
+    {
+        abort_unless(in_array($request->user()->role, ['beheerder', 'accountmanager'], true), 403);
+        $data = $request->validate(['name' => 'required|string|max:150', 'language' => 'required|in:nl,fr,en']);
+        $client = Client::create($data);
+        // Wie een klant aanmaakt, hoort meteen bij het team van die klant.
+        if (! $request->user()->isAdmin()) {
+            $client->users()->attach($request->user()->id, ['access_role' => 'team']);
+        }
+        Activity::record('klant aangemaakt', client: $client);
+
+        return redirect()->route('clients.show', $client)->with('status', 'Klant aangemaakt.');
+    }
+
+    public function show(Request $request, Client $client)
+    {
+        abort_unless(Access::isTeam($request->user(), $client), 403);
+        $client->load(['plans', 'users']);
+        $users = User::orderBy('name')->get();
+        $canManage = in_array($request->user()->role, ['beheerder', 'accountmanager'], true);
+
+        return view('clients.show', compact('client', 'users', 'canManage'));
+    }
+
+    public function update(Request $request, Client $client)
+    {
+        $this->authorizeManage($request, $client);
+        $client->update($request->validate(['name' => 'required|string|max:150', 'language' => 'required|in:nl,fr,en', 'notes' => 'nullable|string|max:5000']));
+        Activity::record('klant gewijzigd', client: $client);
+
+        return back()->with('status', 'Klant bewaard.');
+    }
+
+    public function attach(Request $request, Client $client)
+    {
+        $this->authorizeManage($request, $client);
+        $data = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'access_role' => ['required', Rule::in(array_keys(Client::ACCESS_ROLES))],
+            'expires_on' => 'nullable|date|after:today',
+        ]);
+        $user = User::findOrFail($data['user_id']);
+        // Een interne medewerker kan geen klantrol krijgen en omgekeerd.
+        if ($user->isInternal() !== ($data['access_role'] === 'team')) {
+            return back()->withErrors(['access_role' => 'Medewerkers van Mali Media krijgen de rol "Team"; externen een klant- of partnerrol.']);
+        }
+        $client->users()->syncWithoutDetaching([$user->id => ['access_role' => $data['access_role'], 'expires_on' => $data['expires_on'] ?? null]]);
+        Activity::record('toegang gegeven', client: $client, details: $user->email.' als '.Client::ACCESS_ROLES[$data['access_role']]);
+
+        return back()->with('status', $user->name.' heeft nu toegang.');
+    }
+
+    public function detach(Request $request, Client $client, User $user)
+    {
+        $this->authorizeManage($request, $client);
+        $client->users()->detach($user->id);
+        Activity::record('toegang ingetrokken', client: $client, details: $user->email);
+
+        return back()->with('status', 'Toegang ingetrokken voor '.$user->name.'.');
+    }
+
+    private function authorizeManage(Request $request, Client $client): void
+    {
+        $u = $request->user();
+        abort_unless($u->isAdmin() || ($u->role === 'accountmanager' && Access::isTeam($u, $client)), 403);
+    }
+}

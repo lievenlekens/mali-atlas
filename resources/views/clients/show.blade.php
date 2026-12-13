@@ -1,0 +1,58 @@
+@extends('layouts.app')
+@section('title', $client->name)
+@section('content')
+@php(\App\Support\Format::class)
+<div class="head"><div><h1>{{ $client->name }}</h1><p class="sub">Dossier · taal {{ strtoupper($client->language) }}</p></div></div>
+
+<div class="grid g2">
+<div class="card"><h2>Plannen</h2>
+@if ($client->plans->isEmpty())<p class="muted">Nog geen plannen.</p>@else
+<table><tr><th>Plan</th><th>Jaar</th><th class="num">Budget</th><th>Status</th><th>Klant ziet het</th></tr>
+@foreach ($client->plans as $p)
+<tr><td><a href="{{ route('plans.show', $p) }}">{{ $p->name }}</a></td><td>{{ $p->year }}</td><td class="num">{{ \App\Support\Format::eur($p->total_budget) }}</td>
+<td><span class="badge b-{{ $p->status }}">{{ \App\Models\Plan::STATUSES[$p->status] }}</span></td>
+<td>@if ($p->isShared())<span class="badge b-active">Gedeeld</span>@else<span class="badge b-cancelled">Intern</span>@endif</td></tr>
+@endforeach</table>@endif
+@if ($canManage)
+<h2 style="margin-top:22px">Nieuw plan</h2>
+<form method="post" action="{{ route('plans.store', $client) }}" class="filters">@csrf
+  <input type="text" name="name" placeholder="Naam, bv. Jaarplan Benelux" required style="min-width:220px">
+  <input type="number" name="year" value="{{ now()->year + (now()->month >= 10 ? 1 : 0) }}" min="2020" max="2100" style="width:100px" aria-label="Jaar">
+  <input type="number" name="total_budget" placeholder="Totaalbudget in euro" step="0.01" min="0" required style="width:190px" aria-label="Totaalbudget">
+  <button class="btn gold">Plan aanmaken</button>
+</form>
+@endif
+</div>
+
+<div class="card"><h2>Wie heeft toegang</h2>
+<p class="small muted">Standaard ziet een klant niets. Ze zien een plan pas als het gedeeld is, en alleen wat hun rol toelaat.</p>
+<table><tr><th>Naam</th><th>Rol</th><th>Tot</th><th></th></tr>
+@forelse ($client->users->sortBy('name') as $u)
+<tr><td>{{ $u->name }}<div class="small muted">{{ $u->email }}{{ $u->organisation ? ' · '.$u->organisation : '' }}</div></td>
+<td>{{ \App\Models\Client::ACCESS_ROLES[$u->pivot->access_role] ?? $u->pivot->access_role }}</td>
+<td>{{ $u->pivot->expires_on ? \App\Support\Format::date($u->pivot->expires_on) : '—' }}</td>
+<td class="right">@if ($canManage)<form method="post" action="{{ route('clients.detach', [$client, $u]) }}">@csrf @method('delete')<button class="btn danger sm">Intrekken</button></form>@endif</td></tr>
+@empty<tr><td colspan="4" class="muted">Nog niemand.</td></tr>@endforelse
+</table>
+@if ($canManage)
+<form method="post" action="{{ route('clients.attach', $client) }}" class="filters" style="margin-top:14px">@csrf
+  <select name="user_id" required aria-label="Gebruiker"><option value="">Kies gebruiker</option>@foreach ($users as $u)<option value="{{ $u->id }}">{{ $u->name }} ({{ $u->isInternal() ? 'Mali Media' : ($u->organisation ?: 'extern') }})</option>@endforeach</select>
+  <select name="access_role" aria-label="Rol">@foreach (\App\Models\Client::ACCESS_ROLES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
+  <input type="date" name="expires_on" aria-label="Toegang tot (optioneel)" title="Toegang tot (optioneel)">
+  <button class="btn">Toegang geven</button>
+</form>
+@if (auth()->user()->isAdmin())<p class="hint">Staat de persoon er nog niet tussen? Maak eerst een account aan bij <a href="{{ route('users.index') }}">Gebruikers</a>.</p>@endif
+@endif
+</div>
+</div>
+
+@if ($canManage)
+<div class="card"><h2>Interne notities</h2>
+<form method="post" action="{{ route('clients.update', $client) }}">@csrf @method('put')
+  <div class="grid g2"><div class="field"><label>Naam</label><input type="text" name="name" value="{{ $client->name }}" required></div>
+  <div class="field"><label>Taal</label><select name="language">@foreach (['nl' => 'Nederlands', 'fr' => 'Frans', 'en' => 'Engels'] as $k => $v)<option value="{{ $k }}" @selected($client->language === $k)>{{ $v }}</option>@endforeach</select></div></div>
+  <div class="field"><label>Notities (nooit zichtbaar voor de klant)</label><textarea name="notes" style="font-family:inherit;min-height:90px">{{ $client->notes }}</textarea></div>
+  <button class="btn">Bewaren</button>
+</form></div>
+@endif
+@endsection

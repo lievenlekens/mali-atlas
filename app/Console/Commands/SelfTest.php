@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Client;
+use App\Models\Plan;
+use App\Models\User;
+use App\Services\BudgetCalculator;
+use App\Support\Access;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Controleert de rechten en de berekening op de echte database, binnen een transactie die altijd teruggedraaid wordt.
+ * Draai na elke deploy: php artisan atlas:selftest
+ */
+class SelfTest extends Command
+{
+    protected $signature = 'atlas:selftest';
+
+    protected $description = 'Test rechten per rol en budgetberekening (verandert niets in de database)';
+
+    private int $fails = 0;
+
+    public function handle(): int
+    {
+        DB::beginTransaction();
+        try {
+            $this->run_();
+        } finally {
+            DB::rollBack();
+            Auth::logout();
+        }
+        $this->line('');
+        $this->fails ? $this->error("{$this->fails} controle(s) mislukt.") : $this->info('Alle controles geslaagd.');
+
+        return $this->fails ? self::FAILURE : self::SUCCESS;
+    }
+
+    private function check(string $label, bool $ok): void
+    {
+        $this->line(($ok ? '<info>OK  </info> ' : '<error>FOUT</error> ').$label);
+        $this->fails += $ok ? 0 : 1;
+    }
+
+    private function run_(): void
+    {
+        $mk = fn ($role, $n) => User::create(['name' => $n, 'email' => "selftest-$n@example.invalid", 'password' => 'x'.str_repeat('y', 20), 'role' => $role]);
+        $admin = $mk('beheerder', 'admin');
+        $am = $mk('accountmanager', 'am');
+        $amOther = $mk('accountmanager', 'am2');
+        $exec = $mk('uitvoerder', 'exec');
+        $boss = $mk('extern', 'beslisser');
+        $staff = $mk('extern', 'medewerker');
+        $partner = $mk('extern', 'partner');
+        $stranger = $mk('extern', 'vreemde');
+        $expired = $mk('extern', 'verlopen');
+
+        $client = Client::create(['name' => 'Selftest klant', 'language' => 'nl']);
+        $other = Client::create(['name' => 'Andere klant', 'language' => 'nl']);
+        $client->users()->attach([
+            $am->id => ['access_role' => 'team'], $exec->id => ['access_role' => 'team'],
+            $boss->id => ['access_role' => 'klant_beslisser'], $staff->id => ['access_role' => 'klant_medewerker'],
+            $partner->id => ['access_role' => 'partner'],
+        ]);
+        $client->users()->attach($expired->id, ['access_role' => 'klant_beslisser', 'expires_on' => now()->subDay()->toDateString()]);
+        $other->users()->attach($stranger->id, ['access_role' => 'klant_beslisser']);
+        $other->users()->attach($amOther->id, ['access_role' => 'team']);
+
+        $plan = $client->plans()->create(['name' => 'Test', 'year' => 2027, 'total_budget' => 144000, 'season' => Plan::DEFAULT_SEASON, 'commission_partner' => 'Glenaki', 'commission_pct' => 10, 'invoice_mode' => 'gelijk']);
+        $be = $plan->markets()->create(['name' => 'België', 'share_pct' => 85]);
+        $lu = $plan->markets()->create(['name' => 'Luxemburg', 'share_pct' => 15]);
+        $g = $be->placements()->create(['channel' => 'Google Ads', 'share_pct' => 28, 'cpm' => 2.5, 'cpc' => 0.19, 'management_fee' => 150]);
+        $be->placements()->create(['channel' => 'Facebook', 'share_pct' => 72, 'cpm' => 2.7, 'management_fee' => 150, 'visible_to_partners' => true]);
+        $lu->placements()->create(['channel' => 'Google Ads', 'share_pct' => 100, 'cpm' => 2.5]);
+
+        // Berekening
+        $calc = BudgetCalculator::for($plan->fresh());
+        $rows = $calc->rows();
+        $google = $rows[0];
+        $this->check('Google België jaarbudget = 144.000 × 85% × 28% = 34.272', abs($google['yearly'] - 34272) < 0.01);
+        $this->check('Google België januari = 34.272 × 5% = 1.713,60', abs($google['months'][0] - 1713.6) < 0.01);
+        $this->check('Mediakost = jaarbudget − 12 × 150', abs($google['media_total'] - (34272 - 1800)) < 0.05);
+        $this->check('Verwachte views = mediakost / CPM × 1000', $google['impressions'] === (int) round((34272 - 1800) / 2.5 * 1000));
+        $this->check('Maandtotalen samen = totaalbudget', abs(array_sum($calc->monthTotals()) - 144000) < 0.5);
+        $this->check('Geen waarschuwingen bij een correct plan', $calc->warnings() === []);
+        $g->update(['share_pct' => 30]);
+        $this->check('Waarschuwing als kanalen niet op 100% uitkomen', count(BudgetCalculator::for($plan->fresh())->warnings()) === 1);
+        $g->update(['share_pct' => 28]);
+
+        // Rechten: niet gedeeld
+        $plan->refresh();
+        $this->check('Beheerder ziet plan', Access::canSeePlan($admin, $plan));
+        $this->check('Accountmanager van de klant ziet en beheert plan', Access::canSeePlan($am, $plan) && Access::canManagePlan($am, $plan));
+        $this->check('Accountmanager van een andere klant ziet niets', ! Access::canSeePlan($amOther, $plan) && ! Access::canManagePlan($amOther, $plan));
+        $this->check('Uitvoerder ziet plan maar beheert niet en ziet geen interne financiën', Access::canSeePlan($exec, $plan) && ! Access::canManagePlan($exec, $plan) && ! Access::canSeeInternalFinance($exec, $plan));
+        $this->check('Klant ziet een niet-gedeeld plan niet', ! Access::canSeePlan($boss, $plan) && ! Access::canSeeAmounts($boss, $plan));
+
+        // Gedeeld
+        $plan->forceFill(['shared_at' => now(), 'share_budget' => true])->save();
+        $plan->refresh();
+        $this->check('Beslisser ziet gedeeld plan met bedragen', Access::canSeePlan($boss, $plan) && Access::canSeeAmounts($boss, $plan));
+        $this->check('Medewerker ziet plan zonder bedragen', Access::canSeePlan($staff, $plan) && ! Access::canSeeAmounts($staff, $plan));
+        $this->check('Partner ziet plan zonder bedragen', Access::canSeePlan($partner, $plan) && ! Access::canSeeAmounts($partner, $plan));
+        $this->check('Klant van een andere klant ziet niets', ! Access::canSeePlan($stranger, $plan));
+        $this->check('Verlopen toegang ziet niets', ! Access::canSeePlan($expired, $plan));
+        $this->check('Geen enkele externe ziet interne financiën', collect([$boss, $staff, $partner])->every(fn ($u) => ! Access::canSeeInternalFinance($u, $plan)));
+        $plan->forceFill(['share_budget' => false])->save();
+        $this->check('Bedragen uit: ook beslisser ziet geen bedragen', ! Access::canSeeAmounts($boss, $plan->refresh()));
+        $plan->forceFill(['share_budget' => true])->save();
+
+        // Wat er echt op het scherm komt
+        $plan->tasks()->create(['title' => 'Interne taak geheim', 'visibility' => 'intern']);
+        $plan->tasks()->create(['title' => 'Taak voor klant', 'visibility' => 'klant']);
+        $plan->tasks()->create(['title' => 'Taak voor partner', 'visibility' => 'partner']);
+        $plan->decisions()->create(['title' => 'Interne beslissing geheim', 'decided_on' => now(), 'visibility' => 'intern']);
+        $plan->decisions()->create(['title' => 'Gedeelde beslissing', 'decided_on' => now(), 'visibility' => 'klant']);
+
+        $html = fn (User $u) => $this->render($u, $plan);
+        foreach (['beslisser' => $boss, 'medewerker' => $staff, 'partner' => $partner] as $label => $u) {
+            $h = $html($u);
+            $this->check("Scherm $label: geen Glenaki, commissie of vergoeding", $h !== null && ! str_contains($h, 'Glenaki') && ! str_contains($h, 'Vergoeding') && ! str_contains($h, 'Mediakost'));
+            $this->check("Scherm $label: geen interne taak of beslissing", $h !== null && ! str_contains($h, 'Interne taak geheim') && ! str_contains($h, 'Interne beslissing geheim'));
+        }
+        $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
+        $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));
+        $this->check('Scherm partner toont alleen zichtbare kanalen', str_contains($html($partner) ?? '', 'Facebook') && ! str_contains($html($partner) ?? '', 'Google Ads'));
+        $this->check('Scherm partner toont geen klant-beslissingen', ! str_contains($html($partner) ?? '', 'Gedeelde beslissing'));
+        $this->check('Scherm vreemde klant: geweigerd', $html($stranger) === null);
+        $plan->forceFill(['shared_at' => null])->save();
+        $this->check('Na stoppen met delen: beslisser geweigerd', $html($boss) === null);
+    }
+
+    /** Rendert de klantweergave zoals de gebruiker ze zou krijgen; null als de toegang geweigerd wordt. */
+    private function render(User $u, Plan $plan): ?string
+    {
+        Auth::login($u);
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag);
+        $req = \Illuminate\Http\Request::create('/mijn/plannen/'.$plan->id, 'GET');
+        $req->setUserResolver(fn () => $u);
+        app()->instance('request', $req);
+        try {
+            $view = app(\App\Http\Controllers\PortalController::class)->plan($req, $plan->fresh());
+
+            return $view->render();
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException) {
+            return null;
+        } finally {
+            Auth::logout();
+        }
+    }
+}
