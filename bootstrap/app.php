@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withCommands([__DIR__.'/../app/Console/Commands'])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
         $middleware->alias([
             'intern' => \App\Http\Middleware\EnsureInternal::class,
             'beheerder' => \App\Http\Middleware\EnsureAdmin::class,

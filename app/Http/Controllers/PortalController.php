@@ -40,6 +40,7 @@ class PortalController extends Controller
         // Ook interne medewerkers zien hier exact de klantversie: alleen gedeelde plannen.
         abort_unless($plan->isShared() && Access::canSeePlan($u, $plan), 404);
         $plan->load(['client', 'markets.placements']);
+        app()->setLocale(in_array($plan->client->language, ['nl', 'fr', 'en'], true) ? $plan->client->language : 'en');
         $calc = BudgetCalculator::for($plan);
         $rows = $calc->rows();
         $asClient = $u->isInternal() ? 'klant_beslisser' : Access::roleAt($u, $plan->client_id);

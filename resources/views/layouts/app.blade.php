@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -18,12 +18,12 @@
     <a href="{{ route('portal.home') }}" class="{{ request()->routeIs('portal.*') ? 'on' : '' }}">Klantweergave</a>
     @if ($me->isAdmin())<a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'on' : '' }}">Gebruikers</a>@endif
     @else
-    <a href="{{ route('portal.home') }}" class="on">Mijn plannen</a>
+    <a href="{{ route('portal.home') }}" class="on">{{ __('atlas.my_plans') }}</a>
     @endif
   </nav>
   <div class="user">
     <a href="{{ route('password') }}">{{ $me->name }}</a>
-    <form method="post" action="{{ route('logout') }}" style="margin:0">@csrf<button class="btn ghost sm" style="background:transparent;border-color:rgba(255,255,255,.25);color:#cfd8de">Afmelden</button></form>
+    <form method="post" action="{{ route('logout') }}" style="margin:0">@csrf<button class="btn ghost sm" style="background:transparent;border-color:rgba(255,255,255,.25);color:#cfd8de">{{ __('atlas.sign_out') }}</button></form>
   </div>
 </header>
 <main class="wrap">
