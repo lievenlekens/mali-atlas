@@ -18,7 +18,8 @@
 <td class="num">{{ $F::pct($r['placement']->share_pct) }}</td>
 @if ($amounts)<td class="num"><strong>{{ $F::eur($r['yearly']) }}</strong></td>@endif
 @foreach ($r['months'] as $i => $v)
-<td class="num">@if ($amounts){{ $F::num($v) }}@else<span class="dot-month" style="opacity:{{ max(0.25, min(1, $calc->season()[$i] / 10)) }}" title="{{ $F::pct($calc->season()[$i]) }} {{ __('atlas.of_year') }}"></span>@endif</td>
+@if (! in_array($i + 1, $r['active'], true))<td class="num off">–</td>
+@else<td class="num">@if ($amounts){{ $F::num($v) }}@else<span class="dot-month" style="opacity:{{ max(0.25, min(1, $calc->season()[$i] / 10)) }}" title="{{ $F::pct($calc->season()[$i]) }} {{ __('atlas.of_year') }}"></span>@endif</td>@endif
 @endforeach
 @if ($internal)<td class="num intern">{{ $F::num($r['fee_total']) }}</td><td class="num intern">{{ $F::num($r['media_total']) }}</td>@endif
 <td class="num">{{ $r['impressions'] !== null ? $F::num($r['impressions']) : '—' }}</td>
