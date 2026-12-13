@@ -75,3 +75,6 @@ table.budget tr.total td{font-weight:600;border-top:2px solid var(--navy)}
 .atlas-mark.spin .m2{animation:atlas-spin 6s linear infinite;animation-delay:-3s}
 @keyframes atlas-spin{0%{transform:scaleX(2.4)}50%{transform:scaleX(0)}100%{transform:scaleX(2.4)}}
 @media (prefers-reduced-motion:reduce){.atlas-mark.spin .m1,.atlas-mark.spin .m2{animation:none}.atlas-mark.spin .m2{display:none}}
+/* kolommen kanalen: koppen en velden even breed */
+.row-form input[type=text]{width:180px}.row-form input[type=number]{width:120px}
+.row-head{gap:6px;align-items:flex-end}.row-head span{width:120px;white-space:normal;line-height:1.3}.row-head .w-txt{width:180px}.row-head .w-auto{width:auto}

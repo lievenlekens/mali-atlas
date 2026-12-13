@@ -48,7 +48,7 @@
     <button class="btn ghost sm">Bewaren</button>
   </form>
   <table>
-  <tr><th colspan="8" style="padding-left:0"><div class="row-head"><span style="width:170px">Kanaal</span><span style="width:170px">Mediapartner</span><span>%</span><span>CPM (€)</span><span>CPC (€)</span><span>Vergoeding/mnd</span><span style="width:auto">Partners</span></div></th></tr>
+  <tr><th colspan="8" style="padding-left:0"><div class="row-head"><span class="w-txt">Kanaal</span><span class="w-txt">Mediapartner</span><span>Aandeel %</span><span>CPM (€)</span><span>CPC (€)</span><span>Vergoeding<br>per maand (€)</span><span class="w-auto">Partners</span></div></th></tr>
   @foreach ($m->placements as $p)
   <tr><td colspan="8" style="padding:6px 0">
     <form method="post" action="{{ route('placements.update', $p) }}" class="row-form">@csrf @method('put')
@@ -66,12 +66,12 @@
   @endforeach
   <tr><td colspan="8" style="padding:6px 0">
     <form method="post" action="{{ route('placements.store', $m) }}" class="row-form">@csrf
-      <input type="text" name="channel" placeholder="Nieuw kanaal, bv. Google Ads" required aria-label="Nieuw kanaal">
+      <input type="text" name="channel" placeholder="Nieuw kanaal" required aria-label="Nieuw kanaal">
       <input type="text" name="media_partner" placeholder="Mediapartner" aria-label="Mediapartner">
       <input type="number" name="share_pct" placeholder="%" step="0.01" min="0" max="100" required aria-label="Aandeel in procent">
       <input type="number" name="cpm" placeholder="CPM" step="0.01" min="0" aria-label="CPM">
       <input type="number" name="cpc" placeholder="CPC" step="0.01" min="0" aria-label="CPC">
-      <input type="number" name="management_fee" placeholder="Vergoeding" step="0.01" min="0" aria-label="Managementvergoeding per maand">
+      <input type="number" name="management_fee" placeholder="€ per maand" step="0.01" min="0" aria-label="Managementvergoeding per maand">
       <label class="check"><input type="checkbox" name="visible_to_partners" value="1"> zichtbaar</label>
       <span class="actions"><button class="btn sm">Toevoegen</button></span>
     </form>
