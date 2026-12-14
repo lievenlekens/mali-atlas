@@ -1,0 +1,20 @@
+{
+ "plan": "Malta Benelux",
+ "year": 2026,
+ "source": "Maandrapport Visit Malta november 2026 (pptx)",
+ "note": "ChatGPT ads, 20-30 november. Bedragen niet overgenomen.",
+ "months": {
+  "11": [
+   {
+    "channel": "ChatGPT ads",
+    "market": "België",
+    "campaign": "ChatGPT ads BE/LU",
+    "impressions": 37574,
+    "clicks": 538,
+    "reach": null,
+    "cpm": 31.94,
+    "cpc": 2.23
+   }
+  ]
+ }
+}
