@@ -41,7 +41,12 @@
   @if (($creatives ?? 0) > 0)
   <label class="check" style="margin-top:14px"><input type="checkbox" name="creatives" value="1" checked> Ook de {{ $creatives }} advertentiebeelden uit het rapport bij deze maand zetten (de klant ziet ze bij de resultaten; je kan er nadien verbergen)</label>
   @endif
-  <div class="actions" style="margin-top:14px;justify-content:flex-end"><a class="btn ghost" href="{{ route('plans.show', $plan) }}#resultaten">Annuleren</a><button class="btn gold">Bevestigen en in het plan zetten</button></div>
+  @if ($existing ?? 0)
+  <p class="cm-todo" style="margin-top:14px"><strong>Voor {{ \App\Models\Plan::MONTHS[($month ?? $report->month) - 1] }} staan al bevestigde cijfers.</strong> Wil je alleen de advertenties toevoegen, kies dan "Alleen advertenties toevoegen": de cijfers blijven dan zoals ze zijn.</p>
+  @endif
+  <div class="actions" style="margin-top:14px;justify-content:flex-end"><a class="btn ghost" href="{{ route('plans.show', $plan) }}#resultaten">Annuleren</a>
+    @if (($creatives ?? 0) > 0)<button class="btn {{ ($existing ?? 0) ? 'gold' : 'ghost' }}" name="mode" value="ads">Alleen advertenties toevoegen</button>@endif
+    <button class="btn {{ ($existing ?? 0) ? 'ghost' : 'gold' }}" name="mode" value="results">{{ ($existing ?? 0) ? 'Cijfers vervangen' : 'Bevestigen en in het plan zetten' }}</button></div>
 </div>
 </form>
 @endif
