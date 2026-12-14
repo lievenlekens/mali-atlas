@@ -32,7 +32,7 @@
 @php($c = $colors[$r['market']->id])
 @if ($lastMarket !== $r['market']->id)
 @php($lastMarket = $r['market']->id)
-<tr class="market" style="--c:{{ $c }}"><td colspan="{{ $cols }}"><span class="mk-dot"></span>{{ $r['market']->name }} <span class="muted">· {{ $F::pct($r['market']->share_pct) }} {{ __('atlas.of_total') }}</span></td></tr>
+<tr class="market" style="--c:{{ $c }}"><td colspan="{{ $cols }}"><span class="mk-flag">@include('partials.flag', ['name' => $r['market']->name, 'size' => 18, 'color' => $c]){{ $r['market']->name }}</span> <span class="muted">· {{ $F::pct($r['market']->share_pct) }} {{ __('atlas.of_total') }}</span></td></tr>
 @endif
 @php($rowMax = max($r['months'] ?: [0]) ?: 1)
 <tr style="--c:{{ $c }}"><td>{{ $r['placement']->channel }}<span class="ch-sub">{{ $F::pct($r['placement']->share_pct) }}@if ($r['placement']->media_partner) · {{ $r['placement']->media_partner }}@endif</span></td>

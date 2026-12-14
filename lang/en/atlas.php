@@ -139,4 +139,5 @@ return [
     'footer_nav' => 'Quick links',
     'footer_account' => 'My account',
     'footer_by' => 'A platform by',
+    'calendar_open_hint' => 'Click a country to see its channels.',
 ];
