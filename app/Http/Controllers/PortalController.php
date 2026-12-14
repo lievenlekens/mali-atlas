@@ -68,7 +68,7 @@ class PortalController extends Controller
 
         $creatives = $asClient === 'partner' ? collect() : $plan->creatives()->where('visible', true)->with(['reactions' => fn ($q) => $q->where('user_id', $request->user()->id)])->get();
         $highlight = $asClient === 'partner' ? null : $plan->highlights()->where('visible', true)->get()->last();
-        $benchmarks = $plan->benchmarks()->get();
+        $benchmarks = collect(); // marktgemiddelden niet tonen aan klanten (beslissing Lieven 14-12-2026)
 
         return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient', 'commission', 'results', 'reports', 'creatives', 'highlight', 'benchmarks');
     }
