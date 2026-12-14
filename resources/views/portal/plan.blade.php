@@ -23,7 +23,7 @@
   <button type="button" role="tab" data-tab="overzicht" aria-selected="true">{{ __('atlas.tab_overview') }}</button>
   @if (count($rows))<button type="button" role="tab" data-tab="cijfers" aria-selected="false">{{ __('atlas.tab_figures') }}</button>@endif
   @if ($hasResults)<button type="button" role="tab" data-tab="resultaten" aria-selected="false">{{ __('atlas.results') }}</button>@endif
-  @if ($creatives->isNotEmpty())<button type="button" role="tab" data-tab="advertenties" aria-selected="false">{{ __('atlas.ads_title') }}</button>@endif
+  @if ($creatives->reject(fn ($c) => str_contains(mb_strtolower((string) $c->channel), 'video'))->isNotEmpty())<button type="button" role="tab" data-tab="advertenties" aria-selected="false">{{ __('atlas.ads_title') }}</button>@endif
   @if ($hasWork)<button type="button" role="tab" data-tab="opvolging" aria-selected="false">{{ __('atlas.tab_followup') }}</button>@endif
   @if (! empty($commission))<button type="button" role="tab" data-tab="commissie" aria-selected="false">{{ __('atlas.commission') }}</button>@endif
 </nav>
@@ -35,7 +35,7 @@
 @if ($amounts)<p class="vat-note">{{ $plan->client->vatNote() }}</p>@endif
 </section>
 @if ($hasResults)<section class="tab-panel" data-panel="resultaten" role="tabpanel">@include('portal._results')@include('portal._results_months')</section>@endif
-@if ($creatives->isNotEmpty())<section class="tab-panel" data-panel="advertenties" role="tabpanel">@include('portal._creatives')</section>@endif
+@if ($creatives->reject(fn ($c) => str_contains(mb_strtolower((string) $c->channel), 'video'))->isNotEmpty())<section class="tab-panel" data-panel="advertenties" role="tabpanel">@include('portal._creatives')</section>@endif
 @if (! empty($commission))<section class="tab-panel" data-panel="commissie" role="tabpanel">@include('portal._commission')</section>@endif
 @if (count($rows))
 <section class="tab-panel" data-panel="cijfers" role="tabpanel">

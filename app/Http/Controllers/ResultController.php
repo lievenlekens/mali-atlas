@@ -195,6 +195,8 @@ class ResultController extends Controller
             $old->delete();
         }
         $n = 0;
+        // Bij videokanalen is een stilstaand beeld uit het rapport weinig zeggend: die slaan we over.
+        $list = array_values(array_filter($list, fn ($c) => ! str_contains(mb_strtolower((string) $c['channel']), 'video')));
         foreach ($list as $i => $c) {
             $jpg = $pptx->jpeg($c['media']);
             if (! $jpg) {

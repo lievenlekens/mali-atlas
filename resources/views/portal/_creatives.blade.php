@@ -1,6 +1,7 @@
 {{-- Advertenties per maand uit de rapporten. Verwacht $creatives (collectie AdCreative) en $plan; optioneel $manage (intern: verbergen/tonen). --}}
 @php($manage = $manage ?? false)
 @php($M = __('atlas.months'))
+@php($creatives = $creatives->reject(fn ($c) => str_contains(mb_strtolower((string) $c->channel), 'video')))
 @php($byMonth = $creatives->groupBy('month')->sortKeys())
 @if ($byMonth->isNotEmpty())
 @php($last = $byMonth->keys()->last())
@@ -14,7 +15,7 @@
   <div class="ads-month" data-ads-panel="{{ $m }}" @if ($m !== $last) hidden @endif>
     @foreach ($list->groupBy(fn ($c) => $c->channel ?: __('atlas.ads_other'))->sortBy(fn ($g, $k) => array_search($k, ['Facebook', 'Facebook video', 'Instagram video', 'TikTok', 'Google Ads'], true) === false ? 99 : array_search($k, ['Facebook', 'Facebook video', 'Instagram video', 'TikTok', 'Google Ads'], true)) as $channel => $group)
     <section class="ads-channel">
-      <h3>{{ $channel }} <span>{{ $group->count() }}</span></h3>
+      <h3>{{ $channel }}</h3>
       <div class="ads-grid">
       @foreach ($group as $c)
       <figure class="ad {{ $c->visible ? '' : 'off' }}">
