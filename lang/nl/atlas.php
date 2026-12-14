@@ -168,4 +168,6 @@ return [
     'runs_until' => 'loopt door tot :month',
     'started_in' => 'gestart in :month',
     'channels_count' => '{1} 1 kanaal|[2,*] :count kanalen',
+    'groups_count' => '{1} 1 advertentiegroep|[2,*] :count advertentiegroepen',
+    'split_per_group' => ':channel per advertentiegroep',
 ];

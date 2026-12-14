@@ -45,8 +45,8 @@
       @php($want = $sumExp($field === 'impressions' ? 'views' : 'clicks', $pid))
       @if ($got)
       @php($pct = $want > 0 ? $got / $want * 100 : null)
-      <div class="res-row" tabindex="0" data-tip="{{ $mName }} · {{ $r['placement']->channel }} · {{ $F::num($got) }} {{ $field === 'impressions' ? __('atlas.views') : __('atlas.clicks') }}{{ $want ? ' · '.__('atlas.expected').' '.$F::num($want) : '' }}">
-        <span class="name">{{ $r['placement']->channel }}</span>
+      <div class="res-row" tabindex="0" data-tip="{{ $mName }} · {{ $r['placement']->label() }} · {{ $F::num($got) }} {{ $field === 'impressions' ? __('atlas.views') : __('atlas.clicks') }}{{ $want ? ' · '.__('atlas.expected').' '.$F::num($want) : '' }}">
+        <span class="name">{{ $r['placement']->label() }}</span>
         @php($scale = max($got, $want) ?: 1)
         <span class="track"><span class="got {{ $pct === null ? '' : ($pct >= 99.5 ? 'pos' : 'neg') }}" style="width:{{ round($got / $scale * 100, 2) }}%"></span>@if ($want > 0)<span class="mark" style="left:{{ round($want / $scale * 100, 2) }}%"></span>@endif</span>
         <span class="val">{{ $F::num($got) }}<em>{{ $want > 0 ? $F::diffPct($got, $want) : '' }} {{ mb_strtolower($field === 'impressions' ? __('atlas.views') : __('atlas.clicks')) }}</em></span>

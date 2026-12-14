@@ -85,7 +85,7 @@ class ImportRates extends Command
             $this->line(sprintf('Markt %-20s aandeel %6s → %s', $m->name, $m->share_pct, $share));
         }
         foreach ($todo as [$m, $p, $r]) {
-            $this->line(sprintf('%-28s aandeel %6s → %-6s CPM %5s → %-5s  CPC %5s → %s', $p->channel.' · '.$m->name, $p->share_pct, $r['share_pct'] ?? '=', $p->cpm ?? '—', $r['cpm'] ?? '=', $p->cpc ?? '—', $r['cpc'] ?? '='));
+            $this->line(sprintf('%-28s aandeel %6s → %-6s CPM %5s → %-5s  CPC %5s → %s', $p->channel.' · '.$m->name, $p->share_pct, $r['share_pct'] ?? '=', $p->cpm ?? '—', $r['cpm'] ?? '=', $p->cpc ?? '—', $r['cpc'] ?? '=').(isset($r['management_fee']) ? '  fee '.(float) $p->management_fee.' → '.$r['management_fee'] : ''));
         }
         if (! $this->option('uitvoeren')) {
             $this->warn('Alleen getoond. Bewaar met --uitvoeren.');
@@ -110,8 +110,9 @@ class ImportRates extends Command
                     continue;
                 }
                 $old = 'aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—');
-                $p->update(array_filter(['share_pct' => $r['share_pct'] ?? null, 'cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null, 'season' => $r['season'] ?? null], fn ($v) => $v !== null));
-                Activity::record('kanaal gewijzigd', $plan, details: $p->channel.' ('.$m->name.'): '.$old.' → aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—').(isset($r['season']) ? ', eigen seizoen '.implode('/', $r['season']) : '').'. '.($data['reason'] ?? ''));
+                $oldFee = (float) $p->management_fee;
+                $p->update(array_filter(['share_pct' => $r['share_pct'] ?? null, 'cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null, 'season' => $r['season'] ?? null, 'management_fee' => $r['management_fee'] ?? null], fn ($v) => $v !== null));
+                Activity::record('kanaal gewijzigd', $plan, details: $p->channel.' ('.$m->name.'): '.$old.' → aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—').(isset($r['season']) ? ', eigen seizoen '.implode('/', $r['season']) : '').(isset($r['management_fee']) ? ', management fee € '.$oldFee.' → € '.$p->management_fee.' per maand' : '').'. '.($data['reason'] ?? ''));
             }
         });
         $this->info('Bewaard: '.count($todo).' kanalen.');

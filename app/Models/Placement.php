@@ -34,7 +34,7 @@ class Placement extends Model
         return $used ? ['Eerder gebruikt' => $used] : [];
     }
 
-    protected $fillable = ['channel', 'media_partner', 'share_pct', 'cpm', 'cpc', 'management_fee', 'booked_amount', 'invoiced_amount', 'realised_amount', 'tracked_on', 'active_months', 'season', 'visible_to_partners', 'position'];
+    protected $fillable = ['channel', 'subgroup', 'media_partner', 'share_pct', 'cpm', 'cpc', 'management_fee', 'booked_amount', 'invoiced_amount', 'realised_amount', 'tracked_on', 'active_months', 'season', 'visible_to_partners', 'position'];
 
     protected function casts(): array
     {
@@ -42,6 +42,12 @@ class Placement extends Model
             'share_pct' => 'decimal:2', 'cpm' => 'decimal:2', 'cpc' => 'decimal:2', 'management_fee' => 'decimal:2',
             'booked_amount' => 'decimal:2', 'invoiced_amount' => 'decimal:2', 'realised_amount' => 'decimal:2', 'tracked_on' => 'date',
             'visible_to_partners' => 'boolean', 'active_months' => 'array', 'season' => 'array'];
+    }
+
+    /** Naam zoals getoond: het kanaal, met de opdeling erachter als die er is ("ChatGPT ads · Wellness"). */
+    public function label(): string
+    {
+        return $this->subgroup ? $this->channel.' · '.$this->subgroup : (string) $this->channel;
     }
 
     private function planMonths(): int

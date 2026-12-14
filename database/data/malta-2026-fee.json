@@ -1,0 +1,32 @@
+{
+ "plan": "Malta Benelux",
+ "year": 2026,
+ "reason": "Management fee € 10.800 in plaats van € 9.000 (beslissing Lieven 15-12-2026), totaalbudget blijft € 144.000: € 180 in plaats van € 150 per kanaal per maand in België.",
+ "rates": [
+  {
+   "market": "België",
+   "channel": "Instagram video",
+   "management_fee": 180
+  },
+  {
+   "market": "België",
+   "channel": "Facebook",
+   "management_fee": 180
+  },
+  {
+   "market": "België",
+   "channel": "Facebook video",
+   "management_fee": 180
+  },
+  {
+   "market": "België",
+   "channel": "Google Ads",
+   "management_fee": 180
+  },
+  {
+   "market": "België",
+   "channel": "TikTok",
+   "management_fee": 180
+  }
+ ]
+}

@@ -168,4 +168,6 @@ return [
     'runs_until' => 'runs until :month',
     'started_in' => 'started in :month',
     'channels_count' => '{1} 1 channel|[2,*] :count channels',
+    'groups_count' => '{1} 1 ad group|[2,*] :count ad groups',
+    'split_per_group' => ':channel by ad group',
 ];
