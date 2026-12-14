@@ -1,0 +1,32 @@
+{
+ "plan": "Malta Benelux",
+ "year": 2026,
+ "reason": "ChatGPT ads uit het plan gehaald (wordt een aparte campagne, op vraag van Lieven 14-12-2026): oorspronkelijke verdeling in België terug.",
+ "rates": [
+  {
+   "market": "België",
+   "channel": "Instagram video",
+   "share_pct": 16.09
+  },
+  {
+   "market": "België",
+   "channel": "Facebook",
+   "share_pct": 17.78
+  },
+  {
+   "market": "België",
+   "channel": "Facebook video",
+   "share_pct": 19.45
+  },
+  {
+   "market": "België",
+   "channel": "Google Ads",
+   "share_pct": 33.36
+  },
+  {
+   "market": "België",
+   "channel": "TikTok",
+   "share_pct": 13.32
+  }
+ ]
+}

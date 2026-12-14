@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RemoveChannel extends Command
 {
-    protected $signature = 'atlas:kanaal-weg {plan : Naam van het plan} {jaar} {markt} {kanaal} {--uitvoeren : Echt uitvoeren (anders alleen tonen)}';
+    protected $signature = 'atlas:kanaal-weg {plan : Naam van het plan} {jaar} {markt} {kanaal} {--met-resultaten : Ook de bevestigde resultaten van dit kanaal verwijderen} {--uitvoeren : Echt uitvoeren (anders alleen tonen)}';
 
     protected $description = 'Kanaal uit een markt halen en het aandeel herverdelen over de andere kanalen van die markt';
 
@@ -47,7 +47,7 @@ class RemoveChannel extends Command
             return self::FAILURE;
         }
         $results = $plan->results()->where('placement_id', $gone->id)->count();
-        if ($results > 0) {
+        if ($results > 0 && ! $this->option('met-resultaten')) {
             $this->error('Er staan '.$results.' bevestigde resultaten op '.$gone->channel.'. Die zouden verloren gaan. Niets gewijzigd.');
 
             return self::FAILURE;
@@ -69,6 +69,9 @@ class RemoveChannel extends Command
             $this->line('  '.$p->channel.': '.$p->share_pct.'% → '.$new[$p->id].'%');
         }
         $this->line('  Totaal markt: '.array_sum($new).'%');
+        if ($results > 0) {
+            $this->warn('  Ook '.$results.' bevestigde resultaten van '.$gone->channel.' worden verwijderd (er wordt eerst een reservekopie gemaakt).');
+        }
 
         if (! $this->option('uitvoeren')) {
             $this->warn('Alleen getoond. Voer uit met --uitvoeren.');
@@ -82,6 +85,10 @@ class RemoveChannel extends Command
                 $old = $p->share_pct;
                 $p->update(['share_pct' => $new[$p->id]]);
                 Activity::record('kanaal gewijzigd', $plan, details: $p->channel.' ('.$market->name.'): '.$old.'% → '.$new[$p->id].'% (herverdeling na schrappen '.$gone->channel.')');
+            }
+            $removed = $plan->results()->where('placement_id', $gone->id)->delete();
+            if ($removed) {
+                Activity::record('resultaten verwijderd', $plan, details: $removed.' resultaten van '.$gone->channel.' ('.$market->name.') mee verwijderd met het kanaal');
             }
             Activity::record('kanaal verwijderd', $plan, details: $gone->channel.' ('.$market->name.'), '.$gone->share_pct.'% herverdeeld over de andere kanalen');
             $gone->delete();
