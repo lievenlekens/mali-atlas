@@ -15,6 +15,11 @@ class AdCreative extends Model
         return ['visible' => 'boolean'];
     }
 
+    public function reactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(AdReaction::class, 'ad_creative_id');
+    }
+
     public function plan(): BelongsTo
     {
         return $this->belongsTo(Plan::class);

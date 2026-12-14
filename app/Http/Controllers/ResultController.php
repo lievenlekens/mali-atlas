@@ -119,6 +119,7 @@ class ResultController extends Controller
         if ($request->input('mode') === 'ads') {
             $month = (int) $request->validate(['month' => 'required|integer|min:1|max:12'])['month'];
             $n = $report->extension() === 'pptx' ? $this->saveCreatives($plan, $report, $month) : 0;
+            $this->saveBenchmarks($plan, $report, $month);
             $report->forceFill(['processed_at' => now(), 'month' => $month])->save();
 
             return redirect()->to(route('plans.show', $plan).'#advertenties')->with('status', $n.' advertenties toegevoegd bij '.Plan::MONTHS[$month - 1].'. De cijfers zijn niet gewijzigd.');
@@ -176,8 +177,26 @@ class ResultController extends Controller
         });
         Activity::record('resultaten bevestigd', $plan, details: Plan::MONTHS[$data['month'] - 1].': '.count($sum).' kanaal/kanalen uit '.$report->title);
         $n = $report->extension() === 'pptx' && $request->boolean('creatives') ? $this->saveCreatives($plan, $report, (int) $data['month']) : 0;
+        $this->saveBenchmarks($plan, $report, (int) $data['month']);
 
         return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', 'Resultaten van '.Plan::MONTHS[$data['month'] - 1].' bevestigd voor '.count($sum).' kanaal/kanalen.'.($n ? ' '.$n.' advertenties toegevoegd.' : ''));
+    }
+
+    /** Marktgemiddelden uit het rapport bij de maand zetten (vervangt die van dezelfde maand). */
+    private function saveBenchmarks(Plan $plan, Report $report, int $month): void
+    {
+        if ($report->extension() !== 'pptx') {
+            return;
+        }
+        try {
+            $list = (new PptxReport(Storage::disk('local')->path($report->path)))->benchmarks();
+        } catch (\Throwable) {
+            return;
+        }
+        foreach ($list as $b) {
+            \App\Models\Benchmark::updateOrCreate(['plan_id' => $plan->id, 'month' => $month, 'channel' => $b['channel'], 'metric' => $b['metric']],
+                ['report_id' => $report->id, 'market' => $b['market'], 'value' => $b['value'], 'source' => $b['source']]);
+        }
     }
 
     /** Advertentiebeelden uit het rapport bewaren; bestaande beelden van dezelfde maand worden vervangen. */
@@ -226,6 +245,23 @@ class ResultController extends Controller
         abort_unless($ok && Storage::disk('local')->exists($creative->path), 404);
 
         return response(Storage::disk('local')->get($creative->path), 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=86400']);
+    }
+
+    /** Hoogtepunten van een maand bewaren (tekst per regel) en al dan niet tonen aan de klant. */
+    public function saveHighlight(Request $request, Plan $plan, int $month)
+    {
+        $this->manage($request, $plan);
+        abort_unless($month >= 1 && $month <= 12, 404);
+        $data = $request->validate(['body' => 'nullable|string|max:3000', 'visible' => 'nullable|boolean']);
+        $body = trim((string) ($data['body'] ?? ''));
+        if ($body === '') {
+            \App\Models\Highlight::where('plan_id', $plan->id)->where('month', $month)->delete();
+        } else {
+            \App\Models\Highlight::updateOrCreate(['plan_id' => $plan->id, 'month' => $month], ['body' => $body, 'visible' => $request->boolean('visible'), 'updated_by' => $request->user()->id]);
+        }
+        Activity::record('hoogtepunten bewaard', $plan, details: Plan::MONTHS[$month - 1].($request->boolean('visible') ? ', zichtbaar voor de klant' : ', nog niet zichtbaar'));
+
+        return redirect()->to(route('plans.show', $plan).'?resultaten='.$month.'#resultaten')->with('status', 'Hoogtepunten van '.Plan::MONTHS[$month - 1].' bewaard'.($request->boolean('visible') ? ' en zichtbaar voor de klant.' : '.'));
     }
 
     public function toggleCreative(Request $request, Plan $plan, AdCreative $creative)

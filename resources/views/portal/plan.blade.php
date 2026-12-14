@@ -2,7 +2,7 @@
 @section('title', $plan->name)
 @section('content')
 @php($F = \App\Support\Format::class)
-@php($hasResults = $results->isNotEmpty() || $reports->isNotEmpty())
+@php($hasResults = $results->isNotEmpty() || $reports->isNotEmpty() || $highlight || $benchmarks->isNotEmpty())
 @php($hasWork = $decisions->isNotEmpty() || $tasks->isNotEmpty())
 <div class="v-hero">
   @include('partials.atlas-mark', ['size' => 300, 'color' => 'rgba(255,255,255,.07)', 'spin' => true, 'class' => 'v-hero-globe'])
@@ -34,7 +34,7 @@
 @include('plans._visual', ['rows' => $rows, 'amounts' => $amounts, 'results' => $results])
 @if ($amounts)<p class="vat-note">{{ $plan->client->vatNote() }}</p>@endif
 </section>
-@if ($hasResults)<section class="tab-panel" data-panel="resultaten" role="tabpanel">@include('portal._results')@include('portal._results_months')</section>@endif
+@if ($hasResults)<section class="tab-panel" data-panel="resultaten" role="tabpanel">@include('portal._highlights')@include('portal._results')@include('portal._results_months')</section>@endif
 @if ($creatives->reject(fn ($c) => str_contains(mb_strtolower((string) $c->channel), 'video'))->isNotEmpty())<section class="tab-panel" data-panel="advertenties" role="tabpanel">@include('portal._creatives')</section>@endif
 @if (! empty($commission))<section class="tab-panel" data-panel="commissie" role="tabpanel">@include('portal._commission')</section>@endif
 @if (count($rows))

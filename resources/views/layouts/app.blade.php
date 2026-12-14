@@ -15,6 +15,7 @@
   <a class="logo brand" href="{{ route('home') }}" aria-label="atlas by mali media group">@include('partials.atlas-mark', ['size' => 28, 'color' => '#ffffff', 'class' => 'topbar-globe'])<span class="brand-txt"><span class="brand-word">atlas<span class="dot">.</span></span><span class="brand-by">by mali media group<span class="dot">.</span></span></span></a>
   <nav class="nav">
     @if ($me->isInternal())
+    <a href="{{ route('cockpit') }}" class="{{ request()->routeIs('cockpit') ? 'on' : '' }}">Cockpit</a>
     <a href="{{ route('clients.index') }}" class="{{ request()->routeIs('clients.*', 'plans.*') ? 'on' : '' }}">Klanten</a>
     <a href="{{ route('portal.home') }}" class="{{ request()->routeIs('portal.*') ? 'on' : '' }}">Klantweergave</a>
     @if ($me->isAdmin())<a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'on' : '' }}">Gebruikers</a><a href="{{ route('exact.index') }}" class="{{ request()->routeIs('exact.*') ? 'on' : '' }}">Exact Online</a>@endif
@@ -40,7 +41,7 @@
     </div>
     <nav class="sf-nav" aria-label="{{ __('atlas.footer_nav') }}">
       @if (auth()->user()->isInternal())
-        <a href="{{ route('clients.index') }}">Klanten</a><a href="{{ route('portal.home') }}">Klantweergave</a>
+        <a href="{{ route('cockpit') }}">Cockpit</a><a href="{{ route('clients.index') }}">Klanten</a><a href="{{ route('portal.home') }}">Klantweergave</a>
         @if (auth()->user()->isAdmin())<a href="{{ route('users.index') }}">Gebruikers</a><a href="{{ route('exact.index') }}">Exact Online</a>@endif
       @else
         <a href="{{ route('portal.home') }}">{{ __('atlas.my_plans') }}</a>

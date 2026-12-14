@@ -229,6 +229,16 @@ class SelfTest extends Command
         $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
         // Het interne plan (met commissie, opvolging, markten) moet voor een beheerder zonder fout tonen
         $plan->forceFill(['commission_pct' => 10, 'commission_partner' => 'Testpartner'])->save();
+        Auth::login($admin);
+        try {
+            $ck = app(\App\Http\Controllers\CockpitController::class)->index(tap(\Illuminate\Http\Request::create('/cockpit'), fn ($r) => $r->setUserResolver(fn () => $admin)))->render();
+        } catch (\Throwable $e) {
+            $ck = null;
+            $this->line('   '.$e->getMessage());
+        } finally {
+            Auth::logout();
+        }
+        $this->check('Cockpit toont zonder fout', $ck !== null && str_contains($ck, 'Open taken'));
         $this->check('Intern plan toont zonder fout, met commissie en markten', str_contains($this->renderInternal($admin, $plan) ?? '', 'Zo rekenen we'));
         $this->check('Scherm beslisser toont de opdeling mediakost en management fee', str_contains($html($boss) ?? '', 'Mediakost') && str_contains($html($boss) ?? '', 'Management fee'));
         $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));
