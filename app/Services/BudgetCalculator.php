@@ -62,12 +62,15 @@ class BudgetCalculator
     public function rows(): array
     {
         $total = (float) $this->plan->total_budget;
-        $season = $this->season();
+        $planSeason = $this->season();
         $rows = [];
         foreach ($this->plan->markets as $market) {
             $marketBudget = $total * (float) $market->share_pct / 100;
             foreach ($market->placements as $p) {
                 $yearly = $marketBudget * (float) $p->share_pct / 100;
+                // Een kanaal kan een eigen seizoensverdeling hebben; anders geldt die van het plan.
+                $season = is_array($p->season) && count($p->season) === 12 && array_sum(array_map('floatval', $p->season)) > 0
+                    ? array_map('floatval', array_values($p->season)) : $planSeason;
                 // Alleen de maanden waarin het kanaal loopt; het seizoensgewicht wordt over die maanden herverdeeld.
                 $active = $p->months();
                 $weights = [];

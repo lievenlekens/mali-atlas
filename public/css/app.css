@@ -457,3 +457,7 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 @media(max-width:900px){.sf-in{grid-template-columns:1fr;padding:28px 16px}.sf-by{text-align:left}}
 .print .site-foot{display:none}
 @media print{.site-foot{display:none}}
+
+.season-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+.season-grid label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:2px}
+.season-grid input{width:100%;padding:5px 6px;font-size:12px}

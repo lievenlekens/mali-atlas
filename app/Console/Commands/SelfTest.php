@@ -112,6 +112,12 @@ class SelfTest extends Command
         $this->check('Management fee alleen in de actieve maanden', abs($row['fee_total'] - 500) < 0.01);
         $tt->delete();
 
+        // Kanaal met een eigen seizoensverdeling
+        $g->update(['season' => [20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80]]);
+        $row = collect(BudgetCalculator::for($plan->fresh())->rows())->first(fn ($r) => $r['placement']->id === $g->id);
+        $this->check('Eigen seizoen: januari 20% en december 80% van het kanaalbudget', abs($row['months'][0] - $row['yearly'] * 0.2) < 0.05 && $row['months'][5] == 0 && abs(array_sum($row['months']) - $row['yearly']) < 0.05);
+        $g->update(['season' => null]);
+
         // Rechten: niet gedeeld
         $plan->refresh();
         $this->check('Beheerder ziet plan', Access::canSeePlan($admin, $plan));

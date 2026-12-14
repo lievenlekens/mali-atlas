@@ -9,7 +9,7 @@
   @foreach (['impressions' => ['views', 'atlas.views'], 'clicks' => ['clicks', 'atlas.clicks']] as $f => [$k, $label])
     @php($got = $results->sum($f))
     @php($want = $results->sum(fn ($x) => $exp[$x->placement_id][$x->month][$k] ?? 0))
-    @if ($got)<span class="st-m"><span class="st-l">{{ __($label) }}</span><strong>{{ $F::num($got) }}</strong>@if ($want > 0)<em class="{{ $got >= $want ? 'pos' : 'neg' }}">{{ $F::diffPct($got, $want) }}</em>@endif</span>@endif
+    @if ($got)<span class="st-m"><span class="st-l">{{ __($label) }}</span><strong>{{ $F::num($got) }}</strong>@if ($want > 0)<em class="{{ $got >= $want * 0.995 ? 'pos' : 'neg' }}">{{ $F::diffPct($got, $want) }}</em>@endif</span>@endif
   @endforeach
   <span class="st-go">{{ __('atlas.status_open') }}</span>
 </a>

@@ -87,8 +87,8 @@ class ImportRates extends Command
             }
             foreach ($todo as [$m, $p, $r]) {
                 $old = 'aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—');
-                $p->update(array_filter(['share_pct' => $r['share_pct'] ?? null, 'cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null], fn ($v) => $v !== null));
-                Activity::record('kanaal gewijzigd', $plan, details: $p->channel.' ('.$m->name.'): '.$old.' → aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—').'. '.($data['reason'] ?? ''));
+                $p->update(array_filter(['share_pct' => $r['share_pct'] ?? null, 'cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null, 'season' => $r['season'] ?? null], fn ($v) => $v !== null));
+                Activity::record('kanaal gewijzigd', $plan, details: $p->channel.' ('.$m->name.'): '.$old.' → aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—').(isset($r['season']) ? ', eigen seizoen '.implode('/', $r['season']) : '').'. '.($data['reason'] ?? ''));
             }
         });
         $this->info('Bewaard: '.count($todo).' kanalen.');

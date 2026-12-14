@@ -221,6 +221,11 @@
       <input type="number" name="{{ $n }}[cpc]" value="{{ $p->cpc !== null ? (float) $p->cpc : '' }}" step="0.01" min="0" aria-label="CPC" form="bulk-mk">
       <input type="number" name="{{ $n }}[management_fee]" value="{{ (float) $p->management_fee }}" step="0.01" min="0" aria-label="Management fee per maand" form="bulk-mk">
       @include('plans._months', ['selected' => $p->runsAllYear() ? [] : $p->months(), 'label' => $p->monthsLabel(), 'name' => $n.'[active_months]', 'form' => 'bulk-mk'])
+      @php($own = is_array($p->season) && count($p->season) === 12)
+      <details class="months-pick season-pick"><summary>{{ $own ? 'Eigen seizoen' : 'Seizoen plan' }}</summary>
+        <div class="season-grid">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<label>{{ $mn }}<input type="number" step="0.01" min="0" name="{{ $n }}[season][]" value="{{ $own ? (float) $p->season[$i] : '' }}" placeholder="{{ (float) ($calc->season()[$i] ?? 0) }}" form="bulk-mk"></label>@endforeach</div>
+        <p class="hint" style="margin:6px 0 0">Leeg = de seizoensverdeling van het plan. Vul je iets in, dan verdeelt Atlas het jaarbudget van dit kanaal volgens deze gewichten (ze hoeven niet op 100 uit te komen).</p>
+      </details>
       <label class="check"><input type="checkbox" name="{{ $n }}[visible_to_partners]" value="1" @checked($p->visible_to_partners) form="bulk-mk"> zichtbaar</label>
       <span class="actions"><button class="btn danger sm" form="del-placement-{{ $p->id }}" title="Kanaal {{ $p->channel }} verwijderen">Verwijderen</button></span>
     </div>
