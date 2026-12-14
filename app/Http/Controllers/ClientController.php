@@ -13,7 +13,7 @@ class ClientController extends Controller
 {
     public function index(Request $request)
     {
-        $clients = Access::clients($request->user())->withCount('plans')->orderBy('name')->get();
+        $clients = Access::clients($request->user())->withCount('plans')->with(['plans' => fn ($q) => $q->orderByDesc('year')->orderBy('name')])->orderBy('name')->get();
 
         return view('clients.index', compact('clients'));
     }

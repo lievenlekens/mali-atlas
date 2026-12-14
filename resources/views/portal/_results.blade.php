@@ -22,6 +22,7 @@
     @endforeach
     @if ($reach = $sumRes('reach'))<div><span class="l">{{ __('atlas.reach') }}</span><span class="n">{{ $F::num($reach) }}</span><span class="x">{{ __('atlas.reach_hint') }}</span></div>@endif
   </div>
+  <div class="res-legend"><span><i class="pos"></i>{{ __('atlas.legend_above') }}</span><span><i class="neg"></i>{{ __('atlas.legend_below') }}</span><span><i class="mk"></i>{{ __('atlas.legend_expected') }}</span></div>
   <div class="res-split">
     @foreach ($rows as $r)
     @php($pid = $r['placement']->id)
@@ -32,7 +33,8 @@
     @php($pct = $want > 0 ? $got / $want * 100 : null)
     <div class="res-row" tabindex="0" data-tip="{{ $r['placement']->channel }} · {{ $F::num($got) }} {{ $field === 'impressions' ? __('atlas.views') : __('atlas.clicks') }}{{ $want ? ' · '.__('atlas.expected').' '.$F::num($want) : '' }}">
       <span class="name">{{ $r['placement']->channel }}<em>{{ $r['market']->name }}</em></span>
-      <span class="track"><span class="want" style="width:100%"></span><span class="got {{ $pct !== null && $pct >= 100 ? 'pos' : '' }}" style="width:{{ $pct === null ? 100 : min(100, $pct) }}%"></span></span>
+      @php($scale = max($got, $want) ?: 1)
+      <span class="track"><span class="got {{ $pct === null ? '' : ($pct >= 100 ? 'pos' : 'neg') }}" style="width:{{ round($got / $scale * 100, 2) }}%"></span>@if ($want > 0)<span class="mark" style="left:{{ round($want / $scale * 100, 2) }}%"></span>@endif</span>
       <span class="val">{{ $F::num($got) }}<em>{{ $want > 0 ? $F::diffPct($got, $want) : '' }} {{ mb_strtolower($field === 'impressions' ? __('atlas.views') : __('atlas.clicks')) }}</em></span>
     </div>
     @endif

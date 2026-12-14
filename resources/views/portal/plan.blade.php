@@ -28,7 +28,7 @@
 <section class="tab-panel" data-panel="overzicht" role="tabpanel">
 @include('portal._status')
 @if ($plan->objectives)<div class="card"><h2>{{ __('atlas.objectives') }}</h2><p style="white-space:pre-line;margin:0">{{ $plan->objectives }}</p></div>@endif
-@include('plans._visual', ['rows' => $rows, 'amounts' => $amounts])
+@include('plans._visual', ['rows' => $rows, 'amounts' => $amounts, 'results' => $results])
 @if ($amounts)<p class="vat-note">{{ $plan->client->vatNote() }}</p>@endif
 </section>
 @if ($hasResults)<section class="tab-panel" data-panel="resultaten" role="tabpanel">@include('portal._results')@include('portal._results_months')</section>@endif
