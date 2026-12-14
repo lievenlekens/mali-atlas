@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>{{ $plan->client->name }} · {{ $plan->name }} {{ $plan->year }}</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=22">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=23">
 <style>body{background:#fff}.wrap{max-width:none;padding:24px}@page{size:A4 landscape;margin:12mm}@media print{.noprint{display:none}}</style>
 </head><body class="print"><main class="wrap">
 @php($F = \App\Support\Format::class)
