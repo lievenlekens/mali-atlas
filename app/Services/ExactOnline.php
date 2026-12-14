@@ -141,6 +141,16 @@ class ExactOnline
         return Carbon::parse($v)->startOfDay();
     }
 
+    /** Betaaldatum uit een betaling van Exact: EndDate, anders de laatste wijziging van een afgeletterde betaling. */
+    private static function paidOn(?array $p): ?Carbon
+    {
+        if (! $p || ! in_array((int) ($p['Status'] ?? 20), [40, 50], true)) {
+            return null;
+        }
+
+        return self::date($p['EndDate'] ?? null) ?? self::date($p['Modified'] ?? null);
+    }
+
     private static function q(string $s): string
     {
         return str_replace("'", "''", $s);
@@ -173,7 +183,7 @@ class ExactOnline
             try {
                 $payments = self::get('cashflow/Payments', [
                     '$filter' => "Account eq guid'".$id."'",
-                    '$select' => 'EntryNumber,Status,EndDate',
+                    '$select' => 'EntryNumber,Status,EndDate,EndPeriod,EndYear,Modified',
                 ]);
             } catch (RuntimeException $e) {
                 // Terugval: alleen open of niet open, zonder betaaldatum
@@ -192,11 +202,11 @@ class ExactOnline
                     'id' => $e['EntryID'], 'number' => (string) ($e['EntryNumber'] ?? ''), 'their_ref' => $ref,
                     'date' => self::date($e['EntryDate'] ?? null),
                     // bedrag zonder btw (bij btw verlegd is de btw 0)
-                    'amount' => round((float) ($e['AmountDC'] ?? 0) - (float) ($e['VATAmountDC'] ?? 0), 2), 'amount_incl' => (float) ($e['AmountDC'] ?? 0),
+                    // Exact boekt inkoop negatief; Atlas toont het bedrag positief
+                    'amount' => round(abs((float) ($e['AmountDC'] ?? 0)) - abs((float) ($e['VATAmountDC'] ?? 0)), 2), 'amount_incl' => abs((float) ($e['AmountDC'] ?? 0)),
                     'description' => $e['Description'] ?? '', 'supplier' => $e['SupplierName'] ?? '',
                     'open' => ! in_array((int) ($byEntry[(string) ($e['EntryNumber'] ?? '')]['Status'] ?? 20), [40, 50], true),
-                    'paid_on' => in_array((int) ($byEntry[(string) ($e['EntryNumber'] ?? '')]['Status'] ?? 20), [40, 50], true)
-                        ? self::date($byEntry[(string) ($e['EntryNumber'] ?? '')]['EndDate'] ?? null) : null,
+                    'paid_on' => self::paidOn($byEntry[(string) ($e['EntryNumber'] ?? '')] ?? null),
                 ];
             }
         }
