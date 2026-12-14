@@ -9,8 +9,8 @@
   <div class="v-hero-main">
     <span class="v-hero-mark">@include('partials.atlas-mark', ['size' => 64, 'color' => '#ffffff', 'spin' => true])</span>
     <div>
-      <h1>{{ $plan->name }} · {{ $plan->period() }}</h1>
-      <p class="v-hero-sub"><span class="badge">{{ __('atlas.plan_status')[$plan->status] ?? $plan->status }}</span>@foreach (collect($rows)->pluck('market')->unique('id') as $m)<span class="mk-flag">@include('partials.flag', ['name' => $m->name, 'size' => 16]){{ $m->name }}</span>@endforeach</p>
+      <h1>{{ $plan->name }}</h1>
+      <p class="v-hero-sub"><span class="hero-period">{{ $plan->period() }}</span><span class="badge">{{ __('atlas.plan_status')[$plan->status] ?? $plan->status }}</span>@foreach (collect($rows)->pluck('market')->unique('id') as $m)<span class="mk-flag">@include('partials.flag', ['name' => $m->name, 'size' => 16]){{ $m->name }}</span>@endforeach</p>
     </div>
   </div>
   <div class="v-hero-side">@if ($plan->client->logo_path)<span class="v-client"><img src="{{ route('clients.logo.show', $plan->client) }}" alt="{{ $plan->client->name }}"></span>@else<span class="v-client-name">{{ $plan->client->name }}</span>@endif

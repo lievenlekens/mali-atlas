@@ -6,8 +6,8 @@
 @php($warnings = $calc->warnings())
 <div class="head">
   <div><p class="small muted" style="margin:0"><a href="{{ route('clients.show', $plan->client) }}">{{ $plan->client->name }}</a></p>
-  <h1>{{ $plan->name }} · {{ $plan->period() }}</h1>
-  <p class="sub"><span class="badge b-{{ $plan->status }}">{{ \App\Models\Plan::STATUSES[$plan->status] }}</span>
+  <h1>{{ $plan->name }}</h1>
+  <p class="sub"><span class="hero-period">{{ $plan->period() }}</span><span class="badge b-{{ $plan->status }}">{{ \App\Models\Plan::STATUSES[$plan->status] }}</span>
   @if ($plan->isShared())<span class="badge b-active">Gedeeld met klant sinds {{ $F::date($plan->shared_at) }}</span>@else<span class="badge b-cancelled">Alleen intern</span>@endif</p></div>
   <div class="actions">
     @if ($plan->isShared())<a class="btn ghost" href="{{ route('portal.plan', $plan) }}">Bekijk als klant</a>@endif
