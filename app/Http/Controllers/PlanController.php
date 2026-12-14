@@ -21,9 +21,14 @@ class PlanController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:150',
             'year' => 'required|integer|min:2020|max:2100',
+            'start_month' => 'nullable|integer|between:1,12',
+            'month_count' => 'nullable|integer|between:1,24',
             'total_budget' => 'required|numeric|min:0',
         ]);
-        $plan = $client->plans()->create($data + ['season' => Plan::DEFAULT_SEASON, 'status' => 'concept']);
+        $data['start_month'] = $data['start_month'] ?? 1;
+        $data['month_count'] = $data['month_count'] ?? 12;
+        $plan = $client->plans()->create($data + ['status' => 'concept']);
+        $plan->update(['season' => $plan->defaultSeason()]);
         Activity::record('plan aangemaakt', $plan);
 
         return redirect()->route('plans.show', $plan)->with('status', 'Plan aangemaakt. Voeg nu markten en kanalen toe.');
@@ -48,10 +53,12 @@ class PlanController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:150',
             'year' => 'required|integer|min:2020|max:2100',
+            'start_month' => 'required|integer|between:1,12',
+            'month_count' => 'required|integer|between:1,24',
             'total_budget' => 'required|numeric|min:0',
             'status' => ['required', Rule::in(array_keys(Plan::STATUSES))],
             'objectives' => 'nullable|string|max:5000',
-            'season' => 'required|array|size:12',
+            'season' => 'required|array',
             'season.*' => 'required|numeric|min:0|max:100',
             'commission_partner' => 'nullable|string|max:150',
             'commission_pct' => 'nullable|numeric|min:0|max:100',
@@ -62,9 +69,17 @@ class PlanController extends Controller
         ]);
         $before = (float) $plan->total_budget;
         $data['season'] = array_map('floatval', array_values($data['season']));
+        // Andere periode: het seizoen past niet meer en wordt opnieuw berekend.
+        $periodChanged = (int) $data['start_month'] !== $plan->startMonth() || (int) $data['month_count'] !== $plan->monthCount();
+        if ($periodChanged || count($data['season']) !== (int) $data['month_count']) {
+            $data['season'] = null;
+        }
         $data['commission_pct'] = $data['commission_pct'] ?? 0;
         $data['share_commission'] = $request->boolean('share_commission');
         $plan->update(collect($data)->except('reason')->all());
+        if ($data['season'] === null) {
+            $plan->update(['season' => $plan->defaultSeason()]);
+        }
         $details = abs($before - (float) $plan->total_budget) > 0.001 ? 'totaalbudget '.$before.' → '.$plan->total_budget : null;
         Activity::record('plan gewijzigd', $plan, details: trim(($details ?? '').' '.($data['reason'] ?? '')) ?: null);
 

@@ -92,7 +92,7 @@ class ImportResults extends Command
         $this->line($plan->name.' '.$plan->year.' · bron: '.($data['source'] ?? $this->argument('bestand')));
         foreach ($sum as $month => $byP) {
             $this->line('');
-            $this->line(Plan::MONTHS[$month - 1]);
+            $this->line($plan->monthName($month));
             foreach ($byP as $pid => $v) {
                 $r = $rows[$pid] ?? null;
                 $exp = $r ? BudgetCalculator::expectedByMonth($r)[$month] : null;
@@ -136,7 +136,7 @@ class ImportResults extends Command
                         'confirmed_by' => $by?->id,
                     ]);
                 }
-                Activity::record('resultaten bevestigd', $plan, details: Plan::MONTHS[$month - 1].': '.count($byP).' kanaal/kanalen uit '.($data['source'] ?? 'rapport').', zonder bedragen');
+                Activity::record('resultaten bevestigd', $plan, details: $plan->monthName($month).': '.count($byP).' kanaal/kanalen uit '.($data['source'] ?? 'rapport').', zonder bedragen');
             }
         });
         $this->info('Bewaard: '.array_sum(array_map('count', $sum)).' resultaten in '.count($sum).' maand(en).');

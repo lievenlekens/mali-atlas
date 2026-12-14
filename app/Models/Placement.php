@@ -44,33 +44,40 @@ class Placement extends Model
             'visible_to_partners' => 'boolean', 'active_months' => 'array', 'season' => 'array'];
     }
 
-    /** Maanden (1-12) waarin het kanaal loopt. Leeg = het hele jaar. */
-    public function months(): array
+    private function planMonths(): int
     {
-        $m = array_values(array_unique(array_filter(array_map('intval', (array) ($this->active_months ?? [])), fn ($x) => $x >= 1 && $x <= 12)));
+        return $this->market?->plan?->monthCount() ?? 12;
+    }
+
+    /** Planmaanden (1..n) waarin het kanaal loopt. Leeg = de hele periode. */
+    public function months(?int $n = null): array
+    {
+        $n ??= $this->planMonths();
+        $m = array_values(array_unique(array_filter(array_map('intval', (array) ($this->active_months ?? [])), fn ($x) => $x >= 1 && $x <= $n)));
         sort($m);
 
-        return $m ?: range(1, 12);
+        return $m ?: range(1, $n);
     }
 
     public function runsAllYear(): bool
     {
-        return count($this->months()) === 12;
+        return count($this->months()) === $this->planMonths();
     }
 
     /** Korte omschrijving, bv. "apr – aug" of "jan, mrt, okt". */
     public function monthsLabel(): string
     {
         $m = $this->months();
-        if (count($m) === 12) {
-            return 'Hele jaar';
+        if (count($m) === $this->planMonths()) {
+            return 'Hele periode';
         }
-        $names = Plan::MONTHS;
+        $plan = $this->market?->plan;
+        $name = fn ($x) => $plan ? $plan->monthName($x) : (Plan::MONTHS[$x - 1] ?? '?');
         $consecutive = $m === range($m[0], end($m));
 
         return $consecutive && count($m) > 2
-            ? $names[$m[0] - 1].' – '.$names[end($m) - 1]
-            : implode(', ', array_map(fn ($x) => $names[$x - 1], $m));
+            ? $name($m[0]).' – '.$name(end($m))
+            : implode(', ', array_map($name, $m));
     }
 
     public function market(): BelongsTo

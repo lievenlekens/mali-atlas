@@ -1,11 +1,11 @@
 {{-- Budgettabel per maand. Verwacht: $rows, $plan, $calc, $amounts (bool), $internal (bool). Optioneel: $split (management fee en mediakost tonen; standaard bij $internal). --}}
 @php($F = \App\Support\Format::class)
-@php($M = __('atlas.months'))
+@php($M = $plan->localNames())
 @php($split = ($split ?? $internal) && $amounts)
 @php($palette = ['#007BB0', '#A8822E', '#6A5ACD', '#2E8B6A'])
 @php($colors = collect($rows)->pluck('market')->unique('id')->values()->mapWithKeys(fn ($m, $i) => [$m->id => $palette[$i % count($palette)]]))
-@php($nowMonth = (int) $plan->year === (int) now()->year ? now()->month - 1 : null)
-@php($cols = 3 + 12 + ($amounts ? 1 : 0))
+@php($nowMonth = (($cm = $plan->currentMonth()) ? $cm - 1 : null))
+@php($cols = 3 + $plan->monthCount() + ($amounts ? 1 : 0))
 @if ($split && count($rows))
 @php($yearAll = array_sum(array_column($rows, 'yearly')))
 @php($feeAll = array_sum(array_column($rows, 'fee_total')))
@@ -46,7 +46,7 @@
 @endforeach
 </tbody>
 @if ($amounts && count($rows))
-@php($mt = array_fill(0, 12, 0))
+@php($mt = array_fill(0, $plan->monthCount(), 0))
 @foreach ($rows as $r) @foreach ($r['months'] as $i => $v) @php($mt[$i] += $v) @endforeach @endforeach
 <tfoot><tr class="total"><td>{{ __('atlas.total') }}</td><td class="num">{{ $F::eur(array_sum(array_column($rows, 'yearly'))) }}@if ($split)<span class="yr-sub">{{ $F::eur(array_sum(array_column($rows, 'media_total'))) }} · {{ $F::eur(array_sum(array_column($rows, 'fee_total'))) }}</span>@endif</td>
 @foreach ($mt as $v)<td class="num">{{ $F::eur($v) }}</td>@endforeach

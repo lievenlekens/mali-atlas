@@ -52,13 +52,14 @@ class PlanItemsController extends Controller
             'placements.*.cpc' => 'nullable|numeric|min:0',
             'placements.*.management_fee' => 'nullable|numeric|min:0',
             'placements.*.active_months' => 'nullable|array',
-            'placements.*.active_months.*' => 'integer|between:1,12',
-            'placements.*.season' => 'nullable|array|size:12',
+            'placements.*.active_months.*' => 'integer|between:1,'.$plan->monthCount(),
+            'placements.*.season' => 'nullable|array|size:'.$plan->monthCount(),
             'placements.*.season.*' => 'nullable|numeric|min:0|max:1000',
         ]);
         $markets = $plan->markets()->with('placements')->get();
         $changes = [];
-        DB::transaction(function () use ($data, $markets, &$changes) {
+        $n = $plan->monthCount();
+        DB::transaction(function () use ($data, $markets, &$changes, $n) {
             foreach ($markets as $m) {
                 if (isset($data['markets'][$m->id])) {
                     $m->fill($data['markets'][$m->id]);
@@ -81,9 +82,9 @@ class PlanItemsController extends Controller
                         'cpm' => $in['cpm'] ?? null,
                         'cpc' => $in['cpc'] ?? null,
                         'management_fee' => $in['management_fee'] ?? 0,
-                        'active_months' => (count($months) === 0 || count($months) === 12) ? null : $months,
+                        'active_months' => (count($months) === 0 || count($months) === $n) ? null : $months,
                         'visible_to_partners' => ! empty($in['visible_to_partners']),
-                        'season' => $this->seasonOf($in['season'] ?? null),
+                        'season' => $this->seasonOf($in['season'] ?? null, $n),
                     ]);
                     if ($p->isDirty()) {
                         $changes[] = $m->name.' · '.$p->getOriginal('channel').': '.collect($p->getDirty())->keys()->map(fn ($k) => ['share_pct' => 'aandeel', 'cpm' => 'CPM', 'cpc' => 'CPC', 'management_fee' => 'management fee', 'active_months' => 'maanden', 'season' => 'seizoen', 'visible_to_partners' => 'zichtbaarheid', 'media_partner' => 'mediapartner', 'channel' => 'naam'][$k] ?? $k)->join(', ');
@@ -99,10 +100,10 @@ class PlanItemsController extends Controller
         return back()->with('status', $changes ? count($changes).' '.(count($changes) === 1 ? 'wijziging' : 'wijzigingen').' bewaard.' : 'Niets gewijzigd.');
     }
 
-    /** Eigen seizoen van een kanaal: 12 gewichten, of null als alles leeg of nul is. */
-    private function seasonOf(?array $in): ?array
+    /** Eigen seizoen van een kanaal: één gewicht per planmaand, of null als alles leeg of nul is. */
+    private function seasonOf(?array $in, int $n = 12): ?array
     {
-        if (! $in || count($in) !== 12) {
+        if (! $in || count($in) !== $n) {
             return null;
         }
         $vals = array_map(fn ($v) => $v === null || $v === '' ? null : round((float) $v, 2), array_values($in));
@@ -125,7 +126,7 @@ class PlanItemsController extends Controller
     public function storePlacement(Request $request, Market $market)
     {
         $this->manage($request, $market->plan);
-        $p = $market->placements()->create($this->placementData($request) + ['position' => $market->placements()->count()]);
+        $p = $market->placements()->create($this->placementData($request, $market->plan->monthCount()) + ['position' => $market->placements()->count()]);
         Activity::record('kanaal toegevoegd', $market->plan, details: $market->name.' · '.$p->channel);
 
         return back()->with('status', 'Kanaal toegevoegd.');
@@ -136,7 +137,7 @@ class PlanItemsController extends Controller
         $plan = $placement->market->plan;
         $this->manage($request, $plan);
         $old = $placement->share_pct;
-        $placement->update($this->placementData($request));
+        $placement->update($this->placementData($request, $plan->monthCount()));
         Activity::record('kanaal gewijzigd', $plan, details: $placement->channel.': '.$old.'% → '.$placement->share_pct.'%');
 
         return back()->with('status', 'Kanaal bewaard.');
@@ -216,7 +217,7 @@ class PlanItemsController extends Controller
         abort_unless(Access::canManagePlan($request->user(), $plan), 403);
     }
 
-    private function placementData(Request $request): array
+    private function placementData(Request $request, int $n = 12): array
     {
         $data = $request->validate([
             'channel' => 'required|string|max:150',
@@ -226,14 +227,14 @@ class PlanItemsController extends Controller
             'cpc' => 'nullable|numeric|min:0',
             'management_fee' => 'nullable|numeric|min:0',
             'active_months' => 'nullable|array',
-            'active_months.*' => 'integer|between:1,12',
+            'active_months.*' => 'integer|between:1,'.$n,
         ]);
         $data['management_fee'] = $data['management_fee'] ?? 0;
         $data['visible_to_partners'] = $request->boolean('visible_to_partners');
         $months = array_values(array_unique(array_map('intval', $data['active_months'] ?? [])));
         sort($months);
-        // Geen enkele of alle twaalf maanden aangevinkt = het hele jaar.
-        $data['active_months'] = (count($months) === 0 || count($months) === 12) ? null : $months;
+        // Geen enkele of alle maanden aangevinkt = de hele periode.
+        $data['active_months'] = (count($months) === 0 || count($months) === $n) ? null : $months;
 
         return $data;
     }

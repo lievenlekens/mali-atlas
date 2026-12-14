@@ -155,4 +155,5 @@ return [
     'ads_comment_ph' => 'Wat vind je van deze advertentie?',
     'ads_thanks' => 'Bedankt, we hebben je reactie.',
     'months_long' => ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+    'whole_period' => 'hele periode',
 ];

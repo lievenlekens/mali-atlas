@@ -57,7 +57,7 @@ table.budget tr.total td{font-weight:600;border-top:2px solid var(--navy)}
 .dot-month{display:inline-block;width:12px;height:12px;border-radius:99px;background:var(--navy)}
 .sub-card{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
 .row-form{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.row-form input[type=text]{width:180px}.row-form input[type=number]{width:96px}
-.season{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-bottom:16px}.season div{text-align:center}
+.season{display:grid;grid-template-columns:repeat(var(--nm,12),minmax(0,1fr));gap:6px;margin-bottom:16px}.season div{text-align:center}
 @media(max-width:900px){.season{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .intern-box{border:1px dashed var(--gold);border-radius:10px;padding:16px;margin:16px 0;background:#fffcf3}
 .item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-of-type{border-bottom:0}
@@ -125,7 +125,7 @@ table.budget td.off{color:#c3c9cf}
 .v-row{display:grid;grid-template-columns:var(--lab) minmax(560px,1fr);align-items:center;min-height:42px}
 .v-row+.v-row{border-top:1px solid #f0f2f4}
 .v-label{padding-right:14px;line-height:1.25}.v-label strong{display:block;font-weight:500;color:var(--text)}.v-label span{font-size:12px;color:var(--muted)}
-.v-track{display:grid;grid-template-columns:repeat(12,1fr);position:relative;height:100%;align-items:center}
+.v-track{display:grid;grid-template-columns:repeat(var(--nm,12),1fr);position:relative;height:100%;align-items:center}
 .v-track .cell{grid-row:1;height:100%;min-height:42px;border-left:1px dashed #eef0f2}.v-track .cell.now{background:rgba(219,191,121,.16)}
 .v-months{min-height:30px;border-bottom:1px solid var(--line)}.v-months .v-track span{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:center;padding:4px 0;border-radius:6px}.v-months .v-track span.now{background:var(--gold);color:var(--navy);font-weight:600}
 .v-bar{grid-row:1;display:flex;gap:2px;height:22px;padding:0 3px;z-index:1}
@@ -138,7 +138,7 @@ table.budget td.off{color:#c3c9cf}
 .v-note{font-size:12px;color:var(--muted);margin:12px 0 0}
 .v-two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.v-two .card{margin-bottom:20px}
 @media(max-width:900px){.v-two{grid-template-columns:1fr}.v-cal{--lab:140px}.v-hero{flex-direction:column;align-items:flex-start}}
-.v-cols{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;height:200px;align-items:end;border-bottom:1px solid var(--line);background:linear-gradient(#f0f2f4 1px,transparent 1px) 0 0/100% 25%}
+.v-cols{display:grid;grid-template-columns:repeat(var(--nm,12),1fr);gap:6px;height:200px;align-items:end;border-bottom:1px solid var(--line);background:linear-gradient(#f0f2f4 1px,transparent 1px) 0 0/100% 25%}
 .v-col{display:flex;flex-direction:column;align-items:center;height:100%;cursor:default;outline:none}
 .v-col .bar-wrap{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
 .v-col .bar{width:68%;max-width:30px;background:var(--blue);border-radius:4px 4px 0 0;transition:filter .12s}
@@ -197,7 +197,7 @@ details.v-details[open]>summary{margin-bottom:14px}
 .cm-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
 .cm-kpis>div{background:var(--light);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .cm-kpis .l{font-size:13px;color:var(--muted)}.cm-kpis .n{font-size:20px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
-.cm-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.cm-months{display:grid;grid-template-columns:repeat(var(--nm,12),1fr);gap:6px}
 .cm-m{border-radius:8px;padding:8px 6px;text-align:center;border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;outline:none;cursor:default}
 .cm-m .mn{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.4px}.cm-m .amt{font-size:13px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}.cm-m .st{font-size:10px;color:var(--muted);line-height:1.2}
 .cm-m.paid{background:#e9f5ef;border-color:#b9dfcc}.cm-m.paid .st{color:#1f6b4f;font-weight:500}

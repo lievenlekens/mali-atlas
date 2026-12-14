@@ -32,7 +32,7 @@ class ResultController extends Controller
     {
         $this->manage($request, $plan);
         $data = $request->validate([
-            'month' => 'required|integer|min:1|max:12',
+            'month' => 'required|integer|min:1|max:'.$plan->monthCount(),
             'title' => 'nullable|string|max:150',
             'file' => 'required|file|max:40960|mimes:pdf,csv,txt,xlsx,pptx',
             'visible_to_client' => 'nullable|boolean',
@@ -42,7 +42,7 @@ class ResultController extends Controller
         $path = $file->storeAs('reports/'.$plan->id, Str::random(32).'.'.$ext, 'local');
         $report = Report::create([
             'plan_id' => $plan->id, 'month' => $data['month'],
-            'title' => $data['title'] ?: 'Rapport '.Plan::MONTHS[$data['month'] - 1].' '.$plan->year,
+            'title' => $data['title'] ?: 'Rapport '.$plan->monthWithYear($data['month']),
             'path' => $path, 'original_name' => mb_substr($file->getClientOriginalName(), 0, 250), 'size' => $file->getSize(),
             'visible_to_client' => $request->boolean('visible_to_client'), 'uploaded_by' => $request->user()->id,
         ]);
@@ -52,7 +52,7 @@ class ResultController extends Controller
             return redirect()->route('results.process', [$plan, $report]);
         }
 
-        return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', 'Rapport bewaard. Een PDF leest Atlas niet: vul de cijfers van '.Plan::MONTHS[$data['month'] - 1].' hieronder in.');
+        return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', 'Rapport bewaard. Een PDF leest Atlas niet: vul de cijfers van '.$plan->monthName($data['month']).' hieronder in.');
     }
 
     /** Voorstel uit het rapport: per campagne de cijfers en het kanaal. Nog niets bewaard. */
@@ -73,7 +73,7 @@ class ResultController extends Controller
                 $pptx = new PptxReport($file);
                 $read = $pptx->read();
                 [$campaigns, $checks] = [$read['campaigns'], $read['checks']];
-                $month = $read['month'] ?: $month;
+                $month = ($read['month'] ? $plan->indexOfCalendarMonth((int) $read['month']) : null) ?: $month;
                 $creatives = count($pptx->creatives());
             } else {
                 $campaigns = ReportReader::campaigns(ReportReader::table($file, $report->extension()));
@@ -117,15 +117,15 @@ class ResultController extends Controller
         abort_unless($report->plan_id === $plan->id, 404);
         // Alleen de advertenties bewaren; de bevestigde cijfers van die maand blijven zoals ze zijn.
         if ($request->input('mode') === 'ads') {
-            $month = (int) $request->validate(['month' => 'required|integer|min:1|max:12'])['month'];
+            $month = (int) $request->validate(['month' => 'required|integer|min:1|max:'.$plan->monthCount()])['month'];
             $n = $report->extension() === 'pptx' ? $this->saveCreatives($plan, $report, $month) : 0;
             $this->saveBenchmarks($plan, $report, $month);
             $report->forceFill(['processed_at' => now(), 'month' => $month])->save();
 
-            return redirect()->to(route('plans.show', $plan).'#advertenties')->with('status', $n.' advertenties toegevoegd bij '.Plan::MONTHS[$month - 1].'. De cijfers zijn niet gewijzigd.');
+            return redirect()->to(route('plans.show', $plan).'#advertenties')->with('status', $n.' advertenties toegevoegd bij '.$plan->monthName($month).'. De cijfers zijn niet gewijzigd.');
         }
         $data = $request->validate([
-            'month' => 'required|integer|min:1|max:12',
+            'month' => 'required|integer|min:1|max:'.$plan->monthCount(),
             'rows' => 'required|array',
             'rows.*.placement_id' => 'nullable|integer',
             'rows.*.impressions' => 'nullable|numeric|min:0',
@@ -175,11 +175,11 @@ class ResultController extends Controller
             }
             $report->forceFill(['processed_at' => now(), 'month' => $data['month']])->save();
         });
-        Activity::record('resultaten bevestigd', $plan, details: Plan::MONTHS[$data['month'] - 1].': '.count($sum).' kanaal/kanalen uit '.$report->title);
+        Activity::record('resultaten bevestigd', $plan, details: $plan->monthName($data['month']).': '.count($sum).' kanaal/kanalen uit '.$report->title);
         $n = $report->extension() === 'pptx' && $request->boolean('creatives') ? $this->saveCreatives($plan, $report, (int) $data['month']) : 0;
         $this->saveBenchmarks($plan, $report, (int) $data['month']);
 
-        return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', 'Resultaten van '.Plan::MONTHS[$data['month'] - 1].' bevestigd voor '.count($sum).' kanaal/kanalen.'.($n ? ' '.$n.' advertenties toegevoegd.' : ''));
+        return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', 'Resultaten van '.$plan->monthName($data['month']).' bevestigd voor '.count($sum).' kanaal/kanalen.'.($n ? ' '.$n.' advertenties toegevoegd.' : ''));
     }
 
     /** Marktgemiddelden uit het rapport bij de maand zetten (vervangt die van dezelfde maand). */
@@ -251,7 +251,7 @@ class ResultController extends Controller
     public function saveHighlight(Request $request, Plan $plan, int $month)
     {
         $this->manage($request, $plan);
-        abort_unless($month >= 1 && $month <= 12, 404);
+        abort_unless($month >= 1 && $month <= $plan->monthCount(), 404);
         $data = $request->validate(['body' => 'nullable|string|max:3000', 'visible' => 'nullable|boolean']);
         $body = trim((string) ($data['body'] ?? ''));
         if ($body === '') {
@@ -259,9 +259,9 @@ class ResultController extends Controller
         } else {
             \App\Models\Highlight::updateOrCreate(['plan_id' => $plan->id, 'month' => $month], ['body' => $body, 'visible' => $request->boolean('visible'), 'updated_by' => $request->user()->id]);
         }
-        Activity::record('hoogtepunten bewaard', $plan, details: Plan::MONTHS[$month - 1].($request->boolean('visible') ? ', zichtbaar voor de klant' : ', nog niet zichtbaar'));
+        Activity::record('hoogtepunten bewaard', $plan, details: $plan->monthName($month).($request->boolean('visible') ? ', zichtbaar voor de klant' : ', nog niet zichtbaar'));
 
-        return redirect()->to(route('plans.show', $plan).'?resultaten='.$month.'#resultaten')->with('status', 'Hoogtepunten van '.Plan::MONTHS[$month - 1].' bewaard'.($request->boolean('visible') ? ' en zichtbaar voor de klant.' : '.'));
+        return redirect()->to(route('plans.show', $plan).'?resultaten='.$month.'#resultaten')->with('status', 'Hoogtepunten van '.$plan->monthName($month).' bewaard'.($request->boolean('visible') ? ' en zichtbaar voor de klant.' : '.'));
     }
 
     public function toggleCreative(Request $request, Plan $plan, AdCreative $creative)
@@ -277,7 +277,7 @@ class ResultController extends Controller
     public function manual(Request $request, Plan $plan, int $month)
     {
         $this->manage($request, $plan);
-        abort_unless($month >= 1 && $month <= 12, 404);
+        abort_unless($month >= 1 && $month <= $plan->monthCount(), 404);
         $data = $request->validate([
             'r' => 'array', 'r.*.impressions' => 'nullable|integer|min:0', 'r.*.clicks' => 'nullable|integer|min:0',
             'r.*.reach' => 'nullable|integer|min:0', 'r.*.spend' => 'nullable|numeric|min:0',
@@ -297,9 +297,9 @@ class ResultController extends Controller
             Result::updateOrCreate(['placement_id' => (int) $pid, 'month' => $month], $v + ['plan_id' => $plan->id, 'confirmed_by' => $request->user()->id]);
             $n++;
         }
-        Activity::record('resultaten ingevuld', $plan, details: Plan::MONTHS[$month - 1].': '.$n.' kanaal/kanalen');
+        Activity::record('resultaten ingevuld', $plan, details: $plan->monthName($month).': '.$n.' kanaal/kanalen');
 
-        return redirect()->to(route('plans.show', $plan).'?resultaten='.$month.'#resultaten')->with('status', 'Resultaten van '.Plan::MONTHS[$month - 1].' bewaard.');
+        return redirect()->to(route('plans.show', $plan).'?resultaten='.$month.'#resultaten')->with('status', 'Resultaten van '.$plan->monthName($month).' bewaard.');
     }
 
     public function toggle(Request $request, Plan $plan, Report $report)

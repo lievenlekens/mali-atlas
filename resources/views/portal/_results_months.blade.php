@@ -1,6 +1,6 @@
 {{-- Resultaten per maand en per kanaal. Verwacht $rows, $results, $plan. Geen budgetten of kosten, wel CPM en CPC. --}}
 @php($F = \App\Support\Format::class)
-@php($M = __('atlas.months'))
+@php($M = $plan->localNames())
 @php($byKey = $results->keyBy(fn ($x) => $x->placement_id.'-'.$x->month))
 @php($exp = collect($rows)->mapWithKeys(fn ($r) => [$r['placement']->id => \App\Services\BudgetCalculator::expectedByMonth($r)]))
 @php($metrics = ['impressions' => __('atlas.views'), 'clicks' => __('atlas.clicks'), 'reach' => __('atlas.reach'), 'cpm' => 'CPM', 'cpc' => 'CPC'])
@@ -25,7 +25,7 @@
     @if ($lastMarket !== $r['market']->id)@php($lastMarket = $r['market']->id)<tr class="market"><td colspan="{{ 14 + (in_array($f, ['cpm', 'cpc'], true) ? 1 : 0) }}"><span class="mk-flag">@include('partials.flag', ['name' => $r['market']->name, 'size' => 18]){{ $r['market']->name }}</span></td></tr>@endif
     @php($plannedRate = in_array($f, ['cpm', 'cpc'], true) ? (float) $r['placement']->$f : 0)
     <tr><td>{{ $r['placement']->channel }}</td>
-    @for ($i = 1; $i <= 12; $i++)
+    @for ($i = 1; $i <= $plan->monthCount(); $i++)
       @php($x = $byKey[$pid.'-'.$i] ?? null)
       @php($v = $x?->$f)
       @if (! $v)<td class="num off">–</td>

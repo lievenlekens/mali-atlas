@@ -92,7 +92,7 @@ class PortalController extends Controller
         } else {
             $r->save();
         }
-        \App\Models\Activity::record('reactie op advertentie', $plan, details: ($creative->channel ?? 'advertentie').' · '.\App\Models\Plan::MONTHS[$creative->month - 1].': '.($r->reaction ?? 'geen oordeel').($r->comment ? ' · "'.mb_substr($r->comment, 0, 80).'"' : ''));
+        \App\Models\Activity::record('reactie op advertentie', $plan, details: ($creative->channel ?? 'advertentie').' · '.$plan->monthName($creative->month).': '.($r->reaction ?? 'geen oordeel').($r->comment ? ' · "'.mb_substr($r->comment, 0, 80).'"' : ''));
 
         return redirect()->to(route('portal.plan', $plan).'#advertenties')->with('status', __('atlas.ads_thanks'));
     }

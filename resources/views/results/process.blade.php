@@ -2,7 +2,7 @@
 @section('title', 'Rapport verwerken')
 @section('content')
 @php($F = \App\Support\Format::class)
-<div class="head"><div><p class="small"><a href="{{ route('plans.show', $plan) }}#resultaten">&larr; {{ $plan->name }} · {{ $plan->year }}</a></p>
+<div class="head"><div><p class="small"><a href="{{ route('plans.show', $plan) }}#resultaten">&larr; {{ $plan->name }} · {{ $plan->period() }}</a></p>
 <h1>{{ $report->title }}</h1>
 <p class="sub">Atlas las {{ $report->original_name }}. Kijk de cijfers en het kanaal per campagne na. Er wordt pas iets bewaard als je bevestigt.</p></div></div>
 @include('partials.messages')
@@ -20,7 +20,7 @@
 <div class="card">
   <div class="v-head"><h2>Campagnes in het rapport</h2>
     <div class="actions"><label class="small muted" for="month">Maand</label>
-      <select name="month" id="month">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<option value="{{ $i + 1 }}" @selected(($month ?? $report->month) === $i + 1)>{{ $mn }} {{ $plan->year }}</option>@endforeach</select></div></div>
+      <select name="month" id="month">@foreach ($plan->monthNames() as $i => $mn)<option value="{{ $i + 1 }}" @selected(($month ?? $report->month) === $i + 1)>{{ $mn }} {{ $plan->calendar($i + 1)[0] }}</option>@endforeach</select></div></div>
   <p class="small muted" style="margin-top:-6px">Campagnes die bij hetzelfde kanaal horen, telt Atlas op. Bestaande cijfers van dat kanaal in die maand worden vervangen. Kies "niet gebruiken" voor campagnes die niet bij dit plan horen.</p>
   <table>
     <tr><th>Campagne</th><th>Kanaal in het plan</th><th class="num">Impressies</th><th class="num">Klikken</th><th class="num">Bereik</th><th class="num">CPM</th><th class="num">CPC</th><th class="num">Kosten (intern)</th></tr>
@@ -42,7 +42,7 @@
   <label class="check" style="margin-top:14px"><input type="checkbox" name="creatives" value="1" checked> Ook de {{ $creatives }} advertentiebeelden uit het rapport bij deze maand zetten (de klant ziet ze bij de resultaten; je kan er nadien verbergen)</label>
   @endif
   @if ($existing ?? 0)
-  <p class="cm-todo" style="margin-top:14px"><strong>Voor {{ \App\Models\Plan::MONTHS[($month ?? $report->month) - 1] }} staan al bevestigde cijfers.</strong> Wil je alleen de advertenties toevoegen, kies dan "Alleen advertenties toevoegen": de cijfers blijven dan zoals ze zijn.</p>
+  <p class="cm-todo" style="margin-top:14px"><strong>Voor {{ $plan->monthName(($month ?? $report->month)) }} staan al bevestigde cijfers.</strong> Wil je alleen de advertenties toevoegen, kies dan "Alleen advertenties toevoegen": de cijfers blijven dan zoals ze zijn.</p>
   @endif
   <div class="actions" style="margin-top:14px;justify-content:flex-end"><a class="btn ghost" href="{{ route('plans.show', $plan) }}#resultaten">Annuleren</a>
     @if (($creatives ?? 0) > 0)<button class="btn {{ ($existing ?? 0) ? 'gold' : 'ghost' }}" name="mode" value="ads">Alleen advertenties toevoegen</button>@endif

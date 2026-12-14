@@ -9,7 +9,7 @@
 @if ($client->plans->isEmpty())<p class="muted">Nog geen plannen.</p>@else
 <table><tr><th>Plan</th><th>Jaar</th><th class="num">Budget</th><th>Status</th><th>Klant ziet het</th></tr>
 @foreach ($client->plans as $p)
-<tr><td><a href="{{ route('plans.show', $p) }}">{{ $p->name }}</a></td><td>{{ $p->year }}</td><td class="num">{{ \App\Support\Format::eur($p->total_budget) }}</td>
+<tr><td><a href="{{ route('plans.show', $p) }}">{{ $p->name }}</a></td><td>{{ $p->period() }}</td><td class="num">{{ \App\Support\Format::eur($p->total_budget) }}</td>
 <td><span class="badge b-{{ $p->status }}">{{ \App\Models\Plan::STATUSES[$p->status] }}</span></td>
 <td>@if ($p->isShared())<span class="badge b-active">Gedeeld</span>@else<span class="badge b-cancelled">Intern</span>@endif</td></tr>
 @endforeach</table>@endif
@@ -17,7 +17,9 @@
 <h2 style="margin-top:22px">Nieuw plan</h2>
 <form method="post" action="{{ route('plans.store', $client) }}" class="filters">@csrf
   <input type="text" name="name" placeholder="Naam, bv. Jaarplan Benelux" required style="min-width:220px">
-  <input type="number" name="year" value="{{ now()->year + (now()->month >= 10 ? 1 : 0) }}" min="2020" max="2100" style="width:100px" aria-label="Jaar">
+  <select name="start_month" aria-label="Startmaand">@foreach (\App\Models\Plan::MONTHS as $mi => $mn)<option value="{{ $mi + 1 }}" @selected(1 === $mi + 1)>{{ $mn }}</option>@endforeach</select>
+  <input type="number" name="year" value="{{ now()->year + (now()->month >= 10 ? 1 : 0) }}" min="2020" max="2100" style="width:100px" aria-label="Startjaar">
+  <input type="number" name="month_count" value="12" min="1" max="24" style="width:90px" aria-label="Aantal maanden" title="Aantal maanden">
   <input type="number" name="total_budget" placeholder="Totaalbudget in euro" step="0.01" min="0" required style="width:190px" aria-label="Totaalbudget">
   <button class="btn gold">Plan aanmaken</button>
 </form>

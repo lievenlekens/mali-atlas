@@ -1,0 +1,112 @@
+{
+ "client": "Glenaki",
+ "source": "Voorstel Seabourn Luxury Meets Exploration Event Q1 2027 (pdf, december 2026); tarieven uit Seabourn Overview 2026 Q1-Q4 en Black Friday",
+ "reuse": {
+  "name": "Seabourn",
+  "year": 2027
+ },
+ "plan": {
+  "name": "Seabourn · Luxury Meets Exploration Event",
+  "year": 2026,
+  "start_month": 12,
+  "month_count": 3,
+  "total_budget": 15000,
+  "status": "concept",
+  "season": [
+   22,
+   62,
+   16
+  ],
+  "commission_partner": "Glenaki",
+  "commission_pct": 10,
+  "invoice_mode": "besteding",
+  "share_budget": true,
+  "share_commission": false,
+  "objectives": "Luxury Meets Exploration Event: tot 25% korting op geselecteerde cruises in de Middellandse Zee en de Arctis, plus tot USD 1.000 boordtegoed per suite. Twee golven: tot 4 januari met de huidige reizenlijst, vanaf 5 januari met de nieuwe, uitgebreide lijst en het grootste deel van het budget. België 60% en Nederland 40%, alle advertenties in het Nederlands. Doel: zoveel mogelijk kliks naar seabourn.com.",
+  "internal_notes": "Uit het voorstel van december 2026: 17 dec 2026 - 9 feb 2027, volledig mediabudget € 15.000 (BE € 9.000, NL € 6.000), golf 1 € 4.500 en golf 2 € 10.500.\n- Geen management fee (beslissing Lieven 14-12-2026); commissie Glenaki 10% op de mediakost.\n- Seizoen uit de weekbudgetten: dec 22%, jan 62%, feb 16%.\n- Tarieven België uit de Seabourn Overview 2026 (Q1-Q3, carrousels met aanbod): Facebook CPM 3,53 / CPC 0,24, Instagram 3,69 / 0,26, Facebook video 3,74 / 0,20, Google display CPM 0,62 / CPC 0,14, LinkedIn CPC 1,78 (CPM 97,50 uit het voorstel).\n- Nederland heeft nog geen eigen cijfers: tarieven 5% hoger dan België."
+ },
+ "markets": [
+  {
+   "name": "België",
+   "share_pct": 60,
+   "placements": [
+    {
+     "channel": "Facebook",
+     "share_pct": 33.33,
+     "cpm": 3.53,
+     "cpc": 0.24,
+     "management_fee": 0
+    },
+    {
+     "channel": "Instagram",
+     "share_pct": 16.67,
+     "cpm": 3.69,
+     "cpc": 0.26,
+     "management_fee": 0
+    },
+    {
+     "channel": "Facebook video",
+     "share_pct": 13.33,
+     "cpm": 3.74,
+     "cpc": 0.2,
+     "management_fee": 0
+    },
+    {
+     "channel": "Google Ads",
+     "share_pct": 23.34,
+     "cpm": 0.62,
+     "cpc": 0.14,
+     "management_fee": 0
+    },
+    {
+     "channel": "LinkedIn",
+     "share_pct": 13.33,
+     "cpm": 97.5,
+     "cpc": 1.78,
+     "management_fee": 0
+    }
+   ]
+  },
+  {
+   "name": "Nederland",
+   "share_pct": 40,
+   "placements": [
+    {
+     "channel": "Facebook",
+     "share_pct": 33.33,
+     "cpm": 3.71,
+     "cpc": 0.25,
+     "management_fee": 0
+    },
+    {
+     "channel": "Instagram",
+     "share_pct": 16.67,
+     "cpm": 3.87,
+     "cpc": 0.27,
+     "management_fee": 0
+    },
+    {
+     "channel": "Facebook video",
+     "share_pct": 13.33,
+     "cpm": 3.93,
+     "cpc": 0.21,
+     "management_fee": 0
+    },
+    {
+     "channel": "Google Ads",
+     "share_pct": 23.34,
+     "cpm": 0.65,
+     "cpc": 0.15,
+     "management_fee": 0
+    },
+    {
+     "channel": "LinkedIn",
+     "share_pct": 13.33,
+     "cpm": 102.4,
+     "cpc": 1.87,
+     "management_fee": 0
+    }
+   ]
+  }
+ ]
+}
