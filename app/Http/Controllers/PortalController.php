@@ -17,7 +17,7 @@ class PortalController extends Controller
     public function index(Request $request)
     {
         $u = $request->user();
-        $clients = Access::clients($u)->with(['plans' => fn ($q) => $q->whereNotNull('shared_at')->orderByDesc('year')->orderBy('name')])->orderBy('name')->get();
+        $clients = Access::clients($u)->with(['plans' => fn ($q) => $q->whereNotNull('shared_at')->orderByDesc('year')->orderBy('name'), 'plans.markets'])->orderBy('name')->get();
 
         return view('portal.index', compact('clients'));
     }

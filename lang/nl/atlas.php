@@ -163,4 +163,8 @@ return [
     'commission_how_end_fee' => 'budget :budget − management fee :fee = mediakost :media. :pct daarvan is :total commissie, in één factuur op het einde van de campagne (:month).',
     'commission_how_equal_nofee' => 'jaarbudget :budget = mediakost. :pct daarvan is :year commissie, gelijk verdeeld over 12 maanden: :month per maand.',
     'commission_how_spend_nofee' => 'jaarbudget :budget = mediakost. Elke maand :pct van de mediakost van die maand, over het jaar :year.',
+    'plans_in_year' => '{1} 1 plan|[2,*] :count plannen',
+    'older_years' => 'Eerdere jaren',
+    'runs_until' => 'loopt door tot :month',
+    'started_in' => 'gestart in :month',
 ];

@@ -163,4 +163,8 @@ return [
     'commission_how_end_fee' => 'budget :budget − management fee :fee = media cost :media. :pct of that is :total commission, in one invoice at the end of the campaign (:month).',
     'commission_how_equal_nofee' => 'yearly budget :budget = media cost. :pct of that is :year commission, spread evenly over 12 months: :month per month.',
     'commission_how_spend_nofee' => 'yearly budget :budget = media cost. Each month :pct of that month’s media cost, :year over the year.',
+    'plans_in_year' => '{1} 1 plan|[2,*] :count plans',
+    'older_years' => 'Earlier years',
+    'runs_until' => 'runs until :month',
+    'started_in' => 'started in :month',
 ];
