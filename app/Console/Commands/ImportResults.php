@@ -11,7 +11,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Zet nagekeken maandcijfers (views, kliks, bereik; nooit bedragen) uit een JSON-bestand als bevestigde resultaten op een plan.
+ * Zet nagekeken maandcijfers (views, kliks, bereik, CPM en CPC; nooit budget of kosten) uit een JSON-bestand als bevestigde resultaten op een plan.
  * Het bestand is door het team uit de maandrapporten gehaald en nagekeken. Zonder --uitvoeren toont het alleen wat er zou gebeuren.
  * Bestaande resultaten worden niet overschreven, tenzij met --overschrijven.
  */
@@ -50,6 +50,7 @@ class ImportResults extends Command
         $calc = new BudgetCalculator($plan);
         $rows = collect($calc->rows())->keyBy(fn ($r) => $r['placement']->id);
         $sum = [];
+        $w = [];
         $missing = [];
         foreach ($data['months'] as $month => $lines) {
             foreach ($lines as $l) {
@@ -63,6 +64,21 @@ class ImportResults extends Command
                     if (isset($l[$f]) && $l[$f] !== null) {
                         $sum[(int) $month][$p->id][$f] = ($sum[(int) $month][$p->id][$f] ?? 0) + (int) $l[$f];
                     }
+                }
+                // CPM gewogen op views, CPC gewogen op kliks, zodat het gemiddelde over de campagnes klopt.
+                if (! empty($l['cpm']) && ! empty($l['impressions'])) {
+                    $w[(int) $month][$p->id]['cpm'][] = [(float) $l['cpm'], (int) $l['impressions']];
+                }
+                if (! empty($l['cpc']) && ! empty($l['clicks'])) {
+                    $w[(int) $month][$p->id]['cpc'][] = [(float) $l['cpc'], (int) $l['clicks']];
+                }
+            }
+        }
+        foreach ($w as $month => $byP) {
+            foreach ($byP as $pid => $kinds) {
+                foreach ($kinds as $k => $pairs) {
+                    $tw = array_sum(array_column($pairs, 1));
+                    $sum[$month][$pid][$k] = $tw > 0 ? round(array_sum(array_map(fn ($x) => $x[0] * $x[1], $pairs)) / $tw, 3) : null;
                 }
             }
         }
@@ -81,13 +97,15 @@ class ImportResults extends Command
                 $r = $rows[$pid] ?? null;
                 $exp = $r ? BudgetCalculator::expectedByMonth($r)[$month] : null;
                 $p = $r['placement'] ?? null;
-                $this->line(sprintf('  %-28s views %11s%s  kliks %8s%s  bereik %10s',
+                $this->line(sprintf('  %-28s views %11s%s  kliks %8s%s  bereik %10s  cpm %6s  cpc %6s',
                     ($p ? $p->channel.' · '.$p->market->name : $pid),
                     number_format($v['impressions'] ?? 0, 0, ',', '.'),
                     $exp && $exp['views'] ? ' (verwacht '.number_format($exp['views'], 0, ',', '.').')' : '',
                     isset($v['clicks']) ? number_format($v['clicks'], 0, ',', '.') : '—',
                     $exp && $exp['clicks'] ? ' (verwacht '.number_format($exp['clicks'], 0, ',', '.').')' : '',
-                    isset($v['reach']) ? number_format($v['reach'], 0, ',', '.') : '—'));
+                    isset($v['reach']) ? number_format($v['reach'], 0, ',', '.') : '—',
+                    isset($v['cpm']) ? number_format($v['cpm'], 2, ',', '.') : '—',
+                    isset($v['cpc']) ? number_format($v['cpc'], 2, ',', '.') : '—'));
             }
         }
         $this->line('');
@@ -112,6 +130,8 @@ class ImportResults extends Command
                         'impressions' => $v['impressions'] ?? null,
                         'clicks' => $v['clicks'] ?? null,
                         'reach' => $v['reach'] ?? null,
+                        'cpm' => $v['cpm'] ?? null,
+                        'cpc' => $v['cpc'] ?? null,
                         'spend' => null,
                         'confirmed_by' => $by?->id,
                     ]);

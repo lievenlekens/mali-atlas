@@ -112,4 +112,7 @@ return [
     'tab_overview' => 'Aperçu',
     'tab_figures' => 'Chiffres par mois',
     'tab_followup' => 'Décisions et tâches',
+    'results_per_month' => 'Par mois',
+    'average' => 'Moyenne',
+    'results_month_note' => 'Le pourcentage compare avec ce que le plan prévoit pour ce mois. Pour le CPM et le CPC, plus bas est mieux. La portée ne s\'additionne pas sur les mois, car les mêmes personnes reviennent.',
 ];
