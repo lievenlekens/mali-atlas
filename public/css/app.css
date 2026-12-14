@@ -269,11 +269,14 @@ details.v-details[open]>summary{margin-bottom:14px}
 .v-hero-globe circle[fill="#DBBF79"]{fill:rgba(219,191,121,.18)}
 @media(max-width:900px){.v-hero-globe{width:200px;height:200px;right:-60px;top:-50px}}
 .v-hero .powered{display:inline-flex;align-items:center;gap:6px}
-.tabs{display:flex;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--light);padding-top:6px;overflow-x:auto}
-.tabs [role=tab]{font:inherit;font-weight:500;font-size:15px;color:var(--muted);background:none;border:0;padding:12px 18px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;border-radius:8px 8px 0 0}
-.tabs [role=tab]:hover{color:var(--navy);background:#fff}
-.tabs [role=tab][aria-selected=true]{color:var(--navy);border-bottom-color:var(--gold);background:#fff}
-.tabs [role=tab]:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.tabs{display:flex;gap:4px;margin:0 0 22px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(1,48,71,.06);position:sticky;top:10px;z-index:20;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs [role=tab]{font:inherit;font-weight:500;font-size:14px;color:var(--muted);background:transparent;border:0;padding:11px 20px;cursor:pointer;white-space:nowrap;border-radius:10px;display:inline-flex;align-items:center;gap:8px;transition:background .15s,color .15s}
+.tabs [role=tab]:hover{color:var(--navy);background:var(--light)}
+.tabs [role=tab][aria-selected=true]{color:#fff;background:var(--navy);box-shadow:0 2px 8px rgba(1,48,71,.25)}
+.tabs [role=tab][aria-selected=true]:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.tabs [role=tab]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:900px){.tabs{top:6px}.tabs [role=tab]{padding:10px 14px}}
 html.js .tab-panel{display:none}html.js .tab-panel.on{display:block;animation:tab-in .25s ease-out}
 @keyframes tab-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.topbar-globe .m1,html.js .tab-panel.on{animation:none}}

@@ -52,5 +52,5 @@
 </div>@endif
 </div>
 </section>@endif
-<script src="{{ asset('js/tabs.js') }}?v=1" defer></script>
+<script src="{{ asset('js/tabs.js') }}?v=2" defer></script>
 @endsection
