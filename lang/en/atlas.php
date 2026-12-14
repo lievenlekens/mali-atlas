@@ -135,4 +135,9 @@ return [
     'channel_one' => 'channel',
     'and' => 'and',
     'months_word' => 'months',
+    'footer_line' => 'Your marketing plan, budget and results in one place.',
+    'footer_nav' => 'Quick links',
+    'footer_account' => 'My account',
+    'footer_by' => 'A platform by',
+    'footer_private' => 'You only see what we share with you',
 ];

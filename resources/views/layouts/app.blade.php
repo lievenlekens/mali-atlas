@@ -7,7 +7,7 @@
 <title>@yield('title', 'Atlas') · Mali Media Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=21">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=22">
 </head>
 <body>
 @php($me = auth()->user())
@@ -31,5 +31,28 @@
   @include('partials.messages')
   @yield('content')
 </main>
+@auth
+<footer class="site-foot">
+  <div class="sf-in">
+    <div class="sf-brand">
+      @include('partials.atlas-mark', ['size' => 40, 'color' => '#ffffff', 'class' => 'sf-globe'])
+      <div><span class="sf-name">atlas<span class="dot">.</span></span><span class="sf-line">{{ __('atlas.footer_line') }}</span></div>
+    </div>
+    <nav class="sf-nav" aria-label="{{ __('atlas.footer_nav') }}">
+      @if (auth()->user()->isInternal())
+        <a href="{{ route('clients.index') }}">Klanten</a><a href="{{ route('portal.home') }}">Klantweergave</a>
+        @if (auth()->user()->isAdmin())<a href="{{ route('users.index') }}">Gebruikers</a><a href="{{ route('exact.index') }}">Exact Online</a>@endif
+      @else
+        <a href="{{ route('portal.home') }}">{{ __('atlas.my_plans') }}</a>
+      @endif
+      <a href="{{ route('password') }}">{{ __('atlas.footer_account') }}</a>
+    </nav>
+    <div class="sf-by">
+      <span>{{ __('atlas.footer_by') }} <a href="https://www.malimedia.be" rel="noopener" target="_blank">mali media group<span class="dot">.</span></a></span>
+      <span class="sf-small">{{ __('atlas.footer_private') }} · © {{ now()->year }}</span>
+    </div>
+  </div>
+</footer>
+@endauth
 </body>
 </html>
