@@ -53,6 +53,24 @@ class ImportRates extends Command
                 return self::FAILURE;
             }
         }
+        $marketTodo = [];
+        foreach ($data['markets'] ?? [] as $mr) {
+            $m = $plan->markets()->where('name', $mr['market'])->first();
+            if (! $m) {
+                $this->error('Markt niet gevonden: '.$mr['market'].'. Niets gewijzigd.');
+
+                return self::FAILURE;
+            }
+            $marketTodo[] = [$m, (float) $mr['share_pct']];
+        }
+        if ($marketTodo && abs(array_sum(array_column($marketTodo, 1)) - 100) > 0.01 && count($marketTodo) === $plan->markets()->count()) {
+            $this->error('Markten komen niet uit op 100%. Niets gewijzigd.');
+
+            return self::FAILURE;
+        }
+        foreach ($marketTodo as [$m, $share]) {
+            $this->line(sprintf('Markt %-20s aandeel %6s → %s', $m->name, $m->share_pct, $share));
+        }
         foreach ($todo as [$m, $p, $r]) {
             $this->line(sprintf('%-28s aandeel %6s → %-6s CPM %5s → %-5s  CPC %5s → %s', $p->channel.' · '.$m->name, $p->share_pct, $r['share_pct'] ?? '=', $p->cpm ?? '—', $r['cpm'] ?? '=', $p->cpc ?? '—', $r['cpc'] ?? '='));
         }
@@ -61,7 +79,12 @@ class ImportRates extends Command
 
             return self::SUCCESS;
         }
-        DB::transaction(function () use ($todo, $plan, $data) {
+        DB::transaction(function () use ($todo, $plan, $data, $marketTodo) {
+            foreach ($marketTodo as [$m, $share]) {
+                $old = $m->share_pct;
+                $m->update(['share_pct' => $share]);
+                Activity::record('markt gewijzigd', $plan, details: $m->name.': '.$old.'% → '.$share.'%. '.($data['reason'] ?? ''));
+            }
             foreach ($todo as [$m, $p, $r]) {
                 $old = 'aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—');
                 $p->update(array_filter(['share_pct' => $r['share_pct'] ?? null, 'cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null], fn ($v) => $v !== null));
