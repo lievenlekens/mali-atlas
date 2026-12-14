@@ -22,6 +22,12 @@ class ExactTest extends Command
             return self::FAILURE;
         }
         try {
+            try {
+                $p = ExactOnline::get('cashflow/Payments', ['$top' => 1]);
+                $this->line('Betalingen leesbaar: ja ('.implode(',', array_keys($p[0] ?? [])).')');
+            } catch (\Throwable $e) {
+                $this->line('Betalingen: '.$e->getMessage());
+            }
             $s = ExactOnline::suppliers($this->argument('leverancier'));
             $this->line('Leveranciers gevonden: '.count($s).($s ? ' ('.collect($s)->pluck('Name')->join(', ').')' : ''));
             $inv = $s ? ExactOnline::purchaseInvoices(array_column($s, 'ID'), Carbon::now()->subMonths(18)) : [];
