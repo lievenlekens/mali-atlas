@@ -172,6 +172,10 @@ class SelfTest extends Command
         config(['services.exact.client_id' => 'test', 'services.exact.client_secret' => 'test', 'services.exact.base_url' => 'https://exact.test']);
         \App\Models\ExactConnection::create(['access_token' => 'a', 'refresh_token' => 'r', 'expires_at' => now()->addHour(), 'division' => 123]);
         \Illuminate\Support\Facades\Http::fake([
+            'exact.test/api/v1/123/purchaseentry/PurchaseEntryLines*' => \Illuminate\Support\Facades\Http::response(['d' => ['results' => [
+                ['ID' => 'l2', 'EntryID' => 'e1', 'LineNumber' => 2, 'Description' => 'Commissie Seabourn oktober', 'AmountDC' => -400, 'VATAmountDC' => 0],
+                ['ID' => 'l1', 'EntryID' => 'e1', 'LineNumber' => 1, 'Description' => 'Commissie Malta oktober 2026', 'AmountDC' => -1110, 'VATAmountDC' => 0],
+            ]]]),
             'exact.test/api/v1/123/purchaseentry/*' => \Illuminate\Support\Facades\Http::response(['d' => ['results' => [
                 ['EntryID' => 'e1', 'EntryNumber' => 26001, 'YourRef' => 'GL-1', 'EntryDate' => '/Date(1767225600000)/', 'AmountDC' => 1110, 'Description' => 'Commissie jan', 'SupplierName' => 'Glenaki'],
                 ['EntryID' => 'e2', 'EntryNumber' => 26002, 'YourRef' => 'GL-2', 'EntryDate' => '/Date(1769904000000)/', 'AmountDC' => 1110, 'Description' => 'Commissie feb', 'SupplierName' => 'Glenaki'],
@@ -183,6 +187,17 @@ class SelfTest extends Command
         ]);
         $inv = collect(\App\Services\ExactOnline::purchaseInvoices(['00000000-0000-0000-0000-000000000001'], now()->subYear()))->keyBy('their_ref');
         $this->check('Exact: factuur die niet meer openstaat = betaald, openstaande = open', $inv->count() === 2 && $inv['GL-1']['open'] === false && $inv['GL-2']['open'] === true && $inv['GL-1']['date']?->format('Y-m-d') === '2026-01-01');
+        $lines = \App\Services\ExactOnline::purchaseLines(['e1']);
+        $this->check('Exact: factuurlijnen in volgorde, bedragen positief', count($lines['e1'] ?? []) === 2 && $lines['e1'][0]['id'] === 'l1' && $lines['e1'][1]['amount'] == 400);
+        $sea = (new Plan)->forceFill(['client_id' => $plan->client_id, 'name' => 'Seabourn', 'year' => 2026, 'total_budget' => 0, 'season' => Plan::DEFAULT_SEASON, 'commission_partner' => 'Glenaki', 'commission_pct' => 10]);
+        $sea->save();
+        $mt = (new Plan)->forceFill(['client_id' => $plan->client_id, 'name' => 'Malta Benelux', 'year' => 2026, 'total_budget' => 0, 'season' => Plan::DEFAULT_SEASON, 'commission_partner' => 'Glenaki', 'commission_pct' => 10]);
+        $mt->save();
+        $m = new \App\Services\CommissionMatcher(Plan::with('client')->whereIn('id', [$sea->id, $mt->id, $plan->id])->get());
+        $a = $m->suggest('Commissie Malta oktober 2026', \Illuminate\Support\Carbon::create(2026, 11, 2));
+        $b = $m->suggest('Commissie Seabourn oktober', \Illuminate\Support\Carbon::create(2026, 11, 2));
+        $this->check('Koppelen op omschrijving: Malta-lijn naar Malta, oktober', $a['plan']?->id === $mt->id && $a['month'] === 10 && $a['sure']);
+        $this->check('Koppelen op omschrijving: Seabourn-lijn op dezelfde factuur naar Seabourn', $b['plan']?->id === $sea->id && $b['month'] === 10);
         $this->check('Exact: betaaldatum komt uit Exact (10-02-2026), openstaande heeft er geen', $inv['GL-1']['paid_on']?->format('Y-m-d') === '2026-02-10' && $inv['GL-2']['paid_on'] === null);
         $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
         $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));

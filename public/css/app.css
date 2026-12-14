@@ -204,3 +204,9 @@ details.v-details[open]>summary{margin-bottom:14px}
 @media(max-width:900px){.cm-months{grid-template-columns:repeat(6,1fr)}.cm-form{grid-template-columns:1fr 1fr}.cm-head{display:none}.cm-kpis{grid-template-columns:1fr}}
 
 .vat-note{font-size:12px;color:var(--muted);margin:-8px 0 20px;text-align:right}
+
+/* Exact factuurlijnen */
+.ex-lines td{vertical-align:middle}
+.ex-lines tr.ex-inv td{background:var(--light);padding-top:10px;padding-bottom:10px;border-top:2px solid var(--line)}
+.ex-lines tr.ex-done td{color:var(--muted)}
+.ex-lines select{min-width:150px}

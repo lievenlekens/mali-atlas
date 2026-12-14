@@ -88,6 +88,7 @@
   <form method="post" action="{{ route('commission.update', [$plan, $i + 1]) }}" class="cm-form {{ $st?->paid_on ? 'paid' : '' }}">@csrf @method('put')
     <span><strong>{{ $mn }}</strong>
       @if ($st?->paid_on)<span class="badge b-active">Betaald</span>@elseif ($st?->partner_invoice_number)<span class="badge b-draft">Factuur ontvangen</span>@endif
+      @if ($st?->exact_line_description)<br><span class="small muted">{{ \Illuminate\Support\Str::limit($st->exact_line_description, 60) }}</span>@endif
       @if ($st?->exact_entry_id)<br><span class="small muted">Exact: {{ $st->exact_open ? 'nog open' : 'betaald' }}@if ($st->exact_checked_at) ({{ $st->exact_checked_at->format('d-m') }})@endif</span>@endif
     </span>
     <span style="text-align:right;font-variant-numeric:tabular-nums">{{ $F::eur($cm[$i]) }}</span>
