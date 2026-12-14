@@ -53,6 +53,8 @@ class PlanItemsController extends Controller
             'placements.*.management_fee' => 'nullable|numeric|min:0',
             'placements.*.active_months' => 'nullable|array',
             'placements.*.active_months.*' => 'integer|between:1,12',
+            'placements.*.season' => 'nullable|array|size:12',
+            'placements.*.season.*' => 'nullable|numeric|min:0|max:1000',
         ]);
         $markets = $plan->markets()->with('placements')->get();
         $changes = [];
@@ -81,9 +83,10 @@ class PlanItemsController extends Controller
                         'management_fee' => $in['management_fee'] ?? 0,
                         'active_months' => (count($months) === 0 || count($months) === 12) ? null : $months,
                         'visible_to_partners' => ! empty($in['visible_to_partners']),
+                        'season' => $this->seasonOf($in['season'] ?? null),
                     ]);
                     if ($p->isDirty()) {
-                        $changes[] = $m->name.' · '.$p->getOriginal('channel').': '.collect($p->getDirty())->keys()->map(fn ($k) => ['share_pct' => 'aandeel', 'cpm' => 'CPM', 'cpc' => 'CPC', 'management_fee' => 'management fee', 'active_months' => 'maanden', 'visible_to_partners' => 'zichtbaarheid', 'media_partner' => 'mediapartner', 'channel' => 'naam'][$k] ?? $k)->join(', ');
+                        $changes[] = $m->name.' · '.$p->getOriginal('channel').': '.collect($p->getDirty())->keys()->map(fn ($k) => ['share_pct' => 'aandeel', 'cpm' => 'CPM', 'cpc' => 'CPC', 'management_fee' => 'management fee', 'active_months' => 'maanden', 'season' => 'seizoen', 'visible_to_partners' => 'zichtbaarheid', 'media_partner' => 'mediapartner', 'channel' => 'naam'][$k] ?? $k)->join(', ');
                         $p->save();
                     }
                 }
@@ -94,6 +97,20 @@ class PlanItemsController extends Controller
         }
 
         return back()->with('status', $changes ? count($changes).' '.(count($changes) === 1 ? 'wijziging' : 'wijzigingen').' bewaard.' : 'Niets gewijzigd.');
+    }
+
+    /** Eigen seizoen van een kanaal: 12 gewichten, of null als alles leeg of nul is. */
+    private function seasonOf(?array $in): ?array
+    {
+        if (! $in || count($in) !== 12) {
+            return null;
+        }
+        $vals = array_map(fn ($v) => $v === null || $v === '' ? null : round((float) $v, 2), array_values($in));
+        if (in_array(null, $vals, true) || array_sum($vals) <= 0) {
+            return null;
+        }
+
+        return $vals;
     }
 
     public function destroyMarket(Request $request, Market $market)

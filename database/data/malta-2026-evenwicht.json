@@ -1,7 +1,7 @@
 {
  "plan": "Malta Benelux",
  "year": 2026,
- "reason": "In evenwicht met de rapporten januari-november 2026: markten en kanalen volgens de werkelijke besteding, alle CPM/CPC met dezelfde factor op de rapporttarieven. Facebook goedkoper dan Instagram en goedkoper in België dan in Luxemburg.",
+ "reason": "In evenwicht met de rapporten januari-november 2026: markten en kanalen volgens de werkelijke besteding, Facebook met lagere CPM (België 3,95, Luxemburg 4,00) en een eigen seizoensverdeling volgens de rapporten; het verschil in aandeel gaat naar Google Ads.",
  "markets": [
   {
    "market": "België",
@@ -22,9 +22,23 @@
   {
    "market": "België",
    "channel": "Facebook",
-   "share_pct": 19.07,
-   "cpm": 4.35,
-   "cpc": 0.36
+   "share_pct": 17.78,
+   "cpm": 3.95,
+   "cpc": 0.33,
+   "season": [
+    4.48,
+    8.57,
+    7.1,
+    9.5,
+    8.37,
+    9.62,
+    8.37,
+    9.54,
+    8.42,
+    8.41,
+    8.8,
+    8.8
+   ]
   },
   {
    "market": "België",
@@ -35,8 +49,8 @@
   {
    "market": "België",
    "channel": "Google Ads",
-   "share_pct": 32.07,
-   "cpm": 2.15,
+   "share_pct": 33.36,
+   "cpm": 2.25,
    "cpc": 0.1
   },
   {
@@ -54,9 +68,23 @@
   {
    "market": "Luxemburg",
    "channel": "Facebook",
-   "share_pct": 24.46,
-   "cpm": 4.4,
-   "cpc": 0.37
+   "share_pct": 22.39,
+   "cpm": 4,
+   "cpc": 0.33,
+   "season": [
+    4.92,
+    7.69,
+    7.47,
+    8.71,
+    8.99,
+    8.79,
+    8.99,
+    8.78,
+    9.29,
+    10.43,
+    7.97,
+    7.97
+   ]
   },
   {
    "market": "Luxemburg",
@@ -67,8 +95,8 @@
   {
    "market": "Luxemburg",
    "channel": "Google Ads",
-   "share_pct": 33.6,
-   "cpm": 2.0,
+   "share_pct": 35.67,
+   "cpm": 2.15,
    "cpc": 0.11
   }
  ]
