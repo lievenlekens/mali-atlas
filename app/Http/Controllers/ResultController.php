@@ -90,7 +90,9 @@ class ResultController extends Controller
             $error = $e->getMessage();
         }
 
-        return view('results.process', compact('plan', 'report', 'rows', 'campaigns', 'error', 'checks', 'month', 'creatives'));
+        $existing = $month ? Result::where('plan_id', $plan->id)->where('month', $month)->count() : 0;
+
+        return view('results.process', compact('plan', 'report', 'rows', 'campaigns', 'error', 'checks', 'month', 'creatives', 'existing'));
     }
 
     /** Kanaal en markt die het rapport zelf aangeeft (bv. "BENL Facebook Video" = Facebook video in België). */
@@ -113,6 +115,14 @@ class ResultController extends Controller
     {
         $this->manage($request, $plan);
         abort_unless($report->plan_id === $plan->id, 404);
+        // Alleen de advertenties bewaren; de bevestigde cijfers van die maand blijven zoals ze zijn.
+        if ($request->input('mode') === 'ads') {
+            $month = (int) $request->validate(['month' => 'required|integer|min:1|max:12'])['month'];
+            $n = $report->extension() === 'pptx' ? $this->saveCreatives($plan, $report, $month) : 0;
+            $report->forceFill(['processed_at' => now(), 'month' => $month])->save();
+
+            return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', $n.' advertenties toegevoegd bij '.Plan::MONTHS[$month - 1].'. De cijfers zijn niet gewijzigd.');
+        }
         $data = $request->validate([
             'month' => 'required|integer|min:1|max:12',
             'rows' => 'required|array',
@@ -170,7 +180,7 @@ class ResultController extends Controller
         return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', 'Resultaten van '.Plan::MONTHS[$data['month'] - 1].' bevestigd voor '.count($sum).' kanaal/kanalen.'.($n ? ' '.$n.' advertenties toegevoegd.' : ''));
     }
 
-    /** Advertentiebeelden uit het rapport bewaren (een vorige verwerking van hetzelfde rapport wordt vervangen). */
+    /** Advertentiebeelden uit het rapport bewaren; bestaande beelden van dezelfde maand worden vervangen. */
     private function saveCreatives(Plan $plan, Report $report, int $month): int
     {
         try {
@@ -179,7 +189,8 @@ class ResultController extends Controller
         } catch (\Throwable) {
             return 0;
         }
-        foreach (AdCreative::where('report_id', $report->id)->get() as $old) {
+        // Eén set advertenties per maand: een nieuw rapport voor dezelfde maand vervangt de vorige beelden.
+        foreach (AdCreative::where('plan_id', $plan->id)->where(fn ($q) => $q->where('report_id', $report->id)->orWhere('month', $month))->get() as $old) {
             Storage::disk('local')->delete($old->path);
             $old->delete();
         }
