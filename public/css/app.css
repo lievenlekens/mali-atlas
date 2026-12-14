@@ -186,3 +186,19 @@ details.v-details[open]>summary{margin-bottom:14px}
 .v-col.now span{color:var(--navy);font-weight:600}
 .v-hrow .name em{display:block}
 .v-root [hidden]{display:none!important}
+
+/* Commissie */
+.cm-form{display:grid;grid-template-columns:minmax(130px,1.1fr) 100px minmax(120px,1fr) 140px 110px 140px auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #f0f2f4}
+.cm-head{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:1px solid var(--line)}
+.cm-form.paid{background:linear-gradient(90deg,rgba(46,139,106,.06),transparent 60%)}
+.cm-form input.mismatch{border-color:#c0392b;background:#fdf3f2}
+.cm-form .badge{margin-left:6px}
+.cm-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.cm-kpis>div{background:var(--light);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.cm-kpis .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.cm-kpis .n{font-size:20px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.cm-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.cm-m{border-radius:8px;padding:8px 6px;text-align:center;border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;outline:none;cursor:default}
+.cm-m .mn{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.4px}.cm-m .amt{font-size:13px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}.cm-m .st{font-size:10px;color:var(--muted);line-height:1.2}
+.cm-m.paid{background:#e9f5ef;border-color:#b9dfcc}.cm-m.paid .st{color:#1f6b4f;font-weight:500}
+.cm-m.invoiced{background:#fbf6ea;border-color:#ead9ad}.cm-m.invoiced .st{color:#7a5d1d}
+@media(max-width:900px){.cm-months{grid-template-columns:repeat(6,1fr)}.cm-form{grid-template-columns:1fr 1fr}.cm-head{display:none}.cm-kpis{grid-template-columns:1fr}}

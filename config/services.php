@@ -41,4 +41,11 @@ return [
         ],
     ],
 
+    // Exact Online (België). App registreren in het Exact App Center; redirect-URL: https://atlas.malimedia.be/exact/callback
+    'exact' => [
+        'client_id' => env('EXACT_CLIENT_ID'),
+        'client_secret' => env('EXACT_CLIENT_SECRET'),
+        'base_url' => env('EXACT_BASE_URL', 'https://start.exactonline.be'),
+    ],
+
 ];

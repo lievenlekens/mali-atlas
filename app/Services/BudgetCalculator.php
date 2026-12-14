@@ -129,6 +129,28 @@ class BudgetCalculator
     }
 
     /**
+     * Commissie per maand, alleen op mediakost (nooit op management fee).
+     * Bij facturatie "gelijk per maand" ook gelijk verdeeld, anders volgens de mediakost van die maand.
+     */
+    public function commissionByMonth(?array $rows = null): array
+    {
+        $rows ??= $this->rows();
+        $pct = (float) $this->plan->commission_pct / 100;
+        $media = array_fill(0, 12, 0.0);
+        foreach ($rows as $r) {
+            $fee = (float) $r['placement']->management_fee;
+            foreach ($r['months'] as $i => $v) {
+                $media[$i] += $v - (in_array($i + 1, $r['active'], true) ? $fee : 0);
+            }
+        }
+        if ($this->plan->invoice_mode === 'gelijk') {
+            return array_fill(0, 12, round(array_sum($media) * $pct / 12, 2));
+        }
+
+        return array_map(fn ($m) => round($m * $pct, 2), $media);
+    }
+
+    /**
      * Controles die fouten zoals in oude sheets meteen tonen:
      * percentages die niet op 100 uitkomen, vergoedingen hoger dan het maandbudget.
      */

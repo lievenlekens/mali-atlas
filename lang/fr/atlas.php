@@ -78,4 +78,12 @@ return [
     'details_table_plain' => 'Aperçu détaillé par mois',
     'markets' => 'Marchés',
     'all_markets' => 'Tous les marchés',
+    'commission' => 'Commission',
+    'commission_basis' => ':pct sur le coût média, pas sur les frais de gestion',
+    'commission_total' => 'Commission cette année',
+    'commission_paid' => 'Payé',
+    'commission_open' => 'Reste à payer',
+    'invoice' => 'facture',
+    'paid_on' => 'payé le',
+    'not_invoiced' => 'pas encore de facture',
 ];

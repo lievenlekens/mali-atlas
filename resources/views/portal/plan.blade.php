@@ -9,6 +9,30 @@
   <div class="actions"><a class="btn ghost" href="{{ route('portal.print', $plan) }}" target="_blank">{{ __('atlas.print_pdf') }}</a></div>
 </div>
 @include('plans._visual', ['rows' => $rows, 'amounts' => $amounts])
+@if (! empty($commission))
+@php($cmTotal = array_sum($commission['months']))
+@php($cmPaid = collect($commission['months'])->filter(fn ($v, $i) => $commission['settlements']->get($i + 1)?->paid_on)->sum())
+<div class="card v-card" id="commission">
+  <div class="v-head"><h2>{{ __('atlas.commission') }}@if ($plan->commission_partner) · {{ $plan->commission_partner }}@endif</h2><span class="muted small">{{ __('atlas.commission_basis', ['pct' => $F::pct($plan->commission_pct)]) }}</span></div>
+  <div class="cm-kpis">
+    <div><span class="l">{{ __('atlas.commission_total') }}</span><span class="n">{{ $F::eur($cmTotal) }}</span></div>
+    <div><span class="l">{{ __('atlas.commission_paid') }}</span><span class="n">{{ $F::eur($cmPaid) }}</span>
+      <span class="v-progress"><span style="width:{{ $cmTotal > 0 ? min(100, $cmPaid / $cmTotal * 100) : 0 }}%"></span></span></div>
+    <div><span class="l">{{ __('atlas.commission_open') }}</span><span class="n">{{ $F::eur(max(0, $cmTotal - $cmPaid)) }}</span></div>
+  </div>
+  <div class="cm-months">
+    @foreach (__('atlas.months') as $i => $mn)
+    @php($st = $commission['settlements']->get($i + 1))
+    @php($state = $st?->paid_on ? 'paid' : ($st?->partner_invoice_number ? 'invoiced' : 'todo'))
+    <div class="cm-m {{ $state }}" tabindex="0" data-tip="{{ $mn }} · {{ $F::eur($commission['months'][$i]) }}{{ $st?->partner_invoice_number ? ' · '.__('atlas.invoice').' '.$st->partner_invoice_number : '' }}{{ $st?->paid_on ? ' · '.__('atlas.paid_on').' '.$F::date($st->paid_on) : '' }}">
+      <span class="mn">{{ $mn }}</span>
+      <span class="amt">{{ $F::eur($commission['months'][$i]) }}</span>
+      <span class="st">{{ $state === 'paid' ? __('atlas.paid_on').' '.$st->paid_on->format('d/m') : ($state === 'invoiced' ? __('atlas.invoice').' '.$st->partner_invoice_number : __('atlas.not_invoiced')) }}</span>
+    </div>
+    @endforeach
+  </div>
+</div>
+@endif
 @if ($plan->objectives)<div class="card"><h2>{{ __('atlas.objectives') }}</h2><p style="white-space:pre-line;margin:0">{{ $plan->objectives }}</p></div>@endif
 @if (count($rows))
 <details class="card v-details"><summary>{{ $amounts ? __('atlas.details_table') : __('atlas.details_table_plain') }}</summary>

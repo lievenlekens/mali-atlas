@@ -16,7 +16,7 @@
     @if ($me->isInternal())
     <a href="{{ route('clients.index') }}" class="{{ request()->routeIs('clients.*', 'plans.*') ? 'on' : '' }}">Klanten</a>
     <a href="{{ route('portal.home') }}" class="{{ request()->routeIs('portal.*') ? 'on' : '' }}">Klantweergave</a>
-    @if ($me->isAdmin())<a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'on' : '' }}">Gebruikers</a>@endif
+    @if ($me->isAdmin())<a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'on' : '' }}">Gebruikers</a><a href="{{ route('exact.index') }}" class="{{ request()->routeIs('exact.*') ? 'on' : '' }}">Exact Online</a>@endif
     @else
     <a href="{{ route('portal.home') }}" class="on">{{ __('atlas.my_plans') }}</a>
     @endif

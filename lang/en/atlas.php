@@ -78,4 +78,12 @@ return [
     'details_table_plain' => 'Detailed overview per month',
     'markets' => 'Markets',
     'all_markets' => 'All markets',
+    'commission' => 'Commission',
+    'commission_basis' => ':pct of media cost, not of the management fee',
+    'commission_total' => 'Commission this year',
+    'commission_paid' => 'Paid',
+    'commission_open' => 'Still to pay',
+    'invoice' => 'invoice',
+    'paid_on' => 'paid on',
+    'not_invoiced' => 'no invoice yet',
 ];

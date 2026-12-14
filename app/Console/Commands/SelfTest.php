@@ -155,6 +155,30 @@ class SelfTest extends Command
         $this->check('Scherm beslisser toont besteed, maar niet geboekt of gefactureerd', str_contains($html($boss) ?? '', '55.555') && ! str_contains($html($boss) ?? '', '77.777') && ! str_contains($html($boss) ?? '', '66.666'));
         $this->check('Scherm medewerker en partner tonen geen opvolgingsbedragen', collect([$staff, $partner])->every(fn ($u) => ! preg_match('/55\.555|77\.777|66\.666/', $html($u) ?? '')));
         $this->check('Scherm toont de kalender', str_contains($html($staff) ?? '', 'v-cal'));
+
+        // Commissie: alleen op mediakost, alleen zichtbaar als wij ze delen
+        $calcC = BudgetCalculator::for($plan->fresh('markets.placements'));
+        $this->check('Commissie per maand telt op tot % van de mediakost (niet van de fee)', abs(array_sum($calcC->commissionByMonth()) - $calcC->internal()['commission']) < 0.1);
+        $plan->forceFill(['commission_pct' => 10, 'commission_partner' => 'Glenaki', 'share_commission' => false])->save();
+        $this->check('Commissie niet gedeeld: beslisser ziet ze niet', ! str_contains($html($boss) ?? '', 'id="commission"'));
+        $plan->forceFill(['share_commission' => true])->save();
+        \App\Models\CommissionSettlement::create(['plan_id' => $plan->id, 'month' => 1, 'partner_invoice_number' => 'GL-2026-001', 'paid_on' => now()]);
+        $this->check('Commissie gedeeld: beslisser ziet bedrag en factuurnummer', str_contains($html($boss) ?? '', 'id="commission"') && str_contains($html($boss) ?? '', 'GL-2026-001'));
+        $this->check('Commissie gedeeld: medewerker en partner zien ze niet', collect([$staff, $partner])->every(fn ($u) => ! str_contains($html($u) ?? '', 'id="commission"')));
+        $plan->forceFill(['share_commission' => false])->save();
+
+        // Exact Online: inkoopfacturen lezen en open/betaald herkennen (met nagebootste antwoorden)
+        config(['services.exact.client_id' => 'test', 'services.exact.client_secret' => 'test', 'services.exact.base_url' => 'https://exact.test']);
+        \App\Models\ExactConnection::create(['access_token' => 'a', 'refresh_token' => 'r', 'expires_at' => now()->addHour(), 'division' => 123]);
+        \Illuminate\Support\Facades\Http::fake([
+            'exact.test/api/v1/123/purchaseentry/*' => \Illuminate\Support\Facades\Http::response(['d' => ['results' => [
+                ['EntryID' => 'e1', 'EntryNumber' => 26001, 'YourRef' => 'GL-1', 'EntryDate' => '/Date(1767225600000)/', 'AmountDC' => 1110, 'Description' => 'Commissie jan', 'SupplierName' => 'Glenaki'],
+                ['EntryID' => 'e2', 'EntryNumber' => 26002, 'YourRef' => 'GL-2', 'EntryDate' => '/Date(1769904000000)/', 'AmountDC' => 1110, 'Description' => 'Commissie feb', 'SupplierName' => 'Glenaki'],
+            ]]]),
+            'exact.test/api/v1/123/read/financial/PayablesList*' => \Illuminate\Support\Facades\Http::response(['d' => ['results' => [['InvoiceNumber' => 26002, 'YourRef' => 'GL-2', 'Amount' => 1110]]]]),
+        ]);
+        $inv = collect(\App\Services\ExactOnline::purchaseInvoices(['00000000-0000-0000-0000-000000000001'], now()->subYear()))->keyBy('their_ref');
+        $this->check('Exact: factuur die niet meer openstaat = betaald, openstaande = open', $inv->count() === 2 && $inv['GL-1']['open'] === false && $inv['GL-2']['open'] === true && $inv['GL-1']['date']?->format('Y-m-d') === '2026-01-01');
         $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
         $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));
         $this->check('Scherm partner toont alleen zichtbare kanalen', str_contains($html($partner) ?? '', 'Facebook') && ! str_contains($html($partner) ?? '', 'Google Ads'));

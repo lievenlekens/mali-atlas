@@ -16,11 +16,11 @@ class Plan extends Model
     /** Standaard seizoensverdeling, zoals in het Malta-plan van Mali Media. */
     public const DEFAULT_SEASON = [5, 8, 8, 9, 9, 9, 9, 9, 9, 9, 8, 8];
 
-    protected $fillable = ['name', 'year', 'total_budget', 'status', 'season', 'objectives', 'commission_partner', 'commission_pct', 'invoice_mode', 'internal_notes', 'share_budget'];
+    protected $fillable = ['name', 'year', 'total_budget', 'status', 'season', 'objectives', 'commission_partner', 'commission_pct', 'invoice_mode', 'internal_notes', 'share_budget', 'share_commission'];
 
     protected function casts(): array
     {
-        return ['season' => 'array', 'shared_at' => 'datetime', 'share_budget' => 'boolean', 'total_budget' => 'decimal:2', 'commission_pct' => 'decimal:2'];
+        return ['season' => 'array', 'shared_at' => 'datetime', 'share_budget' => 'boolean', 'share_commission' => 'boolean', 'total_budget' => 'decimal:2', 'commission_pct' => 'decimal:2'];
     }
 
     public function client(): BelongsTo
@@ -51,5 +51,10 @@ class Plan extends Model
     public function isShared(): bool
     {
         return $this->shared_at !== null;
+    }
+
+    public function settlements(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CommissionSettlement::class)->orderBy('month');
     }
 }
