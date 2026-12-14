@@ -76,4 +76,6 @@ return [
     'calendar_note_amounts' => 'Elke balk toont wanneer een kanaal loopt. Hoe donkerder, hoe meer budget in die maand. Wijs een maand aan voor het bedrag.',
     'details_table' => 'Alle cijfers per maand',
     'details_table_plain' => 'Detailoverzicht per maand',
+    'markets' => 'Markten',
+    'all_markets' => 'Alle markten',
 ];

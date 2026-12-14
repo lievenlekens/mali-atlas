@@ -131,7 +131,9 @@ table.budget td.off{color:#c3c9cf}
 .v-bar span{flex:1;background:var(--c);cursor:default;transition:transform .12s}
 .v-bar span:first-child{border-radius:6px 0 0 6px}.v-bar span:last-child{border-radius:0 6px 6px 0}.v-bar span:only-child{border-radius:6px}
 .v-bar span:hover,.v-bar span:focus{transform:scaleY(1.25);outline:none;opacity:1!important}
-.v-group{padding:14px 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;border-top:0!important}
+.v-group{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 2px;padding:8px 14px;border-radius:8px;background:color-mix(in srgb,var(--c) 10%,#fff);border-left:5px solid var(--c);border-top:0!important}
+.v-group-name{font-weight:600;font-size:15px;color:var(--navy)}
+.v-group-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .v-note{font-size:12px;color:var(--muted);margin:12px 0 0}
 .v-two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.v-two .card{margin-bottom:20px}
 @media(max-width:900px){.v-two{grid-template-columns:1fr}.v-cal{--lab:140px}.v-hero{flex-direction:column;align-items:flex-start}}
@@ -161,3 +163,26 @@ details.v-details[open]>summary{margin-bottom:14px}
 .track-form .meter{grid-column:1/-1;display:flex;gap:2px;height:6px;margin-top:-2px}
 .t-bars{display:flex;flex-direction:column;gap:3px;margin-top:4px}
 .t-bar{height:5px;border-radius:3px;background:var(--light);overflow:hidden}.t-bar span{display:block;height:100%}
+
+/* Marktkaarten */
+.v-markets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.v-mk{--c:var(--navy);font:inherit;text-align:left;cursor:pointer;background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:var(--radius);padding:14px 16px 12px;display:flex;flex-direction:column;gap:3px;transition:box-shadow .15s,transform .15s,border-color .15s;color:var(--text)}
+.v-mk:hover{box-shadow:0 6px 18px rgba(1,48,71,.08);transform:translateY(-1px)}
+.v-mk:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.v-mk.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset,0 6px 18px rgba(1,48,71,.08)}
+.v-mk.all{border-top-color:var(--navy)}.v-mk.all.on{box-shadow:0 0 0 2px var(--navy) inset}
+.v-mk:disabled{cursor:default;transform:none}
+.v-mk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.v-mk-name{font-size:17px;font-weight:600;color:var(--navy)}
+.v-mk-share{font-size:13px;font-weight:600;color:#fff;background:var(--c);border-radius:20px;padding:1px 9px}
+.v-mk-amount{font-size:22px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.v-mk-meta{font-size:12px;color:var(--muted)}
+.v-mk-spark{display:flex;align-items:flex-end;gap:2px;height:26px;margin-top:6px}.v-mk-spark i{flex:1;background:var(--c);border-radius:2px 2px 0 0;opacity:.85}
+.v-mk-stack{display:flex;gap:2px;height:10px;margin-top:14px;border-radius:5px;overflow:hidden}.v-mk-stack i{display:block}
+.v-root.filtered .v-mk:not(.on){opacity:.6}
+.v-col .stack{width:68%;max-width:30px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:0}
+.v-col .seg{width:100%;transition:height .25s}.v-col .seg:first-child{border-radius:4px 4px 0 0}
+.v-col .seg+.seg{box-shadow:0 -2px 0 #fff}
+.v-col.now span{color:var(--navy);font-weight:600}
+.v-hrow .name em{display:block}
+.v-root [hidden]{display:none!important}

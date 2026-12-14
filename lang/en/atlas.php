@@ -76,4 +76,6 @@ return [
     'calendar_note_amounts' => 'Each bar shows when a channel runs. The darker the colour, the more budget that month. Point at a month to see the amount.',
     'details_table' => 'All figures per month',
     'details_table_plain' => 'Detailed overview per month',
+    'markets' => 'Markets',
+    'all_markets' => 'All markets',
 ];

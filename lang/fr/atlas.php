@@ -76,4 +76,6 @@ return [
     'calendar_note_amounts' => 'Chaque barre montre quand un canal est actif. Plus la couleur est foncée, plus le budget est élevé ce mois-là. Survolez un mois pour voir le montant.',
     'details_table' => 'Tous les chiffres par mois',
     'details_table_plain' => 'Aperçu détaillé par mois',
+    'markets' => 'Marchés',
+    'all_markets' => 'Tous les marchés',
 ];

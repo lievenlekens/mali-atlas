@@ -35,7 +35,7 @@ class ClientController extends Controller
     public function show(Request $request, Client $client)
     {
         abort_unless(Access::isTeam($request->user(), $client), 403);
-        $client->load(['plans', 'users']);
+        $client->load(['plans' => fn ($q) => $q->orderByDesc('year')->orderBy('name'), 'users']);
         $users = User::orderBy('name')->get();
         $canManage = in_array($request->user()->role, ['beheerder', 'accountmanager'], true);
 

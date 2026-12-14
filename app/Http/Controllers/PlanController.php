@@ -92,8 +92,12 @@ class PlanController extends Controller
         abort_unless(Access::canManagePlan($request->user(), $plan), 403);
         $copy = DB::transaction(function () use ($plan) {
             $plan->load('markets.placements');
+            // Kopie voor het volgende jaar; een jaartal in de naam schuift mee
             $copy = $plan->replicate(['shared_at']);
-            $copy->name = $plan->name.' (kopie)';
+            $copy->year = $plan->year + 1;
+            $copy->name = str_contains($plan->name, (string) $plan->year)
+                ? str_replace((string) $plan->year, (string) $copy->year, $plan->name)
+                : $plan->name;
             $copy->status = 'concept';
             $copy->save();
             foreach ($plan->markets as $m) {
@@ -107,7 +111,7 @@ class PlanController extends Controller
         });
         Activity::record('plan gekopieerd', $copy, details: 'van plan #'.$plan->id);
 
-        return redirect()->route('plans.show', $copy)->with('status', 'Kopie gemaakt. Pas jaar en budget aan.');
+        return redirect()->route('plans.show', $copy)->with('status', 'Kopie voor '.$copy->year.' gemaakt, met dezelfde markten en kanalen. Pas het budget aan.');
     }
 
     public function print(Request $request, Plan $plan)
