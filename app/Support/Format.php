@@ -65,7 +65,7 @@ class Format
 
                 return self::eur((float) $fee).' '.__('atlas.fee_per_channel_month').', '.__('atlas.fee_for').' '.$g->count().' '
                     .($g->count() === 1 ? __('atlas.channel_one') : mb_strtolower(__('atlas.channels'))).' in '.$markets->join(', ', ' '.__('atlas.and').' ')
-                    .($months->count() === 1 && $months->first() < 12 ? ' ('.$months->first().' '.__('atlas.months_word').')' : '');
+                    .($months->count() === 1 && $months->first() < ($g->first()['market']->plan?->monthCount() ?? 12) ? ' ('.$months->first().' '.__('atlas.months_word').')' : '');
             })->values()->join('; ');
     }
 

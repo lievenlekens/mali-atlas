@@ -1,19 +1,19 @@
 {{-- Hoogtepunten van de laatste maand (door het team nagelezen) en de vergelijking met de markt. --}}
 @php($F = \App\Support\Format::class)
-@php($M = __('atlas.months'))
+@php($M = $plan->localNames())
 @php($bmMonth = $benchmarks->max('month'))
 @php($bm = $bmMonth ? $benchmarks->where('month', $bmMonth)->values() : collect())
 @if ($highlight || $bm->isNotEmpty())
 <div class="hl-row">
   @if ($highlight)
   <div class="card hl">
-    <div class="v-head"><h2>{{ __('atlas.highlights_title', ['month' => __('atlas.months_long')[$highlight->month - 1]]) }}</h2></div>
+    <div class="v-head"><h2>{{ __('atlas.highlights_title', ['month' => $plan->monthLong($highlight->month)]) }}</h2></div>
     <ul class="hl-list">@foreach ($highlight->lines() as $l)<li>@include('partials.atlas-mark', ['size' => 16, 'color' => '#013047']){{ $l }}</li>@endforeach</ul>
   </div>
   @endif
   @if ($bm->isNotEmpty())
   <div class="card bm">
-    <div class="v-head"><h2>{{ __('atlas.benchmark_title') }}</h2><span class="muted small">{{ __('atlas.months_long')[$bmMonth - 1] }}</span></div>
+    <div class="v-head"><h2>{{ __('atlas.benchmark_title') }}</h2><span class="muted small">{{ $plan->monthLong($bmMonth) }}</span></div>
     <div class="bm-list">
       @foreach ($bm as $b)
       @php($fmt = fn ($v) => $v === null ? '—' : ($b->metric === 'ctr' ? $F::pct($v) : $F::eur($v, 2)))

@@ -6,7 +6,7 @@
 @php($warnings = $calc->warnings())
 <div class="head">
   <div><p class="small muted" style="margin:0"><a href="{{ route('clients.show', $plan->client) }}">{{ $plan->client->name }}</a></p>
-  <h1>{{ $plan->name }} · {{ $plan->year }}</h1>
+  <h1>{{ $plan->name }} · {{ $plan->period() }}</h1>
   <p class="sub"><span class="badge b-{{ $plan->status }}">{{ \App\Models\Plan::STATUSES[$plan->status] }}</span>
   @if ($plan->isShared())<span class="badge b-active">Gedeeld met klant sinds {{ $F::date($plan->shared_at) }}</span>@else<span class="badge b-cancelled">Alleen intern</span>@endif</p></div>
   <div class="actions">
@@ -87,11 +87,11 @@
 @include('portal._results_months', ['results' => $results])
 @php($reports = $plan->reports()->get())
 @php($withData = $results->pluck('month')->unique()->sort()->values())
-@php($rm = (int) request('resultaten', $withData->last() ?? max(1, min(12, (int) $plan->year === (int) now()->year ? now()->month : 1))))
+@php($rm = (int) request('resultaten', $withData->last() ?? ($plan->currentMonth() ?? 1)))
 <div class="card" id="resultaten">
   <div class="v-head"><h2>Resultaten</h2><span class="small muted">Atlas haalt nooit zelf cijfers op. Laad het maandrapport op; Atlas stelt voor, jij bevestigt.</span></div>
   <form method="post" action="{{ route('results.upload', $plan) }}" enctype="multipart/form-data" class="res-upload">@csrf
-    <div class="field"><label>Maand</label><select name="month">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<option value="{{ $i + 1 }}" @selected($rm === $i + 1)>{{ $mn }}</option>@endforeach</select></div>
+    <div class="field"><label>Maand</label><select name="month">@foreach ($plan->monthNames() as $i => $mn)<option value="{{ $i + 1 }}" @selected($rm === $i + 1)>{{ $mn }}</option>@endforeach</select></div>
     <div class="field"><label>Titel (optioneel)</label><input type="text" name="title" placeholder="bv. Rapport Meta oktober"></div>
     <div class="field"><label>Bestand: het maandrapport in PowerPoint, een CSV of Excel uit Meta, Google Ads of TikTok, of een PDF</label><input type="file" name="file" accept=".pptx,.csv,.txt,.xlsx,.pdf" required></div>
     <label class="check"><input type="checkbox" name="visible_to_client" value="1"> Rapport ook tonen aan de klant</label>
@@ -101,7 +101,7 @@
   <table style="margin-top:14px"><tr><th>Rapport</th><th>Maand</th><th>Stand</th><th>Klant ziet het</th><th></th></tr>
   @foreach ($reports as $rep)
   <tr><td><a href="{{ route('reports.download', $rep) }}">{{ $rep->title }}</a><div class="small muted">{{ $rep->original_name }}</div></td>
-    <td>{{ \App\Models\Plan::MONTHS[$rep->month - 1] }}</td>
+    <td>{{ $plan->monthName($rep->month) }}</td>
     <td>@if ($rep->processed_at)<span class="badge b-active">Verwerkt</span>@elseif ($rep->readable())<a class="btn ghost sm" href="{{ route('results.process', [$plan, $rep]) }}">Verwerken</a>@else<span class="small muted">PDF: cijfers met de hand</span>@endif</td>
     <td><form method="post" action="{{ route('results.toggle', [$plan, $rep]) }}">@csrf<button class="btn ghost sm">{{ $rep->visible_to_client ? 'Ja, verbergen' : 'Nee, tonen' }}</button></form></td>
     <td><form method="post" action="{{ route('results.destroy', [$plan, $rep]) }}">@csrf @method('delete')<button class="btn ghost sm">Verwijderen</button></form></td></tr>
@@ -111,7 +111,7 @@
   @php($hl = $plan->highlights()->where('month', $rm)->first())
   @php($hlSuggest = $hl ? [] : \App\Services\Highlights::suggest($plan, $rm))
   <div class="hl-edit">
-    <div class="v-head" style="margin-top:20px"><h3 style="margin:0">Hoogtepunten van {{ __('atlas.months_long')[$rm - 1] }}</h3>
+    <div class="v-head" style="margin-top:20px"><h3 style="margin:0">Hoogtepunten van {{ $plan->monthLong($rm) }}</h3>
       <span class="small muted">@if ($hl){{ $hl->visible ? 'Zichtbaar voor de klant' : 'Nog niet zichtbaar voor de klant' }}@elseif ($hlSuggest)Voorstel van Atlas uit de cijfers: lees na en pas aan @else Nog geen cijfers voor deze maand @endif</span></div>
     @if ($hl || $hlSuggest)
     <form method="post" action="{{ route('highlights.save', [$plan, $rm]) }}">@csrf @method('put')
@@ -122,7 +122,7 @@
     @endif
   </div>
   <div class="v-head" style="margin-top:20px"><h3 style="margin:0">Cijfers per maand</h3>
-    <div class="res-months">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<a href="{{ route('plans.show', $plan) }}?resultaten={{ $i + 1 }}#resultaten" class="{{ $rm === $i + 1 ? 'on' : '' }} {{ $withData->contains($i + 1) ? 'has' : '' }}">{{ $mn }}</a>@endforeach</div></div>
+    <div class="res-months">@foreach ($plan->monthNames() as $i => $mn)<a href="{{ route('plans.show', $plan) }}?resultaten={{ $i + 1 }}#resultaten" class="{{ $rm === $i + 1 ? 'on' : '' }} {{ $withData->contains($i + 1) ? 'has' : '' }}">{{ $mn }}</a>@endforeach</div></div>
   <form method="post" action="{{ route('results.manual', [$plan, $rm]) }}">@csrf @method('put')
   <table>
     <tr><th>Kanaal</th><th class="num">Verwacht: views</th><th class="num">Impressies</th><th class="num">Verwacht: kliks</th><th class="num">Klikken</th><th class="num">Bereik</th><th class="num">Kosten (intern)</th></tr>
@@ -139,7 +139,7 @@
       <td class="num"><input type="number" name="r[{{ $p->id }}][spend]" value="{{ $res?->spend !== null ? (float) $res->spend : '' }}" min="0" step="0.01" style="width:110px" aria-label="Kosten {{ $p->channel }}"></td></tr>
     @endforeach
   </table>
-  <div class="actions" style="margin-top:10px;justify-content:flex-end"><button class="btn">Cijfers van {{ \App\Models\Plan::MONTHS[$rm - 1] }} bewaren</button></div>
+  <div class="actions" style="margin-top:10px;justify-content:flex-end"><button class="btn">Cijfers van {{ $plan->monthName($rm) }} bewaren</button></div>
   </form>
 </div>
 </section>
@@ -164,7 +164,7 @@
   <p class="small muted" style="margin-top:-6px">{{ $F::pct($plan->commission_pct) }} op de mediakost ({{ $F::eur($calc->internal()['media']) }}), nooit op de management fee. Bedragen zonder btw; bij "Bedrag factuur" vul je het bedrag excl. btw in. Totaal {{ $F::eur(array_sum($cm)) }}, waarvan {{ $F::eur($paidSum) }} betaald.
     {{ $plan->share_commission ? 'De klant ziet dit bedrag en de stand per maand.' : 'Niet zichtbaar voor de klant (aan te zetten bij de instellingen van het plan).' }}</p>
   <div class="cm-form cm-head"><span>Maand</span><span style="text-align:right">Commissie</span><span>Factuurnr. {{ $plan->commission_partner ?: 'partner' }}</span><span>Factuurdatum</span><span>Bedrag factuur</span><span>Betaald op</span><span></span></div>
-  @foreach (\App\Models\Plan::MONTHS as $i => $mn)
+  @foreach ($plan->monthNames() as $i => $mn)
   @php($st = $sets->get($i + 1))
   <form method="post" action="{{ route('commission.update', [$plan, $i + 1]) }}" class="cm-form {{ $st?->paid_on ? 'paid' : '' }}">@csrf @method('put')
     <span><strong>{{ $mn }}</strong>
@@ -190,7 +190,7 @@
   @php($budgetYear = collect($rows)->sum('yearly'))
   @php($feeCh = collect($rows)->filter(fn ($r) => (float) $r['placement']->management_fee > 0))
   @php($feeText = \App\Support\Format::feeExplain($rows))
-  <p class="cm-how"><strong>Zo rekenen we:</strong> jaarbudget {{ $F::eur($budgetYear) }} − management fee {{ $F::eur($feeYear) }} ({{ $feeText }}) = mediakost {{ $F::eur($budgetYear - $feeYear) }} × {{ $F::pct($plan->commission_pct) }} = {{ $F::eur(array_sum($cm)) }} commissie @if ($plan->invoice_mode === 'gelijk'), gelijk verdeeld: {{ $F::eur(array_sum($cm) / 12) }} per maand.@else, per maand volgens de mediakost van die maand.@endif
+  <p class="cm-how"><strong>Zo rekenen we:</strong> {{ $plan->isCalendarYear() ? 'jaarbudget' : 'budget' }} {{ $F::eur($budgetYear) }} − management fee {{ $F::eur($feeYear) }} ({{ $feeText }}) = mediakost {{ $F::eur($budgetYear - $feeYear) }} × {{ $F::pct($plan->commission_pct) }} = {{ $F::eur(array_sum($cm)) }} commissie @if ($plan->invoice_mode === 'gelijk'), gelijk verdeeld: {{ $F::eur(array_sum($cm) / $plan->monthCount()) }} per maand.@else, per maand volgens de mediakost van die maand.@endif
     <span class="muted">De klant ziet dezelfde berekening.</span></p>
   <div class="cm-total">
     <div><span class="l">Berekende commissie</span><span class="n">{{ $F::eur(array_sum($cm)) }}</span></div>
@@ -198,12 +198,12 @@
     <div><span class="l">Betaald</span><span class="n">{{ $F::eur($sets->filter(fn ($x) => $x->paid_on)->sum(fn ($x) => (float) ($x->partner_invoice_amount ?? $cm[$x->month - 1]))) }}</span></div>
     @php($invoicedMonths = $sets->filter(fn ($x) => $x->partner_invoice_amount !== null))
     @php($drift = round($invoicedMonths->sum(fn ($x) => (float) $x->partner_invoice_amount - $cm[$x->month - 1]), 2))
-    @php($openMonths = collect(range(1, 12))->reject(fn ($mo) => $invoicedMonths->pluck('month')->contains($mo)))
+    @php($openMonths = collect($plan->monthRange())->reject(fn ($mo) => $invoicedMonths->pluck('month')->contains($mo)))
     <div class="{{ $toInvoice < 0 ? 'over' : '' }}"><span class="l">{{ $toInvoice < 0 ? 'Teveel gefactureerd' : 'Nog te factureren' }}</span><span class="n">{{ $F::eur(abs($toInvoice)) }}</span>
       @if (abs($drift) >= 0.5 && $openMonths->isNotEmpty())
       @php($last = $openMonths->last())
       <span class="x">Verschil tot nu: {{ $drift > 0 ? 'teveel' : 'te weinig' }} {{ $F::eur(abs($drift)) }}. @php($lastAmount = round($cm[$last - 1] - $drift, 2))
-      Rechtgezet op de laatste factuur ({{ \App\Models\Plan::MONTHS[$last - 1] }}): {{ $lastAmount >= 0 ? 'die wordt '.$F::eur($lastAmount) : 'dat is meer dan die maand, dus een creditnota van '.$F::eur(-$lastAmount) }}.</span>
+      Rechtgezet op de laatste factuur ({{ $plan->monthName($last) }}): {{ $lastAmount >= 0 ? 'die wordt '.$F::eur($lastAmount) : 'dat is meer dan die maand, dus een creditnota van '.$F::eur(-$lastAmount) }}.</span>
       @endif
     </div>
   </div>
@@ -236,9 +236,9 @@
       <input type="number" name="{{ $n }}[cpc]" value="{{ $p->cpc !== null ? (float) $p->cpc : '' }}" step="0.01" min="0" aria-label="CPC" form="bulk-mk">
       <input type="number" name="{{ $n }}[management_fee]" value="{{ (float) $p->management_fee }}" step="0.01" min="0" aria-label="Management fee per maand" form="bulk-mk">
       @include('plans._months', ['selected' => $p->runsAllYear() ? [] : $p->months(), 'label' => $p->monthsLabel(), 'name' => $n.'[active_months]', 'form' => 'bulk-mk'])
-      @php($own = is_array($p->season) && count($p->season) === 12)
+      @php($own = is_array($p->season) && count($p->season) === $plan->monthCount())
       <details class="months-pick season-pick"><summary>{{ $own ? 'Eigen seizoen' : 'Seizoen plan' }}</summary>
-        <div class="season-grid">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<label>{{ $mn }}<input type="number" step="0.01" min="0" name="{{ $n }}[season][]" value="{{ $own ? (float) $p->season[$i] : '' }}" placeholder="{{ (float) ($calc->season()[$i] ?? 0) }}" form="bulk-mk"></label>@endforeach</div>
+        <div class="season-grid">@foreach ($plan->monthNames() as $i => $mn)<label>{{ $mn }}<input type="number" step="0.01" min="0" name="{{ $n }}[season][]" value="{{ $own ? (float) $p->season[$i] : '' }}" placeholder="{{ (float) ($calc->season()[$i] ?? 0) }}" form="bulk-mk"></label>@endforeach</div>
         <p class="hint" style="margin:6px 0 0">Leeg = de seizoensverdeling van het plan. Vul je iets in, dan verdeelt Atlas het jaarbudget van dit kanaal volgens deze gewichten (ze hoeven niet op 100 uit te komen).</p>
       </details>
       <label class="check"><input type="checkbox" name="{{ $n }}[visible_to_partners]" value="1" @checked($p->visible_to_partners) form="bulk-mk"> zichtbaar</label>
@@ -303,13 +303,14 @@
 <form method="post" action="{{ route('plans.update', $plan) }}">@csrf @method('put')
   <div class="grid g4">
     <div class="field"><label>Naam</label><input type="text" name="name" value="{{ $plan->name }}" required></div>
-    <div class="field"><label>Jaar</label><input type="number" name="year" value="{{ $plan->year }}" required></div>
+    <div class="field"><label>Start: maand en jaar</label><span style="display:flex;gap:6px"><select name="start_month" aria-label="Startmaand">@foreach (\App\Models\Plan::MONTHS as $mi => $mn)<option value="{{ $mi + 1 }}" @selected($plan->startMonth() === $mi + 1)>{{ $mn }}</option>@endforeach</select><input type="number" name="year" value="{{ $plan->year }}" min="2020" max="2100" required aria-label="Startjaar" style="width:90px"></span></div>
+    <div class="field"><label>Aantal maanden</label><input type="number" name="month_count" value="{{ $plan->monthCount() }}" min="1" max="24" required><span class="hint">{{ $plan->period() }}. Een andere periode zet het seizoen terug op de standaard.</span></div>
     <div class="field"><label>Totaalbudget (€)</label><input type="number" name="total_budget" value="{{ (float) $plan->total_budget }}" step="0.01" min="0" required></div>
     <div class="field"><label>Status</label><select name="status">@foreach (\App\Models\Plan::STATUSES as $k => $v)<option value="{{ $k }}" @selected($plan->status === $k)>{{ $v }}</option>@endforeach</select></div>
   </div>
   <div class="field"><label>Doelstellingen (zichtbaar voor de klant als het plan gedeeld is)</label><textarea name="objectives" style="font-family:inherit;min-height:70px">{{ $plan->objectives }}</textarea></div>
   <label>Seizoensverdeling (% per maand, samen 100)</label>
-  <div class="season">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<div><span class="small muted">{{ $mn }}</span><input type="number" name="season[]" value="{{ $calc->season()[$i] }}" step="0.01" min="0" max="100" aria-label="Seizoen {{ $mn }}"></div>@endforeach</div>
+  <div class="season">@foreach ($plan->monthNames() as $i => $mn)<div><span class="small muted">{{ $mn }}</span><input type="number" name="season[]" value="{{ $calc->season()[$i] }}" step="0.01" min="0" max="100" aria-label="Seizoen {{ $mn }}"></div>@endforeach</div>
   <div class="intern-box">
     <h2>Alleen intern</h2>
     <div class="grid g3">

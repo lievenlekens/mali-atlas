@@ -155,4 +155,5 @@ return [
     'ads_comment_ph' => 'What do you think of this ad?',
     'ads_thanks' => 'Thank you, we have your feedback.',
     'months_long' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    'whole_period' => 'whole period',
 ];

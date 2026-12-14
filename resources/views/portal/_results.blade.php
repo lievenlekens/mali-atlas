@@ -1,6 +1,6 @@
 {{-- Resultaten naast het plan. Alleen bevestigde cijfers; kosten zijn intern en staan hier nooit. --}}
 @php($F = \App\Support\Format::class)
-@php($M = __('atlas.months'))
+@php($M = $plan->localNames())
 @php($months = $results->pluck('month')->unique()->sort()->values())
 @if ($months->isNotEmpty() || $reports->isNotEmpty())
 @php($exp = collect($rows)->mapWithKeys(fn ($r) => [$r['placement']->id => \App\Services\BudgetCalculator::expectedByMonth($r)]))
@@ -8,7 +8,7 @@
 @php($sumExp = fn ($field, $pid = null) => $results->filter(fn ($x) => $pid === null || $x->placement_id === $pid)->sum(fn ($x) => $exp[$x->placement_id][$x->month][$field] ?? 0))
 @php($sumRes = fn ($field, $pid = null) => $results->filter(fn ($x) => $pid === null || $x->placement_id === $pid)->sum($field))
 <div class="card v-card" id="results">
-  <div class="v-head"><h2>{{ __('atlas.results') }}</h2>@if ($months->isNotEmpty())<span class="muted small">{{ __('atlas.results_until', ['month' => $M[$months->last() - 1].' '.$plan->year]) }}</span>@endif</div>
+  <div class="v-head"><h2>{{ __('atlas.results') }}</h2>@if ($months->isNotEmpty())<span class="muted small">{{ __('atlas.results_until', ['month' => $M[$months->last() - 1].' '.$plan->calendar($months->last())[0]]) }}</span>@endif</div>
   @if ($months->isNotEmpty())
   <div class="cm-kpis">
     @foreach (['impressions' => ['views', 'atlas.views_achieved'], 'clicks' => ['clicks', 'atlas.clicks_achieved']] as $field => [$key, $label])

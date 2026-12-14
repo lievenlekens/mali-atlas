@@ -21,7 +21,7 @@ class CommissionController extends Controller
     public function update(Request $request, Plan $plan, int $month)
     {
         $this->manage($request, $plan);
-        abort_unless($month >= 1 && $month <= 12, 404);
+        abort_unless($month >= 1 && $month <= $plan->monthCount(), 404);
         $data = $request->validate([
             'partner_invoice_number' => 'nullable|string|max:100',
             'partner_invoice_date' => 'nullable|date',
@@ -34,7 +34,7 @@ class CommissionController extends Controller
             $s->exact_open = null;
         }
         $s->fill($data)->save();
-        Activity::record('commissie bijgewerkt', $plan, details: Plan::MONTHS[$month - 1].': factuur '.($s->partner_invoice_number ?: '–').', betaald '.($s->paid_on?->format('d-m-Y') ?: '–'));
+        Activity::record('commissie bijgewerkt', $plan, details: $plan->monthName($month).': factuur '.($s->partner_invoice_number ?: '–').', betaald '.($s->paid_on?->format('d-m-Y') ?: '–'));
 
         return redirect()->to(route('plans.show', $plan).'#commissie')->with('status', 'Commissie bewaard.');
     }
@@ -101,7 +101,10 @@ class CommissionController extends Controller
             $target = Plan::findOrFail($v['plan_id']);
             abort_unless(Access::canManagePlan($request->user(), $target), 403);
             // Een kwartaal verdeelt het bedrag gelijk over de drie maanden
-            $months = \App\Services\CommissionMatcher::monthsOf($v['month']);
+            $months = array_values(array_filter(array_map(fn ($m) => $target->indexOfCalendarMonth($m), \App\Services\CommissionMatcher::monthsOf($v['month']))));
+            if (! $months) {
+                continue;
+            }
             foreach ($months as $month) {
                 $part = $v['amount'] === null ? null : round((float) $v['amount'] / count($months), 2);
                 $s = CommissionSettlement::firstOrNew(['plan_id' => $target->id, 'month' => $month]);
@@ -122,10 +125,10 @@ class CommissionController extends Controller
                     $s->paid_on = $v['paid_on'];
                 }
                 $s->save();
-                Activity::record('commissie gekoppeld aan Exact', $target, details: Plan::MONTHS[$month - 1].': factuur '.$s->partner_invoice_number.' · '.$v['line_description']);
+                Activity::record('commissie gekoppeld aan Exact', $target, details: $target->monthName($month).': factuur '.$s->partner_invoice_number.' · '.$v['line_description']);
             
             }
-            $done[] = $target->name.' '.$target->year.' '.(count($months) > 1 ? strtoupper($v['month']) : Plan::MONTHS[$months[0] - 1]);
+            $done[] = $target->name.' '.$target->year.' '.(count($months) > 1 ? strtoupper($v['month']) : $target->monthName($months[0]));
         }
         if (! $done) {
             return back()->withErrors(['exact' => 'Niets gekoppeld: kies bij minstens één lijn een plan en een maand.']);

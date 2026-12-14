@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=25">
 </head>
-<body>
+<body @if (isset($plan) && $plan instanceof \App\Models\Plan) style="--nm:{{ $plan->monthCount() }}" @endif>
 @php($me = auth()->user())
 <header class="topbar">
   <a class="logo brand" href="{{ route('home') }}" aria-label="atlas by mali media group">@include('partials.atlas-mark', ['size' => 28, 'color' => '#ffffff', 'class' => 'topbar-globe'])<span class="brand-txt"><span class="brand-word">atlas<span class="dot">.</span></span><span class="brand-by">by mali media group<span class="dot">.</span></span></span></a>

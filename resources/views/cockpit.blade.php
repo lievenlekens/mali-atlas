@@ -22,7 +22,7 @@
     <a class="ck-top" href="{{ route('plans.show', $p) }}">
       @if ($p->client->logo_path)<span class="cc-logo"><img src="{{ route('clients.logo.show', $p->client) }}" alt=""></span>
       @else<span class="cc-logo cc-initials" aria-hidden="true">{{ mb_strtoupper(mb_substr($p->client->name, 0, 1)) }}<i></i></span>@endif
-      <span class="cc-name">{{ $p->name }} · {{ $p->year }}<em>{{ $p->client->name }} · <span class="badge b-{{ $p->status }}">{{ __('atlas.plan_status')[$p->status] ?? $p->status }}</span>@if ($c['last']) · cijfers t/m {{ \App\Models\Plan::MONTHS[$c['last'] - 1] }}@endif</em></span>
+      <span class="cc-name">{{ $p->name }} · {{ $p->period() }}<em>{{ $p->client->name }} · <span class="badge b-{{ $p->status }}">{{ __('atlas.plan_status')[$p->status] ?? $p->status }}</span>@if ($c['last']) · cijfers t/m {{ $p->monthName($c['last']) }}@endif</em></span>
     </a>
     @if ($c['items'])
     <ul class="ck-items">@foreach ($c['items'] as $i)<li class="{{ $i['kind'] }}"><a href="{{ $i['link'] }}"><i aria-hidden="true"></i>{{ $i['text'] }}</a></li>@endforeach</ul>

@@ -21,16 +21,18 @@ class CockpitController extends Controller
         $clientIds = Access::clients($u)->pluck('id');
         $plans = Plan::with(['client', 'markets.placements', 'settlements', 'tasks'])
             ->whereIn('client_id', $clientIds)
-            ->where(fn ($q) => $q->where('year', $year)->orWhere('status', 'actief'))
+            ->where(fn ($q) => $q->whereIn('year', [$year - 1, $year])->orWhere('status', 'actief'))
             ->where('status', '!=', 'afgesloten')
-            ->orderBy('year')->get();
+            ->orderBy('year')->get()
+            // Plannen van vorig jaar alleen als hun periode nog in dit jaar loopt.
+            ->filter(fn ($p) => $p->status === 'actief' || $p->calendar($p->monthCount())[0] >= $year)->values();
 
         $cards = [];
         $tot = ['reports' => 0, 'invoice' => 0, 'pay' => 0, 'tasks' => 0];
         foreach ($plans as $plan) {
             $calc = BudgetCalculator::for($plan);
             $rows = $calc->rows();
-            $last = (int) $plan->year < $year ? 12 : ((int) $plan->year === $year ? now()->month - 1 : 0);
+            $last = $plan->lastPastMonth();
             $active = collect($rows)->flatMap(fn ($r) => $r['active'])->unique()->sort()->values();
             $withResults = $plan->results()->distinct()->pluck('month');
             $missing = $active->filter(fn ($m) => $m <= $last && ! $withResults->contains($m))->values();
@@ -42,7 +44,7 @@ class CockpitController extends Controller
                 $items[] = ['kind' => 'warn', 'text' => 'Nog niet gedeeld met de klant', 'link' => route('plans.show', $plan).'#instellingen'];
             }
             if ($missing->isNotEmpty() && in_array($plan->status, ['actief', 'goedgekeurd'], true)) {
-                $items[] = ['kind' => 'warn', 'text' => $missing->count() === 1 ? 'Rapport '.Plan::MONTHS[$missing->first() - 1].' nog niet opgeladen' : $missing->count().' rapporten nog niet opgeladen ('.$missing->map(fn ($m) => Plan::MONTHS[$m - 1])->join(', ').')', 'link' => route('plans.show', $plan).'#resultaten'];
+                $items[] = ['kind' => 'warn', 'text' => $missing->count() === 1 ? 'Rapport '.$plan->monthName($missing->first()).' nog niet opgeladen' : $missing->count().' rapporten nog niet opgeladen ('.$missing->map(fn ($m) => $plan->monthName($m))->join(', ').')', 'link' => route('plans.show', $plan).'#resultaten'];
                 $tot['reports'] += $missing->count();
             }
             if ((float) $plan->commission_pct > 0 && count($rows)) {
@@ -51,7 +53,7 @@ class CockpitController extends Controller
                 $notInvoiced = $active->filter(fn ($m) => $m <= $last && ! ($sets[$m]->partner_invoice_number ?? null) && ($cm[$m - 1] ?? 0) > 0)->values();
                 $unpaid = $plan->settlements->filter(fn ($s) => $s->partner_invoice_number && ! $s->paid_on);
                 if ($notInvoiced->isNotEmpty()) {
-                    $items[] = ['kind' => 'money', 'text' => 'Commissie '.($plan->commission_partner ?: 'partner').' nog niet gefactureerd: '.$notInvoiced->map(fn ($m) => Plan::MONTHS[$m - 1])->join(', '), 'link' => route('plans.show', $plan).'#commissie'];
+                    $items[] = ['kind' => 'money', 'text' => 'Commissie '.($plan->commission_partner ?: 'partner').' nog niet gefactureerd: '.$notInvoiced->map(fn ($m) => $plan->monthName($m))->join(', '), 'link' => route('plans.show', $plan).'#commissie'];
                     $tot['invoice'] += $notInvoiced->count();
                 }
                 if ($unpaid->isNotEmpty()) {

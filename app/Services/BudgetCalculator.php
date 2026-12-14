@@ -23,9 +23,11 @@ class BudgetCalculator
 
     public function season(): array
     {
-        $s = array_values(array_map('floatval', $this->plan->season ?: Plan::DEFAULT_SEASON));
+        $n = $this->plan->monthCount();
+        $own = is_array($this->plan->season) && count($this->plan->season) === $n ? $this->plan->season : null;
+        $s = array_values(array_map('floatval', $own ?: $this->plan->defaultSeason()));
 
-        return array_pad(array_slice($s, 0, 12), 12, 0.0);
+        return array_pad(array_slice($s, 0, $n), $n, 0.0);
     }
 
     /** Alle rijen met bedragen per maand. */
@@ -49,7 +51,7 @@ class BudgetCalculator
     /** Totaal per maand over alle rijen. */
     public static function monthTotalsOf(array $rows): array
     {
-        $m = array_fill(0, 12, 0.0);
+        $m = array_fill(0, count($rows[0]['months'] ?? []) ?: 12, 0.0);
         foreach ($rows as $r) {
             foreach ($r['months'] as $i => $v) {
                 $m[$i] += $v;
@@ -63,16 +65,19 @@ class BudgetCalculator
     {
         $total = (float) $this->plan->total_budget;
         $planSeason = $this->season();
+        $n = $this->plan->monthCount();
         $rows = [];
         foreach ($this->plan->markets as $market) {
             $marketBudget = $total * (float) $market->share_pct / 100;
             foreach ($market->placements as $p) {
+                $market->setRelation('plan', $this->plan);
+                $p->setRelation('market', $market);
                 $yearly = $marketBudget * (float) $p->share_pct / 100;
                 // Een kanaal kan een eigen seizoensverdeling hebben; anders geldt die van het plan.
-                $season = is_array($p->season) && count($p->season) === 12 && array_sum(array_map('floatval', $p->season)) > 0
+                $season = is_array($p->season) && count($p->season) === $n && array_sum(array_map('floatval', $p->season)) > 0
                     ? array_map('floatval', array_values($p->season)) : $planSeason;
                 // Alleen de maanden waarin het kanaal loopt; het seizoensgewicht wordt over die maanden herverdeeld.
-                $active = $p->months();
+                $active = $p->months($n);
                 $weights = [];
                 foreach ($season as $i => $pct) {
                     $weights[$i] = in_array($i + 1, $active, true) ? $pct : 0.0;
@@ -107,7 +112,7 @@ class BudgetCalculator
 
     public function monthTotals(): array
     {
-        $t = array_fill(0, 12, 0.0);
+        $t = array_fill(0, $this->plan->monthCount(), 0.0);
         foreach ($this->rows() as $r) {
             foreach ($r['months'] as $i => $v) {
                 $t[$i] += $v;
@@ -125,7 +130,7 @@ class BudgetCalculator
         $media = array_sum(array_column($rows, 'media_total'));
         $commission = round($media * (float) $this->plan->commission_pct / 100, 2);
         $invoice = $this->plan->invoice_mode === 'gelijk'
-            ? array_fill(0, 12, round((float) $this->plan->total_budget / 12, 2))
+            ? array_fill(0, $this->plan->monthCount(), round((float) $this->plan->total_budget / $this->plan->monthCount(), 2))
             : $this->monthTotals();
 
         return ['fees' => round($fees, 2), 'media' => round($media, 2), 'commission' => $commission, 'invoice' => $invoice];
@@ -156,7 +161,8 @@ class BudgetCalculator
     {
         $rows ??= $this->rows();
         $pct = (float) $this->plan->commission_pct / 100;
-        $media = array_fill(0, 12, 0.0);
+        $n = $this->plan->monthCount();
+        $media = array_fill(0, $n, 0.0);
         foreach ($rows as $r) {
             $fee = (float) $r['placement']->management_fee;
             foreach ($r['months'] as $i => $v) {
@@ -164,7 +170,7 @@ class BudgetCalculator
             }
         }
         if ($this->plan->invoice_mode === 'gelijk') {
-            return array_fill(0, 12, round(array_sum($media) * $pct / 12, 2));
+            return array_fill(0, $n, round(array_sum($media) * $pct / $n, 2));
         }
 
         return array_map(fn ($m) => round($m * $pct, 2), $media);

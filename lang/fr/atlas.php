@@ -155,4 +155,5 @@ return [
     'ads_comment_ph' => 'Que pensez-vous de cette publicité ?',
     'ads_thanks' => 'Merci, nous avons bien reçu votre avis.',
     'months_long' => ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+    'whole_period' => 'toute la période',
 ];

@@ -6,11 +6,12 @@
 --}}
 @php
   $F = \App\Support\Format::class;
-  $M = __('atlas.months');
+  $M = $plan->localNames();
   $showKpis ??= true;
   $palette = ['#007BB0', '#A8822E', '#6A5ACD', '#2E8B6A'];
   $uid = 'v'.$plan->id.'-'.substr(md5(uniqid('', true)), 0, 5);
-  $nowMonth = (int) $plan->year === (int) now()->year ? now()->month - 1 : null;
+  $nowMonth = (($cm = $plan->currentMonth()) ? $cm - 1 : null);
+  $NM = $plan->monthCount();
   $tracking = $calc->tracking($rows);
   // Gehaald tegenover verwacht per kanaal en maand (alleen bevestigde resultaten), voor de kalender
   $results ??= collect();
@@ -23,7 +24,7 @@
       $id = $r['market']->id;
       if (! isset($markets[$id])) {
           $markets[$id] = ['name' => $r['market']->name, 'share' => (float) $r['market']->share_pct, 'color' => $palette[count($markets) % count($palette)],
-              'yearly' => 0.0, 'months' => array_fill(0, 12, 0.0), 'channels' => 0, 'active' => []];
+              'yearly' => 0.0, 'months' => array_fill(0, $NM, 0.0), 'channels' => 0, 'active' => []];
       }
       $markets[$id]['yearly'] += $r['yearly'];
       $markets[$id]['channels']++;
@@ -31,19 +32,19 @@
       foreach ($r['months'] as $i => $v) { $markets[$id]['months'][$i] += $v; }
   }
   $multi = count($markets) > 1;
-  $periodOf = function (array $active) use ($M) {
+  $periodOf = function (array $active) use ($M, $NM, $plan) {
       sort($active);
-      return ! $active ? '—' : (count($active) === 12 ? ucfirst(__('atlas.whole_year')) : $M[$active[0] - 1].' – '.$M[end($active) - 1]);
+      return ! $active ? '—' : (count($active) === $NM ? ucfirst(__($plan->isCalendarYear() ? 'atlas.whole_year' : 'atlas.whole_period')) : $M[$active[0] - 1].' – '.$M[end($active) - 1]);
   };
   $monthTotals = \App\Services\BudgetCalculator::monthTotalsOf($rows);
   $maxMonth = max($monthTotals ?: [0]) ?: 1;
   $activeAll = collect($markets)->flatMap(fn ($m) => $m['active'])->unique()->values()->all();
   $views = array_sum(array_map(fn ($r) => $r['impressions'] ?? 0, $rows));
   $clicks = array_sum(array_map(fn ($r) => $r['clicks'] ?? 0, $rows));
-  $runs = function (array $active) {
+  $runs = function (array $active) use ($NM) {
       $out = []; $start = null;
-      for ($m = 1; $m <= 13; $m++) {
-          $on = $m <= 12 && in_array($m, $active, true);
+      for ($m = 1; $m <= $NM + 1; $m++) {
+          $on = $m <= $NM && in_array($m, $active, true);
           if ($on && $start === null) { $start = $m; }
           if (! $on && $start !== null) { $out[] = [$start, $m - 1]; $start = null; }
       }

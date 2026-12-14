@@ -118,6 +118,12 @@ class SelfTest extends Command
         $this->check('Eigen seizoen: januari 20% en december 80% van het kanaalbudget', abs($row['months'][0] - $row['yearly'] * 0.2) < 0.05 && $row['months'][5] == 0 && abs(array_sum($row['months']) - $row['yearly']) < 0.05);
         $g->update(['season' => null]);
 
+        // Campagne over de jaargrens: december tot februari
+        $camp = new Plan(['name' => 'Selftest campagne', 'year' => 2026, 'start_month' => 12, 'month_count' => 3, 'total_budget' => 3000]);
+        $this->check('Campagne dec-feb: drie maanden, tweede maand is januari van het volgende jaar', $camp->monthNames() === ['dec', 'jan', 'feb'] && $camp->calendar(2) === [2027, 1] && $camp->indexOf(2027, 2) === 3 && $camp->indexOf(2026, 11) === null);
+        $this->check('Campagne dec-feb: periode als tekst', $camp->period() === 'dec 2026 – feb 2027' && ! $camp->isCalendarYear());
+        $this->check('Campagne dec-feb: standaardseizoen telt op tot 100', abs(array_sum($camp->defaultSeason()) - 100) < 0.05 && count($camp->defaultSeason()) === 3);
+
         // Rechten: niet gedeeld
         $plan->refresh();
         $this->check('Beheerder ziet plan', Access::canSeePlan($admin, $plan));

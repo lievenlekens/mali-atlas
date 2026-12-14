@@ -20,8 +20,8 @@
       <span class="x">{{ $cmToInvoice < 0 ? __('atlas.commission_credit_hint') : ($cmDrift >= 0.5 ? __('atlas.commission_after_correction', ['amount' => $F::eur($cmDrift)]) : __('atlas.commission_to_invoice_hint')) }}</span></div>
   </div>
   @php($billed = $sets->filter(fn ($x) => $x->partner_invoice_number || $x->partner_invoice_amount !== null)->sortKeys())
-  @php($todo = collect(range(1, 12))->reject(fn ($m) => $billed->has($m))->filter(fn ($m) => ($commission['months'][$m - 1] ?? 0) > 0)->values())
-  @php($M = __('atlas.months'))
+  @php($todo = collect($plan->monthRange())->reject(fn ($m) => $billed->has($m))->filter(fn ($m) => ($commission['months'][$m - 1] ?? 0) > 0)->values())
+  @php($M = $plan->localNames())
   @if ($billed->isNotEmpty())
   <div class="scroll"><table class="cm-list">
     <tr><th>{{ __('atlas.month') }}</th><th>{{ ucfirst(__('atlas.invoice')) }}</th><th class="num">{{ __('atlas.commission_invoiced') }}</th><th class="num">{{ ucfirst(__('atlas.commission_calculated')) }}</th><th class="num">{{ __('atlas.difference') }}</th><th>{{ __('atlas.status') }}</th></tr>
@@ -51,7 +51,7 @@
   @php($mediaYear = round($budgetYear - $feeYear, 2))
   @php($feeText = \App\Support\Format::feeExplain($rows))
   <p class="cm-how"><strong>{{ __('atlas.commission_how') }}</strong>
-    @if ($plan->invoice_mode === 'gelijk'){{ __('atlas.commission_how_equal', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear).($feeText ? ' ('.$feeText.')' : ''), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal), 'month' => $F::eur($cmTotal / 12)]) }}
+    @if ($plan->invoice_mode === 'gelijk'){{ __('atlas.commission_how_equal', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear).($feeText ? ' ('.$feeText.')' : ''), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal), 'month' => $F::eur($cmTotal / $plan->monthCount())]) }}
     @else{{ __('atlas.commission_how_spend', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear).($feeText ? ' ('.$feeText.')' : ''), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal)]) }}@endif
   </p>
 </div>

@@ -1,7 +1,7 @@
 {{-- Advertenties per maand uit de rapporten. Verwacht $creatives (collectie AdCreative) en $plan; optioneel $manage (intern: verbergen/tonen). --}}
 @php($manage = $manage ?? false)
 @php($creatives = $manage ? $creatives->loadMissing('reactions.user') : $creatives)
-@php($M = __('atlas.months'))
+@php($M = $plan->localNames())
 @php($creatives = $creatives->reject(fn ($c) => str_contains(mb_strtolower((string) $c->channel), 'video')))
 @php($byMonth = $creatives->groupBy('month')->sortKeys())
 @if ($byMonth->isNotEmpty())
