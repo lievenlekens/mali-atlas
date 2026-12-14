@@ -61,7 +61,7 @@
 @php($p = $r['placement'])
 <form method="post" action="{{ route('placements.track', $p) }}" class="track-form" style="padding:8px 0;border-bottom:1px solid #f0f2f4">@csrf @method('put')
   <span>{{ $p->channel }} <span class="small muted">· {{ $r['market']->name }}</span>@if ($p->tracked_on)<br><span class="small muted">bijgewerkt {{ $F::date($p->tracked_on) }}</span>@endif</span>
-  <span style="text-align:right;font-variant-numeric:tabular-nums"><strong>{{ $F::num($r['yearly']) }}</strong></span>
+  <span style="text-align:right;font-variant-numeric:tabular-nums"><strong>{{ $F::eur($r['yearly']) }}</strong></span>
   <input type="number" name="booked_amount" value="{{ $p->booked_amount !== null ? (float) $p->booked_amount : '' }}" step="0.01" min="0" aria-label="Geboekt {{ $p->channel }}">
   <input type="number" name="invoiced_amount" value="{{ $p->invoiced_amount !== null ? (float) $p->invoiced_amount : '' }}" step="0.01" min="0" aria-label="Gefactureerd {{ $p->channel }}">
   <input type="number" name="realised_amount" value="{{ $p->realised_amount !== null ? (float) $p->realised_amount : '' }}" step="0.01" min="0" aria-label="Gerealiseerd {{ $p->channel }}">
@@ -268,8 +268,8 @@
     </div>
     <label class="check" style="margin:4px 0 10px"><input type="hidden" name="share_commission" value="0"><input type="checkbox" name="share_commission" value="1" @checked($plan->share_commission)> Commissie tonen aan beslissers van de klant (bedrag per maand en of ze betaald is)</label>
     @php($in = $calc->internal())
-    <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · management fees {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::num($v), $in['invoice'])) }}
-    @if ($plan->client->vatRate() > 0)<br>Facturatie incl. {{ $F::pct($plan->client->vatRate()) }} btw: {{ implode(' / ', array_map(fn ($v) => $F::num($v * (1 + $plan->client->vatRate() / 100)), $in['invoice'])) }}@else<br>{{ $plan->client->vat_regime === 'eu' ? 'Btw verlegd: facturen zonder btw, met vermelding "btw verlegd" en het btw-nummer van de klant.' : 'Klant buiten de EU: facturen zonder btw.' }}@endif</p>
+    <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · management fees {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::eur($v), $in['invoice'])) }}
+    @if ($plan->client->vatRate() > 0)<br>Facturatie incl. {{ $F::pct($plan->client->vatRate()) }} btw: {{ implode(' / ', array_map(fn ($v) => $F::eur($v * (1 + $plan->client->vatRate() / 100)), $in['invoice'])) }}@else<br>{{ $plan->client->vat_regime === 'eu' ? 'Btw verlegd: facturen zonder btw, met vermelding "btw verlegd" en het btw-nummer van de klant.' : 'Klant buiten de EU: facturen zonder btw.' }}@endif</p>
     <div class="field"><label>Interne notities</label><textarea name="internal_notes" style="font-family:inherit;min-height:60px">{{ $plan->internal_notes }}</textarea></div>
   </div>
   <div class="field"><label>Reden van de wijziging (komt in het logboek)</label><input type="text" name="reason" placeholder="bv. budget verschoven op vraag van de klant"></div>

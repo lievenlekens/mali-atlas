@@ -19,9 +19,9 @@
 @if ($amounts)<td class="num"><strong>{{ $F::eur($r['yearly']) }}</strong></td>@endif
 @foreach ($r['months'] as $i => $v)
 @if (! in_array($i + 1, $r['active'], true))<td class="num off">–</td>
-@else<td class="num">@if ($amounts){{ $F::num($v) }}@else<span class="dot-month" style="opacity:{{ max(0.25, min(1, $calc->season()[$i] / 10)) }}" title="{{ $F::pct($calc->season()[$i]) }} {{ __('atlas.of_year') }}"></span>@endif</td>@endif
+@else<td class="num">@if ($amounts){{ $F::eur($v) }}@else<span class="dot-month" style="opacity:{{ max(0.25, min(1, $calc->season()[$i] / 10)) }}" title="{{ $F::pct($calc->season()[$i]) }} {{ __('atlas.of_year') }}"></span>@endif</td>@endif
 @endforeach
-@if ($internal)<td class="num intern">{{ $F::num($r['fee_total']) }}</td><td class="num intern">{{ $F::num($r['media_total']) }}</td>@endif
+@if ($internal)<td class="num intern">{{ $F::eur($r['fee_total']) }}</td><td class="num intern">{{ $F::eur($r['media_total']) }}</td>@endif
 <td class="num">{{ $r['impressions'] !== null ? $F::num($r['impressions']) : '—' }}</td>
 <td class="num">{{ $r['clicks'] !== null ? $F::num($r['clicks']) : '—' }}</td></tr>
 @endforeach
@@ -29,8 +29,8 @@
 @php($mt = array_fill(0, 12, 0))
 @foreach ($rows as $r) @foreach ($r['months'] as $i => $v) @php($mt[$i] += $v) @endforeach @endforeach
 <tr class="total"><td>{{ __('atlas.total') }}</td><td></td><td class="num">{{ $F::eur(array_sum(array_column($rows, 'yearly'))) }}</td>
-@foreach ($mt as $v)<td class="num">{{ $F::num($v) }}</td>@endforeach
-@if ($internal)<td class="num intern">{{ $F::num(array_sum(array_column($rows, 'fee_total'))) }}</td><td class="num intern">{{ $F::num(array_sum(array_column($rows, 'media_total'))) }}</td>@endif
+@foreach ($mt as $v)<td class="num">{{ $F::eur($v) }}</td>@endforeach
+@if ($internal)<td class="num intern">{{ $F::eur(array_sum(array_column($rows, 'fee_total'))) }}</td><td class="num intern">{{ $F::eur(array_sum(array_column($rows, 'media_total'))) }}</td>@endif
 <td class="num">{{ $F::num(array_sum(array_map(fn ($r) => $r['impressions'] ?? 0, $rows))) }}</td><td class="num">{{ $F::num(array_sum(array_map(fn ($r) => $r['clicks'] ?? 0, $rows))) }}</td></tr>
 @endif
 </table>
