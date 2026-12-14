@@ -108,6 +108,19 @@
   @endforeach</table>
   @endif
 
+  @php($hl = $plan->highlights()->where('month', $rm)->first())
+  @php($hlSuggest = $hl ? [] : \App\Services\Highlights::suggest($plan, $rm))
+  <div class="hl-edit">
+    <div class="v-head" style="margin-top:20px"><h3 style="margin:0">Hoogtepunten van {{ __('atlas.months_long')[$rm - 1] }}</h3>
+      <span class="small muted">@if ($hl){{ $hl->visible ? 'Zichtbaar voor de klant' : 'Nog niet zichtbaar voor de klant' }}@elseif ($hlSuggest)Voorstel van Atlas uit de cijfers: lees na en pas aan @else Nog geen cijfers voor deze maand @endif</span></div>
+    @if ($hl || $hlSuggest)
+    <form method="post" action="{{ route('highlights.save', [$plan, $rm]) }}">@csrf @method('put')
+      <textarea name="body" rows="{{ max(3, count($hlSuggest) + 1) }}" aria-label="Hoogtepunten, één per regel">{{ $hl ? $hl->body : implode("\n", $hlSuggest) }}</textarea>
+      <div class="actions" style="margin-top:8px;justify-content:space-between"><label class="check"><input type="checkbox" name="visible" value="1" @checked($hl?->visible)> Tonen aan de klant</label><button class="btn sm">Bewaren</button></div>
+    </form>
+    <p class="hint">Eén hoogtepunt per regel. De klant ziet de hoogtepunten van de laatste maand die je zichtbaar zet, bovenaan de resultaten.</p>
+    @endif
+  </div>
   <div class="v-head" style="margin-top:20px"><h3 style="margin:0">Cijfers per maand</h3>
     <div class="res-months">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<a href="{{ route('plans.show', $plan) }}?resultaten={{ $i + 1 }}#resultaten" class="{{ $rm === $i + 1 ? 'on' : '' }} {{ $withData->contains($i + 1) ? 'has' : '' }}">{{ $mn }}</a>@endforeach</div></div>
   <form method="post" action="{{ route('results.manual', [$plan, $rm]) }}">@csrf @method('put')

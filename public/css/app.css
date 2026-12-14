@@ -583,3 +583,41 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 .ads-channel h3{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--navy);margin:0 0 14px}
 .ads-channel h3 span{font-size:12px;font-weight:500;color:var(--muted);background:var(--light);border-radius:999px;padding:2px 9px}
 .ads-grid{columns:5 190px}
+
+/* Hoogtepunten en benchmark */
+.hl-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}
+.hl-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.hl-list li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;color:var(--text)}
+.hl-list li .atlas-mark{flex:none;margin-top:3px}
+.bm-list{display:flex;flex-direction:column;gap:14px}
+.bm-row{display:grid;grid-template-columns:minmax(120px,32%) 1fr auto;gap:14px;align-items:center}
+.bm-name{font-size:14px;color:var(--navy);font-weight:500}.bm-name em{display:block;font-style:normal;font-size:11px;color:var(--muted);font-weight:400}
+.bm-bars{display:flex;flex-direction:column;gap:4px}
+.bm-bar{display:block;height:8px;border-radius:4px}.bm-bar.us.pos{background:#2E8B6A}.bm-bar.us.neg{background:#D9824A}.bm-bar.mkt{background:#d5dce3}
+.bm-val{text-align:right;font-variant-numeric:tabular-nums}.bm-val strong{color:var(--navy)}.bm-val em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+/* Reacties op advertenties */
+.ad-react{display:flex;gap:6px;margin-left:auto}
+.ad-react button,.ad-rx b{font:inherit;font-size:11px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;cursor:pointer;color:var(--muted);font-weight:500}
+.ad-react button:hover{border-color:var(--navy);color:var(--navy)}
+.ad-react button.on.g,.ad-rx b.g{background:#e4f3ea;border-color:#bfe2cc;color:#1f6b4f}
+.ad-react button.on.m,.ad-rx b.m{background:#fbeee4;border-color:#f0cdb4;color:#9a4a17}
+.ad-rx{display:flex;gap:4px;flex-wrap:wrap}.ad-rx b{cursor:help}
+.ad-comment{display:flex;flex-direction:column;gap:6px;margin-top:12px}.ad-comment label{font-size:13px;font-weight:500;color:var(--navy)}.ad-comment textarea{width:100%}.ad-comment .btn{align-self:flex-end}
+.ad-comments{white-space:pre-line;font-size:13px;background:var(--light);border-radius:10px;padding:10px 12px}
+.hl-edit textarea{width:100%;font:inherit;font-size:14px;line-height:1.6}
+
+/* Cockpit */
+.ck-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:900px){.ck-kpis{grid-template-columns:1fr 1fr}}
+.ck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px}
+.ck-card{background:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(1,48,71,.04),0 14px 36px rgba(1,48,71,.06)}
+.ck-card.calm{opacity:.85}
+.ck-top{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--navy)}
+.ck-top:hover .cc-name{color:var(--blue)}
+.ck-top .badge{font-size:11px;padding:1px 8px}
+.ck-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ck-items a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--text);font-size:14px}
+.ck-items a:hover{background:var(--light)}
+.ck-items i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--muted)}
+.ck-items .warn i{background:#D9824A}.ck-items .money i{background:var(--gold)}.ck-items .info i{background:var(--blue)}
+.ck-ok{display:flex;align-items:center;gap:8px;margin:0;color:#1f6b4f;font-weight:500}

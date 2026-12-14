@@ -72,4 +72,14 @@ class Plan extends Model
     {
         return $this->hasMany(AdCreative::class)->orderBy('month')->orderBy('position');
     }
+
+    public function benchmarks(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Benchmark::class);
+    }
+
+    public function highlights(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Highlight::class)->orderBy('month');
+    }
 }

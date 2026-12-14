@@ -66,8 +66,34 @@ class PortalController extends Controller
         $results = \App\Models\Result::whereIn('placement_id', array_map(fn ($r) => $r['placement']->id, $rows))->get();
         $reports = $asClient === 'partner' ? collect() : $plan->reports()->where('visible_to_client', true)->get();
 
-        $creatives = $asClient === 'partner' ? collect() : $plan->creatives()->where('visible', true)->get();
+        $creatives = $asClient === 'partner' ? collect() : $plan->creatives()->where('visible', true)->with(['reactions' => fn ($q) => $q->where('user_id', $request->user()->id)])->get();
+        $highlight = $asClient === 'partner' ? null : $plan->highlights()->where('visible', true)->get()->last();
+        $benchmarks = $plan->benchmarks()->get();
 
-        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient', 'commission', 'results', 'reports', 'creatives');
+        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient', 'commission', 'results', 'reports', 'creatives', 'highlight', 'benchmarks');
+    }
+
+    /** Reactie van de klant op een advertentie: spreekt aan, liever niet, of een opmerking. Partners en het team reageren niet. */
+    public function react(Request $request, \App\Models\AdCreative $creative)
+    {
+        $u = $request->user();
+        $plan = $creative->plan;
+        abort_unless(! $u->isInternal() && $creative->visible && $plan->isShared() && Access::canSeePlan($u, $plan) && Access::roleAt($u, $plan->client_id) !== 'partner', 404);
+        $data = $request->validate(['reaction' => 'nullable|in:goed,minder,geen', 'comment' => 'nullable|string|max:1000']);
+        $r = \App\Models\AdReaction::firstOrNew(['ad_creative_id' => $creative->id, 'user_id' => $u->id]);
+        if ($request->has('reaction')) {
+            $r->reaction = $data['reaction'] === 'geen' || $data['reaction'] === $r->reaction ? null : $data['reaction'];
+        }
+        if ($request->has('comment')) {
+            $r->comment = trim((string) $data['comment']) ?: null;
+        }
+        if (! $r->reaction && ! $r->comment) {
+            $r->exists && $r->delete();
+        } else {
+            $r->save();
+        }
+        \App\Models\Activity::record('reactie op advertentie', $plan, details: ($creative->channel ?? 'advertentie').' · '.\App\Models\Plan::MONTHS[$creative->month - 1].': '.($r->reaction ?? 'geen oordeel').($r->comment ? ' · "'.mb_substr($r->comment, 0, 80).'"' : ''));
+
+        return redirect()->to(route('portal.plan', $plan).'#advertenties')->with('status', __('atlas.ads_thanks'));
     }
 }

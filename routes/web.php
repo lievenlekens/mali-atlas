@@ -23,7 +23,8 @@ Route::get('/reset-password/{token}', [\App\Http\Controllers\PasswordController:
 Route::post('/reset-password', [\App\Http\Controllers\PasswordController::class, 'reset'])->middleware('throttle:10,10')->name('password.update');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', fn () => auth()->user()->isInternal() ? redirect()->route('clients.index') : redirect()->route('portal.home'))->name('home');
+    Route::get('/', fn () => auth()->user()->isInternal() ? redirect()->route('cockpit') : redirect()->route('portal.home'))->name('home');
+    Route::get('/cockpit', [\App\Http\Controllers\CockpitController::class, 'index'])->name('cockpit');
     Route::get('/wachtwoord', [AuthController::class, 'showPassword'])->name('password');
     Route::put('/wachtwoord', [AuthController::class, 'updatePassword']);
 
@@ -33,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/mijn/plannen/{plan}/afdruk', [PortalController::class, 'print'])->name('portal.print');
     Route::get('/rapporten/{report}/download', [ResultController::class, 'download'])->name('reports.download');
     Route::get('/advertenties/{creative}', [ResultController::class, 'creative'])->name('creatives.show');
+    Route::post('/mijn/advertenties/{creative}/reactie', [PortalController::class, 'react'])->name('creatives.react');
     Route::get('/logo/{client}', [ClientController::class, 'showLogo'])->name('clients.logo.show');
 
     // Mali Media intern
@@ -73,6 +75,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/plannen/{plan}/rapporten/{report}/verwerken', [ResultController::class, 'confirm'])->name('results.confirm');
         Route::post('/plannen/{plan}/rapporten/{report}/delen', [ResultController::class, 'toggle'])->name('results.toggle');
         Route::delete('/plannen/{plan}/rapporten/{report}', [ResultController::class, 'destroy'])->name('results.destroy');
+        Route::put('/plannen/{plan}/hoogtepunten/{month}', [ResultController::class, 'saveHighlight'])->whereNumber('month')->name('highlights.save');
         Route::post('/plannen/{plan}/advertenties/{creative}/zichtbaar', [ResultController::class, 'toggleCreative'])->name('creatives.toggle');
         Route::put('/plannen/{plan}/resultaten/{month}', [ResultController::class, 'manual'])->whereNumber('month')->name('results.manual');
 

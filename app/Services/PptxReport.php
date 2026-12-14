@@ -248,6 +248,7 @@ class PptxReport
         foreach ($this->slides as $no => $s) {
             $all = mb_strtolower(implode(' | ', $s['texts']));
             $channel = match (true) {
+                str_contains($all, 'chatgpt') => 'ChatGPT ads',
                 str_contains($all, 'instagram') => 'Instagram video',
                 str_contains($all, 'facebook video') => 'Facebook video',
                 str_contains($all, 'tiktok') => 'TikTok',
@@ -341,5 +342,51 @@ class PptxReport
         imagedestroy($out);
 
         return $jpg;
+    }
+
+    /**
+     * Marktgemiddelden van de benchmarkdia ("Market-average 2025"): kanaal, kerncijfer, markt, klant.
+     *
+     * @return array<int, array{channel: string, metric: string, market: ?float, value: ?float, source: string}>
+     */
+    public function benchmarks(): array
+    {
+        foreach ($this->slides as $s) {
+            $tx = $s['texts'];
+            $hdr = collect($tx)->first(fn ($t) => stripos($t, 'market-average') !== false || stripos($t, 'market average') !== false);
+            if (! $hdr) {
+                continue;
+            }
+            $start = array_search($hdr, $tx, true) + 2; // na "Market-average 2025" en "Visit Malta <maand>"
+            $tokens = array_values(array_filter(array_slice($tx, $start), function ($t) {
+                $l = mb_strtolower($t);
+
+                return mb_strlen($t) <= 40 && $l !== 'benchmark' && ! isset(self::MONTHS[$l]);
+            }));
+            $out = [];
+            for ($i = 0; $i + 3 < count($tokens); $i += 4) {
+                [$ch, $metric, $market, $value] = array_slice($tokens, $i, 4);
+                $m = mb_strtolower($metric);
+                $metricKey = str_contains($m, 'cpc') ? 'cpc' : (str_contains($m, 'ctr') ? 'ctr' : (str_contains($m, 'cpm') ? 'cpm' : null));
+                $channel = self::channelOfCampaign(str_ireplace([' ads', 'responsive '], [' ', 'responsive ads '], ' '.$ch.' ')) ?? (stripos($ch, 'facebook') !== false ? 'Facebook' : null);
+                if (stripos($ch, 'video') !== false) {
+                    $channel = stripos($ch, 'instagram') !== false ? 'Instagram video' : 'Facebook video';
+                } elseif (stripos($ch, 'facebook') !== false) {
+                    $channel = 'Facebook';
+                } elseif (stripos($ch, 'google') !== false) {
+                    $channel = 'Google Ads';
+                } elseif (stripos($ch, 'tiktok') !== false) {
+                    $channel = 'TikTok';
+                }
+                if (! $metricKey || ! $channel) {
+                    continue;
+                }
+                $out[] = ['channel' => $channel, 'metric' => $metricKey, 'market' => self::num($market), 'value' => self::num($value), 'source' => $hdr];
+            }
+
+            return $out;
+        }
+
+        return [];
     }
 }
