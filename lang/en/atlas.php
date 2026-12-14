@@ -130,4 +130,9 @@ return [
     'commission_how' => 'How we calculate:',
     'commission_how_equal' => 'annual budget :budget − management fee :fee = media cost :media. :pct of that is :year commission, split equally over 12 months: :month per month.',
     'commission_how_spend' => 'each month :pct of that month\'s media cost (the budget that goes to media, without our management fee). Over the year that is :pct of :media = :year.',
+    'fee_per_channel_month' => 'per channel per month',
+    'fee_for' => 'for',
+    'channel_one' => 'channel',
+    'and' => 'and',
+    'months_word' => 'months',
 ];

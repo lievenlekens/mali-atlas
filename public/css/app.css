@@ -431,3 +431,6 @@ table.bt tfoot tr.total td{background:var(--navy);color:#fff;border:0;padding-to
 table.bt tfoot tr.total td:first-child{background:var(--navy);border-radius:8px 0 0 8px}
 table.bt tfoot tr.total td:last-child{border-radius:0 8px 8px 0}
 .print table.bt td.heat{background:none}
+
+.info{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid currentColor;background:none;color:var(--muted);font:600 10px/1 Poppins,sans-serif;margin-left:6px;cursor:help;padding:0;vertical-align:middle}
+.info:hover,.info:focus-visible{color:var(--navy);outline:none;border-color:var(--navy)}

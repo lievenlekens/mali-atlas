@@ -130,4 +130,9 @@ return [
     'commission_how' => 'Zo rekenen we:',
     'commission_how_equal' => 'jaarbudget :budget − management fee :fee = mediakost :media. :pct daarvan is :year commissie, gelijk verdeeld over 12 maanden: :month per maand.',
     'commission_how_spend' => 'jaarbudget :budget − management fee :fee = mediakost :media. Elke maand :pct van de mediakost van die maand, over het jaar :year.',
+    'fee_per_channel_month' => 'per kanaal per maand',
+    'fee_for' => 'voor',
+    'channel_one' => 'kanaal',
+    'and' => 'en',
+    'months_word' => 'maanden',
 ];
