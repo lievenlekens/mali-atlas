@@ -97,8 +97,20 @@
     <input type="number" name="partner_invoice_amount" value="{{ $st?->partner_invoice_amount !== null ? (float) $st->partner_invoice_amount : '' }}" step="0.01" min="0" aria-label="Bedrag factuur {{ $mn }}" @if ($st?->partner_invoice_amount !== null && abs((float) $st->partner_invoice_amount - $cm[$i]) > 0.5) class="mismatch" title="Wijkt af van de berekende commissie" @endif>
     <input type="date" name="paid_on" value="{{ $st?->paid_on?->format('Y-m-d') }}" aria-label="Betaald op {{ $mn }}">
     <button class="btn ghost sm">Bewaren</button>
+    @if ($st?->partner_invoice_amount !== null)
+    @php($diff = round((float) $st->partner_invoice_amount - $cm[$i], 2))
+    @if (abs($diff) >= 0.5)<span class="cm-diff {{ $diff > 0 ? 'over' : 'under' }}">{{ $diff > 0 ? 'Teveel gefactureerd: '.$F::eur($diff) : 'Te weinig gefactureerd: '.$F::eur(-$diff) }}</span>@endif
+    @endif
   </form>
   @endforeach
+  @php($invoicedSum = $sets->sum(fn ($x) => (float) $x->partner_invoice_amount))
+  @php($toInvoice = round(array_sum($cm) - $invoicedSum, 2))
+  <div class="cm-total">
+    <div><span class="l">Berekende commissie</span><span class="n">{{ $F::eur(array_sum($cm)) }}</span></div>
+    <div><span class="l">Gefactureerd door {{ $plan->commission_partner ?: 'partner' }}</span><span class="n">{{ $F::eur($invoicedSum) }}</span></div>
+    <div><span class="l">Betaald</span><span class="n">{{ $F::eur($sets->filter(fn ($x) => $x->paid_on)->sum(fn ($x) => (float) ($x->partner_invoice_amount ?? $cm[$x->month - 1]))) }}</span></div>
+    <div class="{{ $toInvoice < 0 ? 'over' : '' }}"><span class="l">{{ $toInvoice < 0 ? 'Teveel gefactureerd' : 'Nog te factureren' }}</span><span class="n">{{ $F::eur(abs($toInvoice)) }}</span></div>
+  </div>
 </div>
 @endif
 

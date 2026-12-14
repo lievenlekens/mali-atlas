@@ -40,8 +40,8 @@ class ExactTest extends Command
             $matcher = \App\Services\CommissionMatcher::forPartner($this->argument('leverancier'));
             foreach (array_slice($inv, 0, 6) as $i) {
                 foreach ($lines[$i['id']] ?? [] as $l) {
-                    $sg = $matcher->suggest($l['description'].' '.$i['description'], $i['date']);
-                    $this->line(sprintf('  %s | %s | € %s → %s', $i['their_ref'], $l['description'], number_format($l['amount'], 2, ',', '.'), $sg['plan'] ? $sg['plan']->name.' '.$sg['plan']->year.' m'.$sg['month'] : '?'));
+                    $sg = count($lines[$i['id']]) > 1 ? $matcher->suggest($l['description'], $i['date'], false) : $matcher->suggest($l['description'].' '.$i['description'], $i['date']);
+                    $this->line(sprintf('  %s | %s | € %s → %s', $i['their_ref'], $l['description'], number_format($l['amount'], 2, ',', '.'), ($sg['plan'] ? $sg['plan']->name.' '.$sg['plan']->year : '? (geen plan)').' · '.$sg['month']));
                 }
             }
             foreach ([] as $i) {

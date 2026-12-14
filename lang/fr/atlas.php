@@ -89,4 +89,6 @@ return [
     'vat_note_be' => 'Tous les montants sont hors TVA.',
     'vat_note_eu' => 'Tous les montants sont sans TVA (autoliquidation).',
     'vat_note_non_eu' => 'Tous les montants sont sans TVA.',
+    'commission_to_invoice' => 'Reste à facturer',
+    'commission_over' => 'Facturé en trop',
 ];

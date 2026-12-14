@@ -20,6 +20,9 @@
     <div><span class="l">{{ __('atlas.commission_paid') }}</span><span class="n">{{ $F::eur($cmPaid) }}</span>
       <span class="v-progress"><span style="width:{{ $cmTotal > 0 ? min(100, $cmPaid / $cmTotal * 100) : 0 }}%"></span></span></div>
     <div><span class="l">{{ __('atlas.commission_open') }}</span><span class="n">{{ $F::eur(max(0, $cmTotal - $cmPaid)) }}</span></div>
+    @php($cmInvoiced = $commission['settlements']->sum(fn ($x) => (float) $x->partner_invoice_amount))
+    @php($cmToInvoice = round($cmTotal - $cmInvoiced, 2))
+    <div><span class="l">{{ $cmToInvoice < 0 ? __('atlas.commission_over') : __('atlas.commission_to_invoice') }}</span><span class="n">{{ $F::eur(abs($cmToInvoice)) }}</span></div>
   </div>
   <div class="cm-months">
     @foreach (__('atlas.months') as $i => $mn)

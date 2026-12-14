@@ -39,11 +39,12 @@
       <td>{{ $l['description'] ?: '—' }}<div class="small muted">{{ $done ? '' : 'Voorstel: '.$sg['why'] }}</div></td>
       <td class="num">{{ $F::eur($l['amount']) }}</td>
       @if ($done)
-      <td colspan="2"><span class="badge b-active">Gekoppeld</span> {{ $done->plan->name }} {{ $done->plan->year }} · {{ $M[$done->month - 1] }}</td>
+      <td colspan="2"><span class="badge b-active">Gekoppeld</span> {{ $done->plan->name }} {{ $done->plan->year }} · {{ $linked->filter(fn ($x) => $x->exact_entry_id === $inv['id'] && in_array($l['id'], explode(',', (string) $x->exact_line_id), true))->pluck('month')->sort()->map(fn ($mo) => $M[$mo - 1])->join(', ') ?: $M[$done->month - 1] }}</td>
       @else
       <td><select name="lines[{{ $i }}][plan_id]" aria-label="Plan"><option value="">— niet koppelen —</option>
         @foreach ($plans as $p)<option value="{{ $p->id }}" @selected($sg['plan']?->id === $p->id)>{{ $p->name }} {{ $p->year }}</option>@endforeach</select></td>
-      <td><select name="lines[{{ $i }}][month]" aria-label="Maand">@foreach ($M as $mi => $mn)<option value="{{ $mi + 1 }}" @selected($sg['month'] === $mi + 1)>{{ $mn }}</option>@endforeach</select>
+      <td><select name="lines[{{ $i }}][month]" aria-label="Maand">@foreach ($M as $mi => $mn)<option value="{{ $mi + 1 }}" @selected($sg['month'] === $mi + 1)>{{ $mn }}</option>@endforeach
+          @foreach (['q1', 'q2', 'q3', 'q4'] as $q)<option value="{{ $q }}" @selected($sg['month'] === $q)>{{ strtoupper($q) }} (3 maanden)</option>@endforeach</select>
         <input type="hidden" name="lines[{{ $i }}][entry_id]" value="{{ $inv['id'] }}">
         <input type="hidden" name="lines[{{ $i }}][line_id]" value="{{ $l['id'] }}">
         <input type="hidden" name="lines[{{ $i }}][line_description]" value="{{ mb_substr($l['description'], 0, 255) }}">

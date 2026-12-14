@@ -198,6 +198,10 @@ class SelfTest extends Command
         $b = $m->suggest('Commissie Seabourn oktober', \Illuminate\Support\Carbon::create(2026, 11, 2));
         $this->check('Koppelen op omschrijving: Malta-lijn naar Malta, oktober', $a['plan']?->id === $mt->id && $a['month'] === 10 && $a['sure']);
         $this->check('Koppelen op omschrijving: Seabourn-lijn op dezelfde factuur naar Seabourn', $b['plan']?->id === $sea->id && $b['month'] === 10);
+        $c = $m->suggest('commissie Seabourn Q4', \Illuminate\Support\Carbon::create(2026, 11, 28), false);
+        $this->check('Kwartaal in omschrijving: Q4 = oktober tot december', $c['month'] === 'q4' && \App\Services\CommissionMatcher::monthsOf('q4') === [10, 11, 12]);
+        $d = (new \App\Services\CommissionMatcher(Plan::with('client')->whereIn('id', [$mt->id])->get()))->suggest('commissie Seabourn Q4', \Illuminate\Support\Carbon::create(2026, 11, 28), false);
+        $this->check('Lijn over een ander project op een factuur met meer lijnen: geen verkeerd voorstel', $d['plan'] === null);
         $this->check('Exact: betaaldatum komt uit Exact (10-02-2026), openstaande heeft er geen', $inv['GL-1']['paid_on']?->format('Y-m-d') === '2026-02-10' && $inv['GL-2']['paid_on'] === null);
         $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
         $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));

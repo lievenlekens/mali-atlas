@@ -50,8 +50,32 @@ class CommissionMatcher
         return $m[0];
     }
 
-    /** @return array{plan: ?Plan, month: ?int, sure: bool, why: string} */
-    public function suggest(string $description, ?Carbon $invoiceDate): array
+    /** Kwartaal in de omschrijving (Q4, kwartaal 4, T4, 4e kwartaal) → "q4". */
+    public static function quarter(string $description): ?string
+    {
+        $d = Str::lower(Str::ascii($description));
+        if (preg_match('/\b(?:q|t|kw)\s?([1-4])\b/', $d, $m) || preg_match('/\b([1-4])(?:e|de|ste)?\s*(?:kwartaal|trimestre|quarter)\b/', $d, $m)
+            || preg_match('/\b(?:kwartaal|trimestre|quarter)\s*([1-4])\b/', $d, $m)) {
+            return 'q'.$m[1];
+        }
+
+        return null;
+    }
+
+    /** Maanden van een keuze: 1-12 of q1-q4. */
+    public static function monthsOf(string|int $choice): array
+    {
+        if (is_string($choice) && preg_match('/^q([1-4])$/', $choice, $m)) {
+            $q = (int) $m[1];
+
+            return [$q * 3 - 2, $q * 3 - 1, $q * 3];
+        }
+
+        return [(int) $choice];
+    }
+
+    /** @return array{plan: ?Plan, month: int|string|null, sure: bool, why: string} */
+    public function suggest(string $description, ?Carbon $invoiceDate, bool $singleLine = true): array
     {
         $words = self::words($description);
         $years = preg_match_all('/\b(20\d\d)\b/', $description, $ym) ? array_map('intval', $ym[1]) : [];
@@ -70,8 +94,9 @@ class CommissionMatcher
             $month = (int) $mm[1];
             $years[] = (int) $mm[2];
         }
-        $monthFromText = (bool) $month;
-        $month ??= $invoiceDate?->month;
+        $quarter = self::quarter($description);
+        $monthFromText = (bool) $month || (bool) $quarter;
+        $month = $quarter ?? $month ?? $invoiceDate?->month;
         $year = $years[0] ?? $invoiceDate?->year;
 
         $best = null;
@@ -93,7 +118,7 @@ class CommissionMatcher
         if ($tie) {
             return ['plan' => null, 'month' => $month, 'sure' => false, 'why' => 'meerdere plannen passen'];
         }
-        if (! $best && $this->plans->where('year', $year)->count() === 1) {
+        if (! $best && $singleLine && $this->plans->where('year', $year)->count() === 1) {
             // Maar één plan bij deze partner in dat jaar: dat is het waarschijnlijk
             return ['plan' => $this->plans->firstWhere('year', $year), 'month' => $month, 'sure' => false, 'why' => 'enige plan in '.$year];
         }
@@ -101,7 +126,7 @@ class CommissionMatcher
         return [
             'plan' => $best, 'month' => $month,
             'sure' => $best !== null && (int) $best->year === (int) $year,
-            'why' => $best ? 'naam in omschrijving'.($monthFromText ? ', maand in omschrijving' : ', maand van de factuur') : 'geen plan herkend',
+            'why' => $best ? 'naam in omschrijving'.($monthFromText ? ($quarter ? ', kwartaal in omschrijving' : ', maand in omschrijving') : ', maand van de factuur') : 'geen plan herkend',
         ];
     }
 }
