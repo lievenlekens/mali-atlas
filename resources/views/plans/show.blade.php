@@ -109,7 +109,15 @@
     <div><span class="l">Berekende commissie</span><span class="n">{{ $F::eur(array_sum($cm)) }}</span></div>
     <div><span class="l">Gefactureerd door {{ $plan->commission_partner ?: 'partner' }}</span><span class="n">{{ $F::eur($invoicedSum) }}</span></div>
     <div><span class="l">Betaald</span><span class="n">{{ $F::eur($sets->filter(fn ($x) => $x->paid_on)->sum(fn ($x) => (float) ($x->partner_invoice_amount ?? $cm[$x->month - 1]))) }}</span></div>
-    <div class="{{ $toInvoice < 0 ? 'over' : '' }}"><span class="l">{{ $toInvoice < 0 ? 'Teveel gefactureerd' : 'Nog te factureren' }}</span><span class="n">{{ $F::eur(abs($toInvoice)) }}</span></div>
+    @php($invoicedMonths = $sets->filter(fn ($x) => $x->partner_invoice_amount !== null))
+    @php($drift = round($invoicedMonths->sum(fn ($x) => (float) $x->partner_invoice_amount - $cm[$x->month - 1]), 2))
+    @php($openMonths = collect(range(1, 12))->reject(fn ($mo) => $invoicedMonths->pluck('month')->contains($mo)))
+    <div class="{{ $toInvoice < 0 ? 'over' : '' }}"><span class="l">{{ $toInvoice < 0 ? 'Teveel gefactureerd' : 'Nog te factureren' }}</span><span class="n">{{ $F::eur(abs($toInvoice)) }}</span>
+      @if (abs($drift) >= 0.5 && $openMonths->isNotEmpty())
+      @php($last = $openMonths->last())
+      <span class="x">Verschil tot nu: {{ $drift > 0 ? 'teveel' : 'te weinig' }} {{ $F::eur(abs($drift)) }}. Rechtgezet op de laatste factuur ({{ \App\Models\Plan::MONTHS[$last - 1] }}) wordt die {{ $F::eur(max(0, $cm[$last - 1] - $drift)) }}.</span>
+      @endif
+    </div>
   </div>
 </div>
 @endif

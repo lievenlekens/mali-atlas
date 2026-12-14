@@ -218,3 +218,4 @@ details.v-details[open]>summary{margin-bottom:14px}
 .cm-total .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.cm-total .n{font-size:19px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
 .cm-total>div.over{background:#fdf3f2}.cm-total>div.over .n{color:#b03a2e}
 @media(max-width:900px){.cm-total{grid-template-columns:1fr 1fr}}
+.cm-total .x{font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
