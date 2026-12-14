@@ -18,7 +18,7 @@
   "share_budget": true,
   "share_commission": false,
   "objectives": "Welgestelde Belgische reizigers bereiken in ChatGPT, terwijl ze een luxe citytrip of een wintervakantie in de zon plannen.\nNiet zomaar meer kliks, maar reizigers met interesse in vijfsterrenhotels, fijne keuken, spa, privéboten en cultuur, naar de juiste pagina op visitmalta.com.\nPeriode: 16 november tot 31 december 2026, 46 dagen.\nMarkt: België, met advertenties in het Nederlands en het Frans.\nDoelgroepen: Cultuur en keuken: koppels 45+, citytrips buiten het drukke seizoen; Wellness en zee: koppels en gezinnen, spa, zon en privétijd op het water; Winterzon en rust: 55+, een rustig eiland of de zon met de feestdagen\nThema's: zes advertentiegroepen: luxehotels, gastronomie, wellness, zee en boot, Gozo en rust, winterzon en eindejaar.\nBieden: doel-CPC van € 2 tot € 3, we betalen alleen voor kliks.\nSturing: elke maandag schuift budget naar de beste thema's, in december meer voor winterzon.\nVerwacht: 1.100 tot 1.700 kliks.",
-  "internal_notes": "Uit het voorstel ChatGPT Ads Belgium: 16 nov - 31 dec 2026, mediabudget € 3.400, alleen België, zes advertentiegroepen (5 x € 530, Winter sun & year-end € 750).\n- Weekbudgetten: 450, 500, 550, 550, 550, 450, 350; november dus ongeveer € 1.030, december € 2.370.\n- Doel-CPC € 2-3; gepland met CPC € 2,50 (1.360 kliks, midden van 1.100-1.700). Het voorstel geeft geen CPM: € 32 is de CPM van de eerste resultaten in november.\n- Extra budget bovenop Malta Benelux 2026 (€ 144.000 blijft), beslissing Lieven 15-12-2026.\n- Geen management fee; commissie Glenaki 10% in één factuur op het einde.\n- Het novemberrapport toont vijf groepen (nog geen Sea & boat) en spreekt van België en Luxemburg; de resultaten staan onder België."
+  "internal_notes": "Uit het voorstel ChatGPT Ads Belgium: 16 nov - 31 dec 2026, mediabudget € 3.400, alleen België, één kanaal ChatGPT ads met zes advertentiegroepen (5 x € 530, Winter sun & year-end € 750; de groepen zijn thema's, geen aparte kanalen).\n- Weekbudgetten: 450, 500, 550, 550, 550, 450, 350; november dus ongeveer € 1.030, december € 2.370.\n- Doel-CPC € 2-3; gepland met CPC € 2,50 (1.360 kliks, midden van 1.100-1.700). Het voorstel geeft geen CPM: € 32 is de CPM van de eerste resultaten in november.\n- Extra budget bovenop Malta Benelux 2026 (€ 144.000 blijft), beslissing Lieven 15-12-2026.\n- Geen management fee; commissie Glenaki 10% in één factuur op het einde.\n- Het novemberrapport (20-30 nov) toont vijf groepen (nog geen Sea & boat); de resultaten staan samen onder ChatGPT ads, België."
  },
  "markets": [
   {
@@ -26,43 +26,8 @@
    "share_pct": 100,
    "placements": [
     {
-     "channel": "ChatGPT · Luxury hotels",
-     "share_pct": 15.59,
-     "cpm": 32.0,
-     "cpc": 2.5,
-     "management_fee": 0
-    },
-    {
-     "channel": "ChatGPT · Gastronomy",
-     "share_pct": 15.59,
-     "cpm": 32.0,
-     "cpc": 2.5,
-     "management_fee": 0
-    },
-    {
-     "channel": "ChatGPT · Wellness",
-     "share_pct": 15.59,
-     "cpm": 32.0,
-     "cpc": 2.5,
-     "management_fee": 0
-    },
-    {
-     "channel": "ChatGPT · Sea & boat",
-     "share_pct": 15.59,
-     "cpm": 32.0,
-     "cpc": 2.5,
-     "management_fee": 0
-    },
-    {
-     "channel": "ChatGPT · Gozo & calm",
-     "share_pct": 15.59,
-     "cpm": 32.0,
-     "cpc": 2.5,
-     "management_fee": 0
-    },
-    {
-     "channel": "ChatGPT · Winter sun & year-end",
-     "share_pct": 22.05,
+     "channel": "ChatGPT ads",
+     "share_pct": 100,
      "cpm": 32.0,
      "cpc": 2.5,
      "management_fee": 0
