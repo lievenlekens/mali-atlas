@@ -119,7 +119,8 @@ class ExactOnline
         for ($page = 0; $url && $page < $maxPages; $page++) {
             $r = Http::withToken($token)->acceptJson()->timeout(30)->get($url, $page === 0 ? $query : []);
             if (! $r->successful()) {
-                throw new RuntimeException('Exact Online gaf een fout ('.$r->status().') bij '.$path.'.');
+                $msg = $r->json('error.message.value') ?? $r->json('error.message') ?? mb_substr(strip_tags($r->body()), 0, 200);
+                throw new RuntimeException('Exact Online gaf een fout ('.$r->status().') bij '.$path.': '.(is_string($msg) ? $msg : json_encode($msg)));
             }
             $rows = array_merge($rows, $r->json('d.results') ?? $r->json('d') ?? []);
             $url = $r->json('d.__next');
@@ -169,10 +170,18 @@ class ExactOnline
             ]);
             // Betalingen (cashflow): status 20 open, 30 geselecteerd, 40 betaald, 50 afgeletterd.
             // EndDate = de datum waarop de factuur niet meer openstaat, dus de betaaldatum.
-            $payments = self::get('cashflow/Payments', [
-                '$filter' => "Account eq guid'".$id."'",
-                '$select' => 'EntryNumber,InvoiceNumber,Status,EndDate',
-            ]);
+            try {
+                $payments = self::get('cashflow/Payments', [
+                    '$filter' => "Account eq guid'".$id."'",
+                    '$select' => 'EntryNumber,InvoiceNumber,Status,EndDate',
+                ]);
+            } catch (RuntimeException $e) {
+                // Terugval: alleen open of niet open, zonder betaaldatum
+                report($e);
+                $open = self::get('read/financial/PayablesList', ['$filter' => "AccountId eq guid'".$id."'", '$select' => 'InvoiceNumber']);
+                $openNr = array_map('strval', array_column($open, 'InvoiceNumber'));
+                $payments = array_map(fn ($e) => ['EntryNumber' => $e['EntryNumber'] ?? null, 'Status' => in_array((string) ($e['EntryNumber'] ?? ''), $openNr, true) ? 20 : 40, 'EndDate' => null], $entries);
+            }
             $byEntry = [];
             foreach ($payments as $p) {
                 $byEntry[(string) ($p['EntryNumber'] ?? $p['InvoiceNumber'] ?? '')] = $p;
