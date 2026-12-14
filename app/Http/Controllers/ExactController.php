@@ -17,7 +17,21 @@ class ExactController extends Controller
             'configured' => ExactOnline::configured(),
             'connection' => ExactOnline::connection(),
             'redirect' => ExactOnline::redirectUri(),
+            'clientId' => ExactOnline::clientId(),
         ]);
+    }
+
+    /** Client ID en secret van de app-registratie bewaren (versleuteld). Het secret wordt nooit teruggetoond. */
+    public function credentials(Request $request)
+    {
+        $data = $request->validate(['client_id' => 'required|string|max:100', 'client_secret' => 'nullable|string|max:200']);
+        \App\Support\Settings::set('exact_client_id', trim($data['client_id']));
+        if (filled($data['client_secret'] ?? null)) {
+            \App\Support\Settings::set('exact_client_secret', trim($data['client_secret']));
+        }
+        Activity::record('Exact-app ingesteld');
+
+        return redirect()->route('exact.index')->with('status', 'Gegevens van de Exact-app bewaard. Klik nu op "Exact Online koppelen".');
     }
 
     public function connect(Request $request)
