@@ -91,4 +91,12 @@ return [
     'vat_note_non_eu' => 'Alle bedragen zijn zonder btw.',
     'commission_to_invoice' => 'Nog te factureren',
     'commission_over' => 'Teveel gefactureerd',
+    'commission_calculated' => 'berekend',
+    'commission_invoiced' => 'Gefactureerd',
+    'commission_under' => 'Te weinig gefactureerd',
+    'commission_open_hint' => 'gefactureerd, nog niet betaald',
+    'commission_to_invoice_hint' => 'berekend min gefactureerd',
+    'commission_credit_hint' => 'te verrekenen op de laatste factuur',
+    'not_paid' => 'nog niet betaald',
+    'commission_after_correction' => 'na verrekening van :amount teveel gefactureerd',
 ];
