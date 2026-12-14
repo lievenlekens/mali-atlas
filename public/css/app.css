@@ -674,3 +674,4 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 .hero-period{font-weight:600;color:var(--gold);margin-right:4px;white-space:nowrap}
 
 .head .powered{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.3px}.head .powered strong{color:var(--gold);font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
