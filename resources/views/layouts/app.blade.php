@@ -49,7 +49,7 @@
     </nav>
     <div class="sf-by">
       <span>{{ __('atlas.footer_by') }} <a href="https://www.malimedia.be" rel="noopener" target="_blank">mali media group<span class="dot">.</span></a></span>
-      <span class="sf-small">{{ __('atlas.footer_private') }} · © {{ now()->year }}</span>
+      <span class="sf-small">© {{ now()->year }}</span>
     </div>
   </div>
 </footer>
