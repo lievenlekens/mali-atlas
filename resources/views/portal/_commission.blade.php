@@ -49,9 +49,10 @@
   @php($feeYear = collect($rows)->sum(fn ($r) => (float) $r['placement']->management_fee * count($r['active'])))
   @php($budgetYear = collect($rows)->sum('yearly'))
   @php($mediaYear = round($budgetYear - $feeYear, 2))
+  @php($feeText = \App\Support\Format::feeExplain($rows))
   <p class="cm-how"><strong>{{ __('atlas.commission_how') }}</strong>
-    @if ($plan->invoice_mode === 'gelijk'){{ __('atlas.commission_how_equal', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal), 'month' => $F::eur($cmTotal / 12)]) }}
-    @else{{ __('atlas.commission_how_spend', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal)]) }}@endif
+    @if ($plan->invoice_mode === 'gelijk'){{ __('atlas.commission_how_equal', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear).($feeText ? ' ('.$feeText.')' : ''), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal), 'month' => $F::eur($cmTotal / 12)]) }}
+    @else{{ __('atlas.commission_how_spend', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear).($feeText ? ' ('.$feeText.')' : ''), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal)]) }}@endif
   </p>
 </div>
 @endif

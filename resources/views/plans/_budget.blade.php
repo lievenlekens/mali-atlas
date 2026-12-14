@@ -10,12 +10,13 @@
 @php($yearAll = array_sum(array_column($rows, 'yearly')))
 @php($feeAll = array_sum(array_column($rows, 'fee_total')))
 @php($mediaAll = array_sum(array_column($rows, 'media_total')))
+@php($feeText = \App\Support\Format::feeExplain($rows))
 <div class="bt-split">
   <div class="bt-split-n"><span class="l">{{ __('atlas.total_budget') }}</span><strong>{{ $F::eur($yearAll) }}</strong></div>
   <span class="bt-eq" aria-hidden="true">=</span>
   <div class="bt-split-n"><span class="l"><i class="sw media"></i>{{ __('atlas.media_cost') }}</span><strong>{{ $F::eur($mediaAll) }}</strong><span class="x">{{ $F::pct($yearAll > 0 ? $mediaAll / $yearAll * 100 : 0) }}</span></div>
   <span class="bt-eq" aria-hidden="true">+</span>
-  <div class="bt-split-n"><span class="l"><i class="sw fee"></i>{{ __('atlas.fee') }}</span><strong>{{ $F::eur($feeAll) }}</strong><span class="x">{{ $F::pct($yearAll > 0 ? $feeAll / $yearAll * 100 : 0) }}</span></div>
+  <div class="bt-split-n"><span class="l"><i class="sw fee"></i>{{ __('atlas.fee') }}@if ($feeText)<button type="button" class="info" data-tip="{{ $feeText }}" aria-label="{{ __('atlas.fee') }}: {{ $feeText }}">i</button>@endif</span><strong>{{ $F::eur($feeAll) }}</strong><span class="x">{{ $F::pct($yearAll > 0 ? $feeAll / $yearAll * 100 : 0) }}@if ($feeText) · {{ $feeText }}@endif</span></div>
   <div class="bt-bar" role="img" aria-label="{{ __('atlas.media_cost') }} {{ $F::eur($mediaAll) }}, {{ __('atlas.fee') }} {{ $F::eur($feeAll) }}"><span class="media" style="flex:{{ max(0.01, $mediaAll) }}"></span><span class="fee" style="flex:{{ max(0.01, $feeAll) }}"></span></div>
 </div>
 @endif
@@ -23,7 +24,7 @@
 <table class="budget bt">
 <thead><tr><th>{{ __('atlas.market_channel') }}</th><th class="num">{{ __('atlas.share') }}</th>
 @if ($amounts)<th class="num">{{ __('atlas.year') }}</th>@endif
-@if ($split)<th class="num">{{ __('atlas.media_cost') }}</th><th class="num">{{ __('atlas.fee') }}</th>@endif
+@if ($split)<th class="num">{{ __('atlas.media_cost') }}</th><th class="num">{{ __('atlas.fee') }}@if ($feeText ?? null)<button type="button" class="info" data-tip="{{ $feeText }}" aria-label="{{ $feeText }}">i</button>@endif</th>@endif
 @foreach ($M as $i => $m)<th class="num mo {{ $nowMonth === $i ? 'now' : '' }}">{{ $m }}</th>@endforeach
 <th class="num">{{ __('atlas.views') }}</th><th class="num">{{ __('atlas.clicks') }}</th></tr></thead>
 <tbody>

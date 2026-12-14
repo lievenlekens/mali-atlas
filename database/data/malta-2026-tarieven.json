@@ -1,0 +1,16 @@
+{
+ "plan": "Malta Benelux",
+ "year": 2026,
+ "reason": "Afgestemd op de maandrapporten januari-november 2026: per kanaal de hoogste effectieve kost per 1000 views of per klik over die maanden, naar boven afgerond op 5 cent, zodat geen maand onder de verwachting valt.",
+ "rates": [
+  {"market": "België", "channel": "Instagram video", "cpm": 4.50},
+  {"market": "België", "channel": "Facebook", "cpm": 5.30, "cpc": 0.48},
+  {"market": "België", "channel": "Facebook video", "cpm": 4.55},
+  {"market": "België", "channel": "Google Ads", "cpm": 2.15, "cpc": 0.10},
+  {"market": "België", "channel": "TikTok", "cpm": 2.50},
+  {"market": "Luxemburg", "channel": "Instagram video", "cpm": 4.30},
+  {"market": "Luxemburg", "channel": "Facebook", "cpm": 4.10, "cpc": 0.35},
+  {"market": "Luxemburg", "channel": "Facebook video", "cpm": 4.65},
+  {"market": "Luxemburg", "channel": "Google Ads", "cpm": 1.90, "cpc": 0.10}
+ ]
+}

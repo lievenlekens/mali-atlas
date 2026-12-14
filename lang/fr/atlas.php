@@ -130,4 +130,9 @@ return [
     'commission_how' => 'Notre calcul :',
     'commission_how_equal' => 'le coût média de l\'année est de :media (le budget qui va aux médias, sans nos frais de gestion). :pct de ce montant donne :year de commission, répartie également sur 12 mois : :month par mois.',
     'commission_how_spend' => 'chaque mois :pct du coût média de ce mois (le budget qui va aux médias, sans nos frais de gestion). Sur l\'année : :pct de :media = :year.',
+    'fee_per_channel_month' => 'par canal et par mois',
+    'fee_for' => 'pour',
+    'channel_one' => 'canal',
+    'and' => 'et',
+    'months_word' => 'mois',
 ];
