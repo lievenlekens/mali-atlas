@@ -103,7 +103,7 @@ return [
     'results_until' => 'tot en met :month',
     'views_achieved' => 'Views gehaald',
     'clicks_achieved' => 'Kliks gehaald',
-    'vs_expected' => ':pct van verwacht (:n)',
+    'vs_expected' => ':pct tegenover verwacht (:n)',
     'reach' => 'Bereik',
     'reach_hint' => 'unieke personen, opgeteld per kanaal',
     'expected' => 'verwacht',
@@ -114,5 +114,5 @@ return [
     'tab_followup' => 'Beslissingen en taken',
     'results_per_month' => 'Per maand',
     'average' => 'Gemiddeld',
-    'results_month_note' => 'Het percentage vergelijkt met wat het plan voor die maand verwacht. Bij CPM en CPC is lager beter. Bereik telt niet op over maanden, omdat dezelfde mensen terugkomen.',
+    'results_month_note' => 'Het percentage is de afwijking tegenover wat het plan voor die maand verwacht: +20% is 20% meer dan verwacht. Bij CPM en CPC is lager beter. Bereik telt niet op over maanden, omdat dezelfde mensen terugkomen.',
 ];

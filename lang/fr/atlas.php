@@ -103,7 +103,7 @@ return [
     'results_until' => 'jusqu’à :month',
     'views_achieved' => 'Vues obtenues',
     'clicks_achieved' => 'Clics obtenus',
-    'vs_expected' => ':pct du prévu (:n)',
+    'vs_expected' => ':pct par rapport au prévu (:n)',
     'reach' => 'Portée',
     'reach_hint' => 'personnes uniques, additionnées par canal',
     'expected' => 'prévu',
@@ -114,5 +114,5 @@ return [
     'tab_followup' => 'Décisions et tâches',
     'results_per_month' => 'Par mois',
     'average' => 'Moyenne',
-    'results_month_note' => 'Le pourcentage compare avec ce que le plan prévoit pour ce mois. Pour le CPM et le CPC, plus bas est mieux. La portée ne s\'additionne pas sur les mois, car les mêmes personnes reviennent.',
+    'results_month_note' => 'Le pourcentage est l\'écart par rapport à ce que le plan prévoit pour ce mois : +20% signifie 20% de plus que prévu. Pour le CPM et le CPC, plus bas est mieux. La portée ne s\'additionne pas sur les mois, car les mêmes personnes reviennent.',
 ];

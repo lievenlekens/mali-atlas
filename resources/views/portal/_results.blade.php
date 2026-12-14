@@ -17,7 +17,7 @@
     @if ($got || $want)
     <div><span class="l">{{ __($label) }}</span><span class="n">{{ $F::num($got) }}</span>
       @if ($want > 0)<span class="v-progress res"><span style="width:{{ min(100, $got / $want * 100) }}%"></span></span>
-      <span class="x {{ $got >= $want ? 'pos' : '' }}">{{ __('atlas.vs_expected', ['pct' => $F::pct($got / $want * 100), 'n' => $F::num($want)]) }}</span>@endif</div>
+      <span class="x {{ $got >= $want ? 'pos' : '' }}">{{ __('atlas.vs_expected', ['pct' => $F::diffPct($got, $want), 'n' => $F::num($want)]) }}</span>@endif</div>
     @endif
     @endforeach
     @if ($reach = $sumRes('reach'))<div><span class="l">{{ __('atlas.reach') }}</span><span class="n">{{ $F::num($reach) }}</span><span class="x">{{ __('atlas.reach_hint') }}</span></div>@endif
@@ -33,7 +33,7 @@
     <div class="res-row" tabindex="0" data-tip="{{ $r['placement']->channel }} · {{ $F::num($got) }} {{ $field === 'impressions' ? __('atlas.views') : __('atlas.clicks') }}{{ $want ? ' · '.__('atlas.expected').' '.$F::num($want) : '' }}">
       <span class="name">{{ $r['placement']->channel }}<em>{{ $r['market']->name }}</em></span>
       <span class="track"><span class="want" style="width:100%"></span><span class="got {{ $pct !== null && $pct >= 100 ? 'pos' : '' }}" style="width:{{ $pct === null ? 100 : min(100, $pct) }}%"></span></span>
-      <span class="val">{{ $F::num($got) }}<em>{{ $pct !== null ? $F::pct($pct) : '' }} {{ mb_strtolower($field === 'impressions' ? __('atlas.views') : __('atlas.clicks')) }}</em></span>
+      <span class="val">{{ $F::num($got) }}<em>{{ $want > 0 ? $F::diffPct($got, $want) : '' }} {{ mb_strtolower($field === 'impressions' ? __('atlas.views') : __('atlas.clicks')) }}</em></span>
     </div>
     @endif
     @endforeach
