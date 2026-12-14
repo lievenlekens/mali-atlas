@@ -173,7 +173,7 @@ class ExactOnline
             try {
                 $payments = self::get('cashflow/Payments', [
                     '$filter' => "Account eq guid'".$id."'",
-                    '$select' => 'EntryNumber,InvoiceNumber,Status,EndDate',
+                    '$select' => 'EntryNumber,Status,EndDate',
                 ]);
             } catch (RuntimeException $e) {
                 // Terugval: alleen open of niet open, zonder betaaldatum
@@ -184,7 +184,7 @@ class ExactOnline
             }
             $byEntry = [];
             foreach ($payments as $p) {
-                $byEntry[(string) ($p['EntryNumber'] ?? $p['InvoiceNumber'] ?? '')] = $p;
+                $byEntry[(string) ($p['EntryNumber'] ?? '')] = $p;
             }
             foreach ($entries as $e) {
                 $ref = trim((string) ($e['YourRef'] ?? ''));

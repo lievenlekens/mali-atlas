@@ -24,7 +24,7 @@ class ExactTest extends Command
         try {
             try {
                 $p = ExactOnline::get('cashflow/Payments', ['$top' => 1]);
-                $this->line('Betalingen leesbaar: ja ('.implode(',', array_keys($p[0] ?? [])).')');
+                $this->line('Betalingen leesbaar: ja'.(isset($p[0]['InvoiceNumber']) ? '' : ' (zonder InvoiceNumber)'));
             } catch (\Throwable $e) {
                 $this->line('Betalingen: '.$e->getMessage());
             }
