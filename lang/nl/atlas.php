@@ -3,7 +3,7 @@
 // Teksten voor klanten en partners (omgeving 'Mijn plannen', afdruk, wachtwoord).
 return [
     'my_plans' => 'Mijn plannen',
-    'shared_sub' => 'De plannen die Mali Media Group met je deelt.',
+    'shared_sub' => 'Je campagnes per jaar: wat loopt, wat eraan komt en hoe ze presteren.',
     'none_shared' => 'Er zijn nog geen plannen met je gedeeld.',
     'plan' => 'Plan',
     'year' => 'Jaar',
