@@ -161,7 +161,7 @@
       @endif
     </div>
   </div>
-  <p class="small muted" style="margin-top:-6px">{{ $F::pct($plan->commission_pct) }} op de mediakost ({{ $F::eur($calc->internal()['media']) }}), nooit op de management fee. Bedragen zonder btw; bij "Bedrag factuur" vul je het bedrag excl. btw in. Totaal {{ $F::eur(array_sum($cm)) }}, waarvan {{ $F::eur($paidSum) }} betaald.
+  <p class="small muted" style="margin-top:-6px">{{ $F::pct($plan->commission_pct) }} op de mediakost ({{ $F::eur($calc->internal()['media']) }})@if (collect($rows)->sum(fn ($r) => (float) $r['placement']->management_fee) > 0), nooit op de management fee @endif.@if ($plan->commissionAtEnd()) Campagne: één factuur op het einde ({{ $plan->monthWithYear($plan->monthCount()) }}).@endif Bedragen zonder btw; bij "Bedrag factuur" vul je het bedrag excl. btw in. Totaal {{ $F::eur(array_sum($cm)) }}, waarvan {{ $F::eur($paidSum) }} betaald.
     {{ $plan->share_commission ? 'De klant ziet dit bedrag en de stand per maand.' : 'Niet zichtbaar voor de klant (aan te zetten bij de instellingen van het plan).' }}</p>
   <div class="cm-form cm-head"><span>Maand</span><span style="text-align:right">Commissie</span><span>Factuurnr. {{ $plan->commission_partner ?: 'partner' }}</span><span>Factuurdatum</span><span>Bedrag factuur</span><span>Betaald op</span><span></span></div>
   @foreach ($plan->monthNames() as $i => $mn)
@@ -190,7 +190,7 @@
   @php($budgetYear = collect($rows)->sum('yearly'))
   @php($feeCh = collect($rows)->filter(fn ($r) => (float) $r['placement']->management_fee > 0))
   @php($feeText = \App\Support\Format::feeExplain($rows))
-  <p class="cm-how"><strong>Zo rekenen we:</strong> {{ $plan->isCalendarYear() ? 'jaarbudget' : 'budget' }} {{ $F::eur($budgetYear) }} − management fee {{ $F::eur($feeYear) }} ({{ $feeText }}) = mediakost {{ $F::eur($budgetYear - $feeYear) }} × {{ $F::pct($plan->commission_pct) }} = {{ $F::eur(array_sum($cm)) }} commissie @if ($plan->invoice_mode === 'gelijk'), gelijk verdeeld: {{ $F::eur(array_sum($cm) / $plan->monthCount()) }} per maand.@else, per maand volgens de mediakost van die maand.@endif
+  <p class="cm-how"><strong>Zo rekenen we:</strong> {{ $F::commissionHow($plan, $rows, array_sum($cm)) }}
     <span class="muted">De klant ziet dezelfde berekening.</span></p>
   <div class="cm-total">
     <div><span class="l">Berekende commissie</span><span class="n">{{ $F::eur(array_sum($cm)) }}</span></div>
@@ -308,7 +308,7 @@
     <div class="field"><label>Totaalbudget (€)</label><input type="number" name="total_budget" value="{{ (float) $plan->total_budget }}" step="0.01" min="0" required></div>
     <div class="field"><label>Status</label><select name="status">@foreach (\App\Models\Plan::STATUSES as $k => $v)<option value="{{ $k }}" @selected($plan->status === $k)>{{ $v }}</option>@endforeach</select></div>
   </div>
-  <div class="field"><label>Doelstellingen (zichtbaar voor de klant als het plan gedeeld is)</label><textarea name="objectives" style="font-family:inherit;min-height:70px">{{ $plan->objectives }}</textarea></div>
+  <div class="field"><label>Doelstellingen (zichtbaar voor de klant als het plan gedeeld is)</label><textarea name="objectives" style="font-family:inherit;min-height:120px" placeholder="Eerste regel: de kern van de campagne.&#10;Aanbod: ...&#10;Markten: ...">{{ $plan->objectives }}</textarea><span class="hint">Eerste regel is de kern. Daarna één punt per regel; met "Label: tekst" komt het label apart te staan.</span></div>
   <label>Seizoensverdeling (% per maand, samen 100)</label>
   <div class="season">@foreach ($plan->monthNames() as $i => $mn)<div><span class="small muted">{{ $mn }}</span><input type="number" name="season[]" value="{{ $calc->season()[$i] }}" step="0.01" min="0" max="100" aria-label="Seizoen {{ $mn }}"></div>@endforeach</div>
   <div class="intern-box">
@@ -316,7 +316,7 @@
     <div class="grid g3">
       <div class="field"><label>Commissie naar</label><input type="text" name="commission_partner" value="{{ $plan->commission_partner }}" placeholder="bv. Glenaki"></div>
       <div class="field"><label>Commissie (% van mediakost)</label><input type="number" name="commission_pct" value="{{ (float) $plan->commission_pct }}" step="0.01" min="0" max="100"></div>
-      <div class="field"><label>Facturatie</label><select name="invoice_mode"><option value="gelijk" @selected($plan->invoice_mode === 'gelijk')>Gelijk per maand</option><option value="besteding" @selected($plan->invoice_mode === 'besteding')>Volgens besteding</option></select></div>
+      <div class="field"><label>Facturatie</label>@if ($plan->commissionAtEnd())<input type="hidden" name="invoice_mode" value="{{ $plan->invoice_mode }}"><p class="small muted" style="margin:6px 0 0">Campagne: één factuur op het einde ({{ $plan->monthWithYear($plan->monthCount()) }}).</p>@else<select name="invoice_mode"><option value="gelijk" @selected($plan->invoice_mode === 'gelijk')>Gelijk per maand</option><option value="besteding" @selected($plan->invoice_mode === 'besteding')>Volgens besteding</option></select>@endif</div>
     </div>
     <label class="check" style="margin:4px 0 10px"><input type="hidden" name="share_commission" value="0"><input type="checkbox" name="share_commission" value="1" @checked($plan->share_commission)> Commissie tonen aan beslissers van de klant (bedrag per maand en of ze betaald is)</label>
     @php($in = $calc->internal())

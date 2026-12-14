@@ -621,3 +621,14 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 .ck-items i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--muted)}
 .ck-items .warn i{background:#D9824A}.ck-items .money i{background:var(--gold)}.ck-items .info i{background:var(--blue)}
 .ck-ok{display:flex;align-items:center;gap:8px;margin:0;color:#1f6b4f;font-weight:500}
+
+/* Doelstellingen */
+.obj{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.obj-single{grid-template-columns:1fr}
+.obj-lead{margin:0;font-size:22px;line-height:1.35;font-weight:600;color:var(--navy);letter-spacing:-.01em;max-width:30ch;padding-left:18px;border-left:3px solid var(--gold)}
+.obj-list{margin:0;display:flex;flex-direction:column}
+.obj-item{display:grid;grid-template-columns:110px minmax(0,1fr);gap:20px;padding:12px 0;border-top:1px solid var(--line)}
+.obj-item:first-child{border-top:0;padding-top:2px}
+.obj-item dt{font-size:13px;font-weight:600;color:var(--blue);padding-top:2px}
+.obj-item dd{margin:0;font-size:15px;line-height:1.55;color:var(--text);max-width:68ch}
+@media(max-width:900px){.obj{grid-template-columns:1fr;gap:20px}.obj-item{grid-template-columns:1fr;gap:2px}}
