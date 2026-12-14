@@ -42,7 +42,7 @@ class ImportResults extends Command
         $plan = $plans->first();
         $placements = $plan->markets()->with('placements')->get()->flatMap(fn ($m) => $m->placements->map(fn ($p) => [$m->name, $p]));
         $find = function (string $market, string $channel) use ($placements) {
-            $hit = $placements->first(fn ($x) => mb_strtolower($x[0]) === mb_strtolower($market) && mb_strtolower($x[1]->channel) === mb_strtolower($channel));
+            $hit = $placements->first(fn ($x) => mb_strtolower($x[0]) === mb_strtolower($market) && (mb_strtolower($x[1]->label()) === mb_strtolower($channel) || (! $x[1]->subgroup && mb_strtolower($x[1]->channel) === mb_strtolower($channel))));
 
             return $hit ? $hit[1] : null;
         };
@@ -98,7 +98,7 @@ class ImportResults extends Command
                 $exp = $r ? BudgetCalculator::expectedByMonth($r)[$month] : null;
                 $p = $r['placement'] ?? null;
                 $this->line(sprintf('  %-28s views %11s%s  kliks %8s%s  bereik %10s  cpm %6s  cpc %6s',
-                    ($p ? $p->channel.' · '.$p->market->name : $pid),
+                    ($p ? $p->label().' · '.$p->market->name : $pid),
                     number_format($v['impressions'] ?? 0, 0, ',', '.'),
                     $exp && $exp['views'] ? ' (verwacht '.number_format($exp['views'], 0, ',', '.').')' : '',
                     isset($v['clicks']) ? number_format($v['clicks'], 0, ',', '.') : '—',

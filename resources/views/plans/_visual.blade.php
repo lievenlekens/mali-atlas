@@ -24,10 +24,11 @@
       $id = $r['market']->id;
       if (! isset($markets[$id])) {
           $markets[$id] = ['name' => $r['market']->name, 'share' => (float) $r['market']->share_pct, 'color' => $palette[count($markets) % count($palette)],
-              'yearly' => 0.0, 'months' => array_fill(0, $NM, 0.0), 'channels' => 0, 'active' => []];
+              'yearly' => 0.0, 'months' => array_fill(0, $NM, 0.0), 'channels' => [], 'groups' => 0, 'active' => []];
       }
       $markets[$id]['yearly'] += $r['yearly'];
-      $markets[$id]['channels']++;
+      $markets[$id]['channels'][$r['placement']->channel] = true;
+      if ($r['placement']->subgroup) { $markets[$id]['groups']++; }
       $markets[$id]['active'] = array_values(array_unique(array_merge($markets[$id]['active'], $r['active'])));
       foreach ($r['months'] as $i => $v) { $markets[$id]['months'][$i] += $v; }
   }
@@ -74,7 +75,7 @@
   <button type="button" class="v-mk" data-filter="{{ $id }}" style="--c:{{ $mk['color'] }}" aria-pressed="false" @disabled(! $multi)>
     <span class="v-mk-top"><span class="v-mk-name">@include('partials.flag', ['name' => $mk['name'], 'size' => 22, 'color' => $mk['color']]){{ $mk['name'] }}</span><span class="v-mk-share">{{ $F::pct($mk['share']) }}</span></span>
     @if ($amounts)<span class="v-mk-amount">{{ $F::eur($mk['yearly']) }}</span>@endif
-    <span class="v-mk-meta">{{ trans_choice('atlas.channels_count', $mk['channels'], ['count' => $mk['channels']]) }} · {{ $periodOf($mk['active']) }}</span>
+    <span class="v-mk-meta">{{ trans_choice('atlas.channels_count', count($mk['channels']), ['count' => count($mk['channels'])]) }}@if ($mk['groups']) · {{ trans_choice('atlas.groups_count', $mk['groups'], ['count' => $mk['groups']]) }}@endif · {{ $periodOf($mk['active']) }}</span>
     <span class="v-mk-spark" aria-hidden="true">@foreach ($mk['months'] as $i => $v)<i style="height:{{ $v > 0 ? max(8, round($v / $mMax * 100)) : 0 }}%"></i>@endforeach</span>
   </button>
   @endforeach
@@ -92,7 +93,7 @@
       @php($mMax = max($mk['months']) ?: 1)
       <div class="v-mgroup{{ $multi ? '' : ' open' }}" data-market="{{ $mid }}" style="--c:{{ $mk['color'] }}">
       <button type="button" class="v-row v-mrow" aria-expanded="{{ $multi ? 'false' : 'true' }}" data-cal-toggle>
-        <span class="v-label"><span class="v-mname">@include('partials.flag', ['name' => $mk['name'], 'size' => 20, 'color' => $mk['color']]){{ $mk['name'] }}</span><span class="v-mmeta">{{ trans_choice('atlas.channels_count', $mk['channels'], ['count' => $mk['channels']]) }}<i class="chev" aria-hidden="true"></i></span></span>
+        <span class="v-label"><span class="v-mname">@include('partials.flag', ['name' => $mk['name'], 'size' => 20, 'color' => $mk['color']]){{ $mk['name'] }}</span><span class="v-mmeta">@if ($mk['groups'] && count($mk['channels']) === 1){{ trans_choice('atlas.groups_count', $mk['groups'], ['count' => $mk['groups']]) }}@else{{ trans_choice('atlas.channels_count', count($mk['channels']), ['count' => count($mk['channels'])]) }}@endif<i class="chev" aria-hidden="true"></i></span></span>
         <span class="v-track">
           @foreach ($M as $i => $m)<span class="cell {{ $nowMonth === $i ? 'now' : '' }}" style="grid-column:{{ $i + 1 }}"></span>@endforeach
           @foreach ($runs($mk['active']) as [$a, $b])
@@ -110,7 +111,7 @@
       @foreach ($mRows as $r)
       @php($rowMax = max($r['months'] ?: [0]) ?: 1)
       <div class="v-row v-ch" role="row">
-        <div class="v-label" role="rowheader"><strong>{{ $r['placement']->channel }}</strong>@if ($r['placement']->media_partner)<span>{{ $r['placement']->media_partner }}</span>@endif</div>
+        <div class="v-label" role="rowheader"><strong>{{ $r['placement']->subgroup ?: $r['placement']->channel }}</strong>@if ($r['placement']->media_partner)<span>{{ $r['placement']->media_partner }}</span>@endif</div>
         <div class="v-track">
           @foreach ($M as $i => $m)<span class="cell {{ $nowMonth === $i ? 'now' : '' }}" style="grid-column:{{ $i + 1 }}"></span>@endforeach
           @foreach ($runs($r['active']) as [$a, $b])
@@ -123,7 +124,7 @@
               @php($got = $res ? ($useViews ? $res->impressions : $res->clicks) : null)
               @php($want = $res ? ($useViews ? $e['views'] : ($e['clicks'] ?? 0)) : null)
               <span tabindex="0" style="--o:{{ round(0.45 + 0.55 * $v / $rowMax, 2) }}"
-                data-tip="{{ $mk['name'] }} · {{ $r['placement']->channel }} · {{ $M[$m - 1] }}{{ $amounts ? ' · '.$F::eur($v) : '' }}{{ $got && $want ? ' · '.__('atlas.achieved').' '.$F::num($got).' '.mb_strtolower($useViews ? __('atlas.views') : __('atlas.clicks')).' ('.$F::diffPct($got, $want).')' : '' }}">@if ($got && $want)<b class="v-res {{ $got >= $want * 0.995 ? 'pos' : 'neg' }}" aria-hidden="true"></b>@endif</span>
+                data-tip="{{ $mk['name'] }} · {{ $r['placement']->label() }} · {{ $M[$m - 1] }}{{ $amounts ? ' · '.$F::eur($v) : '' }}{{ $got && $want ? ' · '.__('atlas.achieved').' '.$F::num($got).' '.mb_strtolower($useViews ? __('atlas.views') : __('atlas.clicks')).' ('.$F::diffPct($got, $want).')' : '' }}">@if ($got && $want)<b class="v-res {{ $got >= $want * 0.995 ? 'pos' : 'neg' }}" aria-hidden="true"></b>@endif</span>
             @endfor
           </div>
           @endforeach
@@ -162,14 +163,14 @@
 <div class="card v-card">
   @php($byChannel = collect($rows)->sortByDesc('yearly')->values())
   @php($maxYear = $byChannel->max('yearly') ?: 1)
-  <div class="v-head"><h2>{{ __('atlas.split_per_channel') }}</h2>@if ($tracking['has_realised'])<div class="v-legend"><span><i class="planned"></i>{{ __('atlas.planned') }}</span><span><i style="background:var(--navy)"></i>{{ __('atlas.spent') }}</span></div>@endif</div>
+  <div class="v-head"><h2>{{ collect($rows)->every(fn ($r) => $r['placement']->subgroup) && collect($rows)->pluck('placement.channel')->unique()->count() === 1 ? __('atlas.split_per_group', ['channel' => $rows[0]['placement']->channel]) : __('atlas.split_per_channel') }}</h2>@if ($tracking['has_realised'])<div class="v-legend"><span><i class="planned"></i>{{ __('atlas.planned') }}</span><span><i style="background:var(--navy)"></i>{{ __('atlas.spent') }}</span></div>@endif</div>
   <div class="v-split">
     @foreach ($byChannel as $r)
     @php($real = $r['placement']->realised_amount)
     @php($mk = $markets[$r['market']->id])
     <div class="v-hrow" tabindex="0" data-market="{{ $r['market']->id }}" data-v="{{ round($r['yearly'], 2) }}"
-      data-tip="{{ $mk['name'] }} · {{ $r['placement']->channel }} · {{ __('atlas.planned') }} {{ $F::eur($r['yearly']) }}{{ $real !== null ? ' · '.__('atlas.spent').' '.$F::eur($real) : '' }}">
-      <span class="name">{{ $r['placement']->channel }}@if ($multi)<em class="mk-flag">@include('partials.flag', ['name' => $mk['name'], 'size' => 12, 'color' => $mk['color']]){{ $mk['name'] }}</em>@endif</span>
+      data-tip="{{ $mk['name'] }} · {{ $r['placement']->label() }} · {{ __('atlas.planned') }} {{ $F::eur($r['yearly']) }}{{ $real !== null ? ' · '.__('atlas.spent').' '.$F::eur($real) : '' }}">
+      <span class="name">{{ $r['placement']->label() }}@if ($multi)<em class="mk-flag">@include('partials.flag', ['name' => $mk['name'], 'size' => 12, 'color' => $mk['color']]){{ $mk['name'] }}</em>@endif</span>
       <span class="track"><span class="plan" style="width:{{ round($r['yearly'] / $maxYear * 100, 1) }}%;{{ $tracking['has_realised'] ? '' : 'background:'.$mk['color'] }}">
         @if ($real !== null && $r['yearly'] > 0)<span class="real" style="width:{{ min(100, round($real / $r['yearly'] * 100, 1)) }}%"></span>@endif
       </span></span>

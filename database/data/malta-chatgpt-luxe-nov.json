@@ -6,14 +6,54 @@
  "months": {
   "1": [
    {
-    "channel": "ChatGPT ads",
+    "channel": "ChatGPT ads · Luxury hotels",
     "market": "België",
-    "campaign": "ChatGPT ads, vijf advertentiegroepen",
-    "impressions": 37574,
-    "clicks": 538,
+    "campaign": "Luxury hotels",
+    "impressions": 7273,
+    "clicks": 98,
     "reach": null,
-    "cpm": 31.94,
-    "cpc": 2.23
+    "cpm": 33.0,
+    "cpc": 2.45
+   },
+   {
+    "channel": "ChatGPT ads · Gastronomy",
+    "market": "België",
+    "campaign": "Gastronomy",
+    "impressions": 7742,
+    "clicks": 91,
+    "reach": null,
+    "cpm": 31.0,
+    "cpc": 2.64
+   },
+   {
+    "channel": "ChatGPT ads · Wellness",
+    "market": "België",
+    "campaign": "Wellness",
+    "impressions": 7059,
+    "clicks": 114,
+    "reach": null,
+    "cpm": 34.0,
+    "cpc": 2.11
+   },
+   {
+    "channel": "ChatGPT ads · Gozo & calm",
+    "market": "België",
+    "campaign": "Gozo & calm",
+    "impressions": 8000,
+    "clicks": 97,
+    "reach": null,
+    "cpm": 30.0,
+    "cpc": 2.47
+   },
+   {
+    "channel": "ChatGPT ads · Winter sun & year-end",
+    "market": "België",
+    "campaign": "Winter sun & year-end",
+    "impressions": 7500,
+    "clicks": 138,
+    "reach": null,
+    "cpm": 32.0,
+    "cpc": 1.74
    }
   ]
  }

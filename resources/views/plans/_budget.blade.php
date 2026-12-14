@@ -35,7 +35,7 @@
 <tr class="market" style="--c:{{ $c }}"><td colspan="{{ $cols }}"><span class="mk-flag">@include('partials.flag', ['name' => $r['market']->name, 'size' => 18, 'color' => $c]){{ $r['market']->name }}</span> <span class="muted">· {{ $F::pct($r['market']->share_pct) }} {{ __('atlas.of_total') }}</span></td></tr>
 @endif
 @php($rowMax = max($r['months'] ?: [0]) ?: 1)
-<tr style="--c:{{ $c }}"><td>{{ $r['placement']->channel }}<span class="ch-sub">{{ $F::pct($r['placement']->share_pct) }}@if ($r['placement']->media_partner) · {{ $r['placement']->media_partner }}@endif</span></td>
+<tr style="--c:{{ $c }}"><td>{{ $r['placement']->label() }}<span class="ch-sub">{{ $F::pct($r['placement']->share_pct) }}@if ($r['placement']->media_partner) · {{ $r['placement']->media_partner }}@endif</span></td>
 @if ($amounts)<td class="num yr">{{ $F::eur($r['yearly']) }}@if ($split)<span class="yr-sub">{{ $F::eur($r['media_total']) }} · {{ $F::eur($r['fee_total']) }}</span>@endif</td>@endif
 @foreach ($r['months'] as $i => $v)
 @if (! in_array($i + 1, $r['active'], true))<td class="num off">–</td>

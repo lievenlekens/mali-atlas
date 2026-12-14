@@ -37,7 +37,7 @@ class Highlights
                 continue;
             }
             $d = ($x->$f / $e[$ef] - 1) * 100;
-            $name = $r['placement']->channel.($multi ? ' in '.$r['market']->name : '');
+            $name = $r['placement']->label().($multi ? ' in '.$r['market']->name : '');
             $items[] = compact('name', 'd', 'label');
             $byMarket[$r['market']->name][0] = ($byMarket[$r['market']->name][0] ?? 0) + ($f === 'impressions' ? $x->$f : 0);
             $byMarket[$r['market']->name][1] = ($byMarket[$r['market']->name][1] ?? 0) + ($f === 'impressions' ? $e[$ef] : 0);

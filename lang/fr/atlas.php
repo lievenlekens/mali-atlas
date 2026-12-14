@@ -168,4 +168,6 @@ return [
     'runs_until' => 'se poursuit jusqu’en :month',
     'started_in' => 'commencé en :month',
     'channels_count' => '{1} 1 canal|[2,*] :count canaux',
+    'groups_count' => '{1} 1 groupe d’annonces|[2,*] :count groupes d’annonces',
+    'split_per_group' => ':channel par groupe d’annonces',
 ];

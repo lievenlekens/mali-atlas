@@ -76,7 +76,7 @@ class ImportPlan extends Command
         foreach ($d['markets'] as $m) {
             $this->line('  '.$m['name'].' '.$m['share_pct'].'%');
             foreach ($m['placements'] as $pl) {
-                $this->line(sprintf('    %-18s %6s%%  CPM %6s  CPC %5s  fee %s', $pl['channel'], $pl['share_pct'], $pl['cpm'] ?? '—', $pl['cpc'] ?? '—', $pl['management_fee'] ?? 0));
+                $this->line(sprintf('    %-34s %6s%%  CPM %6s  CPC %5s  fee %s', $pl['channel'].(isset($pl['subgroup']) ? ' · '.$pl['subgroup'] : ''), $pl['share_pct'], $pl['cpm'] ?? '—', $pl['cpc'] ?? '—', $pl['management_fee'] ?? 0));
             }
         }
         if (! $this->option('uitvoeren')) {
@@ -107,7 +107,7 @@ class ImportPlan extends Command
                 $market = $plan->markets()->create(['name' => $m['name'], 'share_pct' => $m['share_pct'], 'position' => $mi]);
                 foreach ($m['placements'] as $pi => $pl) {
                     $market->placements()->create([
-                        'channel' => $pl['channel'], 'share_pct' => $pl['share_pct'], 'cpm' => $pl['cpm'] ?? null, 'cpc' => $pl['cpc'] ?? null,
+                        'channel' => $pl['channel'], 'subgroup' => $pl['subgroup'] ?? null, 'share_pct' => $pl['share_pct'], 'cpm' => $pl['cpm'] ?? null, 'cpc' => $pl['cpc'] ?? null,
                         'management_fee' => $pl['management_fee'] ?? 0, 'active_months' => $pl['active_months'] ?? null, 'season' => $pl['season'] ?? null, 'position' => $pi,
                     ]);
                 }

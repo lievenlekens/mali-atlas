@@ -62,7 +62,7 @@
 @foreach ($rows as $r)
 @php($p = $r['placement'])
 <form method="post" action="{{ route('placements.track', $p) }}" class="track-form" style="padding:8px 0;border-bottom:1px solid #f0f2f4">@csrf @method('put')
-  <span>{{ $p->channel }} <span class="small muted">· {{ $r['market']->name }}</span>@if ($p->tracked_on)<br><span class="small muted">bijgewerkt {{ $F::date($p->tracked_on) }}</span>@endif</span>
+  <span>{{ $p->label() }} <span class="small muted">· {{ $r['market']->name }}</span>@if ($p->tracked_on)<br><span class="small muted">bijgewerkt {{ $F::date($p->tracked_on) }}</span>@endif</span>
   <span style="text-align:right;font-variant-numeric:tabular-nums"><strong>{{ $F::eur($r['yearly']) }}</strong></span>
   <input type="number" name="booked_amount" value="{{ $p->booked_amount !== null ? (float) $p->booked_amount : '' }}" step="0.01" min="0" aria-label="Geboekt {{ $p->channel }}">
   <input type="number" name="invoiced_amount" value="{{ $p->invoiced_amount !== null ? (float) $p->invoiced_amount : '' }}" step="0.01" min="0" aria-label="Gefactureerd {{ $p->channel }}">
@@ -130,7 +130,7 @@
     @php($p = $r['placement'])
     @php($ex = \App\Services\BudgetCalculator::expectedByMonth($r)[$rm])
     @php($res = $results->where('placement_id', $p->id)->firstWhere('month', $rm))
-    <tr><td>{{ $p->channel }} <span class="small muted">· {{ $r['market']->name }}</span></td>
+    <tr><td>{{ $p->label() }} <span class="small muted">· {{ $r['market']->name }}</span></td>
       <td class="num muted">{{ $ex['views'] !== null ? $F::num($ex['views']) : '—' }}</td>
       <td class="num"><input type="number" name="r[{{ $p->id }}][impressions]" value="{{ $res?->impressions }}" min="0" style="width:120px" aria-label="Impressies {{ $p->channel }}"></td>
       <td class="num muted">{{ $ex['clicks'] !== null ? $F::num($ex['clicks']) : '—' }}</td>
@@ -242,7 +242,7 @@
         <p class="hint" style="margin:6px 0 0">Leeg = de seizoensverdeling van het plan. Vul je iets in, dan verdeelt Atlas het jaarbudget van dit kanaal volgens deze gewichten (ze hoeven niet op 100 uit te komen).</p>
       </details>
       <label class="check"><input type="checkbox" name="{{ $n }}[visible_to_partners]" value="1" @checked($p->visible_to_partners) form="bulk-mk"> zichtbaar</label>
-      <span class="actions"><button class="btn danger sm" form="del-placement-{{ $p->id }}" title="Kanaal {{ $p->channel }} verwijderen">Verwijderen</button></span>
+      <span class="actions"><button class="btn danger sm" form="del-placement-{{ $p->id }}" title="{{ $p->label() }} verwijderen">Verwijderen</button></span>
     </div>
     <form method="post" action="{{ route('placements.destroy', $p) }}" id="del-placement-{{ $p->id }}" style="display:none">@csrf @method('delete')</form>
   </td></tr>
