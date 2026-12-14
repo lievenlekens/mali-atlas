@@ -7,12 +7,12 @@
 <title>@yield('title', 'Atlas') · Mali Media Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=22">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=23">
 </head>
 <body>
 @php($me = auth()->user())
 <header class="topbar">
-  <a class="logo" href="{{ route('home') }}">mali media group<span class="dot">.</span><span class="logo-atlas">@include('partials.atlas-mark', ['size' => 20, 'color' => '#ffffff', 'class' => 'topbar-globe'])<span>atlas<span class="dot">.</span></span></span></a>
+  <a class="logo brand" href="{{ route('home') }}" aria-label="atlas by mali media group">@include('partials.atlas-mark', ['size' => 28, 'color' => '#ffffff', 'class' => 'topbar-globe'])<span class="brand-txt"><span class="brand-word">atlas<span class="dot">.</span></span><span class="brand-by">by mali media group<span class="dot">.</span></span></span></a>
   <nav class="nav">
     @if ($me->isInternal())
     <a href="{{ route('clients.index') }}" class="{{ request()->routeIs('clients.*', 'plans.*') ? 'on' : '' }}">Klanten</a>

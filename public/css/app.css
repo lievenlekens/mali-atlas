@@ -461,3 +461,37 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 .season-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
 .season-grid label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:2px}
 .season-grid input{width:100%;padding:5px 6px;font-size:12px}
+
+/* Finesse: dezelfde rust en klasse als de inlogpagina */
+:root{--radius:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-size:inherit}
+.brand-txt{display:flex;flex-direction:column;line-height:1}
+.brand-word{font-size:22px;font-weight:600;letter-spacing:-.5px}
+.brand-by{font-size:10.5px;font-weight:500;color:rgba(255,255,255,.6);margin-top:3px;letter-spacing:.1px}
+.brand .dot{color:var(--gold)}
+.topbar{height:72px}
+.wrap>.head:before,.wrap>.v-hero:before{background:var(--navy)}
+.site-foot{background:var(--navy)}.site-foot:before{display:none}
+.card,.stat,.v-kpi,.v-mk,.client-card,.status-strip{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(1,48,71,.04),0 14px 36px rgba(1,48,71,.06)}
+.card{padding:30px}
+.card h2,.v-head h2{font-size:18px;font-weight:600;letter-spacing:-.2px;color:var(--navy)}
+.v-kpi{padding:20px 22px}.v-kpi.main{border-top:0}
+.v-kpi .n,.stat .n{letter-spacing:-.4px}
+.v-mk{border-top:0;padding:18px 20px 14px}
+.v-mk-name:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:1px}
+.v-mk.all .v-mk-name:before{display:none}
+.v-mk.on{box-shadow:0 0 0 2px var(--c) inset,0 14px 36px rgba(1,48,71,.08)}
+.tabs{border-radius:18px;padding:7px;box-shadow:0 1px 2px rgba(1,48,71,.05),0 18px 40px rgba(1,48,71,.10)}
+.tabs [role=tab]{border-radius:12px}
+.status-strip{border-left:0}
+.bt-split,.cm-todo{border-radius:14px}
+.wrap>.v-hero .v-logo{border-radius:16px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.wrap>.head h1,.wrap>.v-hero h1{font-size:38px;letter-spacing:-1px}
+.btn{border-radius:12px}
+.v-bar{height:14px;align-self:center}
+.v-bar span:first-child{border-radius:7px 0 0 7px}.v-bar span:last-child{border-radius:0 7px 7px 0}.v-bar span:only-child{border-radius:7px}
+.v-res{bottom:-6px;height:2px}
+.v-mk-spark{height:22px;opacity:.85}
+.v-mk-stack{height:6px}
+.v-mk.on{box-shadow:0 0 0 1.5px var(--c) inset,0 14px 36px rgba(1,48,71,.08)}
+.v-group{border-radius:10px}
