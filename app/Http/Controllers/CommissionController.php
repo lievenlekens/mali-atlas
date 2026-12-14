@@ -76,6 +76,7 @@ class CommissionController extends Controller
             'date' => 'nullable|date',
             'amount' => 'nullable|numeric',
             'open' => 'required|boolean',
+            'paid_on' => 'nullable|date',
         ]);
         $s = CommissionSettlement::firstOrNew(['plan_id' => $plan->id, 'month' => $data['month']]);
         $s->fill([
@@ -85,10 +86,14 @@ class CommissionController extends Controller
             'exact_entry_id' => $data['entry_id'],
             'exact_open' => (bool) $data['open'],
             'exact_checked_at' => now(),
-        ])->save();
+        ]);
+        if (! empty($data['paid_on'])) {
+            $s->paid_on = $data['paid_on']; // betaaldatum uit Exact
+        }
+        $s->save();
         Activity::record('commissie gekoppeld aan Exact', $plan, details: Plan::MONTHS[$data['month'] - 1].': factuur '.$s->partner_invoice_number);
 
-        return redirect()->to(route('plans.show', $plan).'#commissie')->with('status', 'Factuur '.$s->partner_invoice_number.' gekoppeld aan '.Plan::MONTHS[$data['month'] - 1].'. Vul de betaaldatum in zodra jullie betaald hebben.');
+        return redirect()->to(route('plans.show', $plan).'#commissie')->with('status', 'Factuur '.$s->partner_invoice_number.' gekoppeld aan '.Plan::MONTHS[$data['month'] - 1].($s->paid_on ? ', betaald op '.$s->paid_on->format('d-m-Y').' (uit Exact).' : '. Zodra ze betaald is, haalt Atlas de datum uit Exact.'));
     }
 
     /** Stand van de gekoppelde facturen opnieuw ophalen uit Exact (open of betaald). */
@@ -106,7 +111,11 @@ class CommissionController extends Controller
         $n = 0;
         foreach ($plan->settlements()->whereNotNull('exact_entry_id')->get() as $s) {
             if ($inv = $byId->get($s->exact_entry_id)) {
-                $s->forceFill(['exact_open' => $inv['open'], 'exact_checked_at' => now()])->save();
+                $s->forceFill(['exact_open' => $inv['open'], 'exact_checked_at' => now()]);
+                if (! $s->paid_on && $inv['paid_on']) {
+                    $s->paid_on = $inv['paid_on']; // een zelf ingevulde datum blijft staan
+                }
+                $s->save();
                 $n++;
             }
         }

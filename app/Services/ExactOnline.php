@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
- * Koppeling met Exact Online (alleen lezen): leveranciers, inkoopfacturen en openstaande schulden.
+ * Koppeling met Exact Online (alleen lezen): leveranciers, inkoopfacturen en betalingen.
  * OAuth 2: een beheerder koppelt één keer; Atlas ververst het token zelf.
  */
 class ExactOnline
@@ -144,8 +144,8 @@ class ExactOnline
     }
 
     /**
-     * Inkoopfacturen van die leveranciers sinds een datum, met de stand: nog open of betaald.
-     * Elk resultaat: id, number (ons boekingsnummer), their_ref (hun factuurnummer), date, amount, description, supplier, open.
+     * Inkoopfacturen van die leveranciers sinds een datum, met de stand: nog open of betaald, en de betaaldatum.
+     * Elk resultaat: id, number (ons boekingsnummer), their_ref (hun factuurnummer), date, amount, description, supplier, open, paid_on.
      */
     public static function purchaseInvoices(array $supplierIds, Carbon $since): array
     {
@@ -153,22 +153,30 @@ class ExactOnline
         foreach ($supplierIds as $id) {
             $entries = self::get('purchaseentry/PurchaseEntries', [
                 '$filter' => "Supplier eq guid'".$id."' and EntryDate ge datetime'".$since->format('Y-m-d')."'",
-                '$select' => 'EntryID,EntryNumber,YourRef,EntryDate,AmountDC,Description,SupplierName',
+                '$select' => 'EntryID,EntryNumber,YourRef,EntryDate,AmountDC,VATAmountDC,Description,SupplierName',
                 '$orderby' => 'EntryDate desc',
             ]);
-            $open = self::get('read/financial/PayablesList', [
-                '$filter' => "AccountId eq guid'".$id."'",
-                '$select' => 'InvoiceNumber,YourRef,Amount',
+            // Betalingen (cashflow): status 20 open, 30 geselecteerd, 40 betaald, 50 afgeletterd.
+            // EndDate = de datum waarop de factuur niet meer openstaat, dus de betaaldatum.
+            $payments = self::get('cashflow/Payments', [
+                '$filter' => "Account eq guid'".$id."'",
+                '$select' => 'EntryNumber,InvoiceNumber,Status,EndDate',
             ]);
-            $openNumbers = array_map('strval', array_column($open, 'InvoiceNumber'));
-            $openRefs = array_map(fn ($v) => mb_strtolower(trim((string) $v)), array_column($open, 'YourRef'));
+            $byEntry = [];
+            foreach ($payments as $p) {
+                $byEntry[(string) ($p['EntryNumber'] ?? $p['InvoiceNumber'] ?? '')] = $p;
+            }
             foreach ($entries as $e) {
                 $ref = trim((string) ($e['YourRef'] ?? ''));
                 $out[] = [
                     'id' => $e['EntryID'], 'number' => (string) ($e['EntryNumber'] ?? ''), 'their_ref' => $ref,
-                    'date' => self::date($e['EntryDate'] ?? null), 'amount' => (float) ($e['AmountDC'] ?? 0),
+                    'date' => self::date($e['EntryDate'] ?? null),
+                    // bedrag zonder btw (bij btw verlegd is de btw 0)
+                    'amount' => round((float) ($e['AmountDC'] ?? 0) - (float) ($e['VATAmountDC'] ?? 0), 2), 'amount_incl' => (float) ($e['AmountDC'] ?? 0),
                     'description' => $e['Description'] ?? '', 'supplier' => $e['SupplierName'] ?? '',
-                    'open' => in_array((string) ($e['EntryNumber'] ?? ''), $openNumbers, true) || ($ref !== '' && in_array(mb_strtolower($ref), $openRefs, true)),
+                    'open' => ! in_array((int) ($byEntry[(string) ($e['EntryNumber'] ?? '')]['Status'] ?? 20), [40, 50], true),
+                    'paid_on' => in_array((int) ($byEntry[(string) ($e['EntryNumber'] ?? '')]['Status'] ?? 20), [40, 50], true)
+                        ? self::date($byEntry[(string) ($e['EntryNumber'] ?? '')]['EndDate'] ?? null) : null,
                 ];
             }
         }

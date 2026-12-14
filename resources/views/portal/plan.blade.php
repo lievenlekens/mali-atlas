@@ -9,11 +9,12 @@
   <div class="actions"><a class="btn ghost" href="{{ route('portal.print', $plan) }}" target="_blank">{{ __('atlas.print_pdf') }}</a></div>
 </div>
 @include('plans._visual', ['rows' => $rows, 'amounts' => $amounts])
+@if ($amounts)<p class="vat-note">{{ $plan->client->vatNote() }}</p>@endif
 @if (! empty($commission))
 @php($cmTotal = array_sum($commission['months']))
 @php($cmPaid = collect($commission['months'])->filter(fn ($v, $i) => $commission['settlements']->get($i + 1)?->paid_on)->sum())
 <div class="card v-card" id="commission">
-  <div class="v-head"><h2>{{ __('atlas.commission') }}@if ($plan->commission_partner) · {{ $plan->commission_partner }}@endif</h2><span class="muted small">{{ __('atlas.commission_basis', ['pct' => $F::pct($plan->commission_pct)]) }}</span></div>
+  <div class="v-head"><h2>{{ __('atlas.commission') }}@if ($plan->commission_partner) · {{ $plan->commission_partner }}@endif</h2><span class="muted small">{{ __('atlas.commission_basis', ['pct' => $F::pct($plan->commission_pct)]) }} · {{ $plan->client->vatNote() }}</span></div>
   <div class="cm-kpis">
     <div><span class="l">{{ __('atlas.commission_total') }}</span><span class="n">{{ $F::eur($cmTotal) }}</span></div>
     <div><span class="l">{{ __('atlas.commission_paid') }}</span><span class="n">{{ $F::eur($cmPaid) }}</span>

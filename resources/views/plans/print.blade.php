@@ -8,6 +8,7 @@
 @php($F = \App\Support\Format::class)
 <div class="head"><div><span style="display:inline-flex;align-items:center;gap:10px">@include('partials.atlas-mark', ['size' => 30])<span class="logo" style="color:var(--navy)">mali media group<span class="dot">.</span><small style="opacity:.7;font-size:12px;margin-left:8px">atlas</small></span></span>
 <h1 style="margin-top:14px">{{ $plan->client->name }} · {{ $plan->name }} {{ $plan->year }}</h1>
+@if ($amounts ?? true)<p class="small">{{ $plan->client->vatNote() }}</p>@endif
 <p class="sub">{{ __('atlas.printed_on') }} {{ now()->format('d-m-Y') }}@if ($internal) · <strong style="color:var(--bad)">INTERNE VERSIE, niet doorsturen</strong>@endif</p></div>
 <div class="actions noprint"><button class="btn gold" onclick="window.print()">{{ __('atlas.print_save') }}</button></div></div>
 @if ($amounts)<p><strong>{{ __('atlas.total_budget') }} {{ $F::eur($plan->total_budget) }}</strong>@foreach ($plan->markets as $m) · {{ $m->name }} {{ $F::eur($plan->total_budget * $m->share_pct / 100) }} ({{ $F::pct($m->share_pct) }})@endforeach</p>@endif

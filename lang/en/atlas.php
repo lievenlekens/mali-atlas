@@ -86,4 +86,7 @@ return [
     'invoice' => 'invoice',
     'paid_on' => 'paid on',
     'not_invoiced' => 'no invoice yet',
+    'vat_note_be' => 'All amounts exclude VAT.',
+    'vat_note_eu' => 'All amounts are without VAT (reverse charge).',
+    'vat_note_non_eu' => 'All amounts are without VAT.',
 ];

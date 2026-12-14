@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Exact Online')
 @section('content')
-<div class="head"><div><h1>Exact Online</h1><p class="sub">Atlas leest inkoopfacturen en openstaande schulden, om commissiefacturen te koppelen en na te kijken of ze betaald zijn. Atlas schrijft niets in Exact.</p></div></div>
+<div class="head"><div><h1>Exact Online</h1><p class="sub">Atlas leest inkoopfacturen en betalingen, om commissiefacturen te koppelen en de betaaldatum op te halen. Atlas schrijft niets in Exact.</p></div></div>
 @include('partials.messages')
 @error('exact')<div class="errors">{{ $message }}</div>@enderror
 <div class="card">
