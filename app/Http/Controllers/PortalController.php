@@ -56,6 +56,12 @@ class PortalController extends Controller
             Activity::record($action, $plan);
         }
 
-        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient');
+        // Commissie: alleen als wij ze delen, alleen voor wie bedragen ziet, en nooit voor partners
+        $commission = null;
+        if ($plan->share_commission && $amounts && $asClient !== 'partner' && (float) $plan->commission_pct > 0) {
+            $commission = ['months' => $calc->commissionByMonth(), 'settlements' => $plan->settlements()->get()->keyBy('month')];
+        }
+
+        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient', 'commission');
     }
 }

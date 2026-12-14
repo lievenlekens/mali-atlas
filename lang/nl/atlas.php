@@ -78,4 +78,12 @@ return [
     'details_table_plain' => 'Detailoverzicht per maand',
     'markets' => 'Markten',
     'all_markets' => 'Alle markten',
+    'commission' => 'Commissie',
+    'commission_basis' => ':pct op de mediakost, niet op de management fee',
+    'commission_total' => 'Commissie dit jaar',
+    'commission_paid' => 'Betaald',
+    'commission_open' => 'Nog te betalen',
+    'invoice' => 'factuur',
+    'paid_on' => 'betaald op',
+    'not_invoiced' => 'nog geen factuur',
 ];

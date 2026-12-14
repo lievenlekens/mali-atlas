@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ExactConnection;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+/**
+ * Koppeling met Exact Online (alleen lezen): leveranciers, inkoopfacturen en openstaande schulden.
+ * OAuth 2: een beheerder koppelt één keer; Atlas ververst het token zelf.
+ */
+class ExactOnline
+{
+    public static function configured(): bool
+    {
+        return filled(config('services.exact.client_id')) && filled(config('services.exact.client_secret'));
+    }
+
+    public static function connection(): ?ExactConnection
+    {
+        return ExactConnection::whereNotNull('refresh_token')->latest('id')->first();
+    }
+
+    public static function connected(): bool
+    {
+        return self::configured() && self::connection()?->division !== null;
+    }
+
+    public static function redirectUri(): string
+    {
+        return route('exact.callback');
+    }
+
+    private static function base(): string
+    {
+        return rtrim(config('services.exact.base_url'), '/');
+    }
+
+    public static function authUrl(string $state): string
+    {
+        return self::base().'/api/oauth2/auth?'.http_build_query([
+            'client_id' => config('services.exact.client_id'),
+            'redirect_uri' => self::redirectUri(),
+            'response_type' => 'code',
+            'state' => $state,
+            'force_login' => 0,
+        ]);
+    }
+
+    /** Code uit de callback omzetten in tokens en de huidige administratie ophalen. */
+    public static function connect(string $code, ?int $userId): ExactConnection
+    {
+        $t = self::tokenRequest(['grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => self::redirectUri()]);
+        ExactConnection::query()->delete();
+        $c = ExactConnection::create([
+            'access_token' => $t['access_token'], 'refresh_token' => $t['refresh_token'],
+            'expires_at' => now()->addSeconds((int) ($t['expires_in'] ?? 600) - 30), 'connected_by' => $userId,
+        ]);
+        $me = Http::withToken($t['access_token'])->acceptJson()->timeout(20)
+            ->get(self::base().'/api/v1/current/Me', ['$select' => 'CurrentDivision,DivisionCustomerName'])->throw()->json('d.results.0');
+        $c->forceFill(['division' => $me['CurrentDivision'] ?? null, 'division_name' => $me['DivisionCustomerName'] ?? null])->save();
+
+        return $c;
+    }
+
+    private static function tokenRequest(array $params): array
+    {
+        $r = Http::asForm()->acceptJson()->timeout(20)->post(self::base().'/api/oauth2/token', $params + [
+            'client_id' => config('services.exact.client_id'),
+            'client_secret' => config('services.exact.client_secret'),
+        ]);
+        if (! $r->successful() || ! $r->json('access_token')) {
+            throw new RuntimeException('Exact Online weigerde de aanmelding ('.$r->status().'). Koppel opnieuw via Instellingen > Exact Online.');
+        }
+
+        return $r->json();
+    }
+
+    /** Geldig toegangstoken; ververst indien nodig. Exact vervangt het refresh-token telkens, dus dit gebeurt onder slot. */
+    private static function token(): array
+    {
+        return DB::transaction(function () {
+            $c = ExactConnection::whereNotNull('refresh_token')->latest('id')->lockForUpdate()->first();
+            if (! $c || ! $c->division) {
+                throw new RuntimeException('Exact Online is nog niet gekoppeld.');
+            }
+            if (! $c->expires_at || $c->expires_at->isPast()) {
+                $t = self::tokenRequest(['grant_type' => 'refresh_token', 'refresh_token' => $c->refresh_token]);
+                $c->forceFill([
+                    'access_token' => $t['access_token'], 'refresh_token' => $t['refresh_token'] ?? $c->refresh_token,
+                    'expires_at' => now()->addSeconds((int) ($t['expires_in'] ?? 600) - 30),
+                ])->save();
+            }
+
+            return [$c->access_token, $c->division];
+        });
+    }
+
+    /** GET op de REST-API, met paginering; geeft de rijen terug. */
+    public static function get(string $path, array $query = [], int $maxPages = 5): array
+    {
+        [$token, $division] = self::token();
+        $url = self::base().'/api/v1/'.$division.'/'.ltrim($path, '/');
+        $rows = [];
+        for ($page = 0; $url && $page < $maxPages; $page++) {
+            $r = Http::withToken($token)->acceptJson()->timeout(30)->get($url, $page === 0 ? $query : []);
+            if (! $r->successful()) {
+                throw new RuntimeException('Exact Online gaf een fout ('.$r->status().') bij '.$path.'.');
+            }
+            $rows = array_merge($rows, $r->json('d.results') ?? $r->json('d') ?? []);
+            $url = $r->json('d.__next');
+        }
+
+        return $rows;
+    }
+
+    public static function date(?string $v): ?Carbon
+    {
+        if (! $v) {
+            return null;
+        }
+        if (preg_match('/Date\((-?\d+)/', $v, $m)) {
+            return Carbon::createFromTimestampMs((int) $m[1])->startOfDay();
+        }
+
+        return Carbon::parse($v)->startOfDay();
+    }
+
+    private static function q(string $s): string
+    {
+        return str_replace("'", "''", $s);
+    }
+
+    /** Leveranciers waarvan de naam het zoekwoord bevat. */
+    public static function suppliers(string $name): array
+    {
+        return self::get('crm/Accounts', [
+            '$filter' => "IsSupplier eq true and substringof('".self::q(mb_strtolower($name))."',tolower(Name)) eq true",
+            '$select' => 'ID,Code,Name',
+        ], 2);
+    }
+
+    /**
+     * Inkoopfacturen van die leveranciers sinds een datum, met de stand: nog open of betaald.
+     * Elk resultaat: id, number (ons boekingsnummer), their_ref (hun factuurnummer), date, amount, description, supplier, open.
+     */
+    public static function purchaseInvoices(array $supplierIds, Carbon $since): array
+    {
+        $out = [];
+        foreach ($supplierIds as $id) {
+            $entries = self::get('purchaseentry/PurchaseEntries', [
+                '$filter' => "Supplier eq guid'".$id."' and EntryDate ge datetime'".$since->format('Y-m-d')."'",
+                '$select' => 'EntryID,EntryNumber,YourRef,EntryDate,AmountDC,Description,SupplierName',
+                '$orderby' => 'EntryDate desc',
+            ]);
+            $open = self::get('read/financial/PayablesList', [
+                '$filter' => "AccountId eq guid'".$id."'",
+                '$select' => 'InvoiceNumber,YourRef,Amount',
+            ]);
+            $openNumbers = array_map('strval', array_column($open, 'InvoiceNumber'));
+            $openRefs = array_map(fn ($v) => mb_strtolower(trim((string) $v)), array_column($open, 'YourRef'));
+            foreach ($entries as $e) {
+                $ref = trim((string) ($e['YourRef'] ?? ''));
+                $out[] = [
+                    'id' => $e['EntryID'], 'number' => (string) ($e['EntryNumber'] ?? ''), 'their_ref' => $ref,
+                    'date' => self::date($e['EntryDate'] ?? null), 'amount' => (float) ($e['AmountDC'] ?? 0),
+                    'description' => $e['Description'] ?? '', 'supplier' => $e['SupplierName'] ?? '',
+                    'open' => in_array((string) ($e['EntryNumber'] ?? ''), $openNumbers, true) || ($ref !== '' && in_array(mb_strtolower($ref), $openRefs, true)),
+                ];
+            }
+        }
+        usort($out, fn ($a, $b) => ($b['date']?->timestamp ?? 0) <=> ($a['date']?->timestamp ?? 0));
+
+        return $out;
+    }
+}

@@ -65,6 +65,42 @@
 </div>
 @endif
 
+@if ($internal && count($rows) && (float) $plan->commission_pct > 0)
+@php($cm = $calc->commissionByMonth($rows))
+@php($sets = $plan->settlements()->get()->keyBy('month'))
+@php($paidSum = $sets->filter(fn ($x) => $x->paid_on)->sum(fn ($x) => $cm[$x->month - 1]))
+<div class="card" id="commissie">
+  <div class="v-head"><h2>Commissie {{ $plan->commission_partner }}</h2>
+    <div class="actions">
+      @if (\App\Services\ExactOnline::connected())
+        <a class="btn ghost sm" href="{{ route('commission.exact', $plan) }}">Factuur zoeken in Exact</a>
+        @if ($sets->whereNotNull('exact_entry_id')->isNotEmpty())<form method="post" action="{{ route('commission.refresh', $plan) }}">@csrf<button class="btn ghost sm">Stand nakijken in Exact</button></form>@endif
+      @elseif (auth()->user()->isAdmin())
+        <a class="btn ghost sm" href="{{ route('exact.index') }}">Exact Online koppelen</a>
+      @endif
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:-6px">{{ $F::pct($plan->commission_pct) }} op de mediakost ({{ $F::eur($calc->internal()['media']) }}), nooit op de management fee. Totaal {{ $F::eur(array_sum($cm)) }}, waarvan {{ $F::eur($paidSum) }} betaald.
+    {{ $plan->share_commission ? 'De klant ziet dit bedrag en de stand per maand.' : 'Niet zichtbaar voor de klant (aan te zetten bij de instellingen van het plan).' }}</p>
+  <div class="cm-form cm-head"><span>Maand</span><span style="text-align:right">Commissie</span><span>Factuurnr. {{ $plan->commission_partner ?: 'partner' }}</span><span>Factuurdatum</span><span>Bedrag factuur</span><span>Betaald op</span><span></span></div>
+  @foreach (\App\Models\Plan::MONTHS as $i => $mn)
+  @php($st = $sets->get($i + 1))
+  <form method="post" action="{{ route('commission.update', [$plan, $i + 1]) }}" class="cm-form {{ $st?->paid_on ? 'paid' : '' }}">@csrf @method('put')
+    <span><strong>{{ $mn }}</strong>
+      @if ($st?->paid_on)<span class="badge b-active">Betaald</span>@elseif ($st?->partner_invoice_number)<span class="badge b-draft">Factuur ontvangen</span>@endif
+      @if ($st?->exact_entry_id)<br><span class="small muted">Exact: {{ $st->exact_open ? 'nog open' : 'betaald' }}@if ($st->exact_checked_at) ({{ $st->exact_checked_at->format('d-m') }})@endif</span>@endif
+    </span>
+    <span style="text-align:right;font-variant-numeric:tabular-nums">{{ $F::eur($cm[$i]) }}</span>
+    <input type="text" name="partner_invoice_number" value="{{ $st?->partner_invoice_number }}" aria-label="Factuurnummer {{ $mn }}">
+    <input type="date" name="partner_invoice_date" value="{{ $st?->partner_invoice_date?->format('Y-m-d') }}" aria-label="Factuurdatum {{ $mn }}">
+    <input type="number" name="partner_invoice_amount" value="{{ $st?->partner_invoice_amount !== null ? (float) $st->partner_invoice_amount : '' }}" step="0.01" min="0" aria-label="Bedrag factuur {{ $mn }}" @if ($st?->partner_invoice_amount !== null && abs((float) $st->partner_invoice_amount - $cm[$i]) > 0.5) class="mismatch" title="Wijkt af van de berekende commissie" @endif>
+    <input type="date" name="paid_on" value="{{ $st?->paid_on?->format('Y-m-d') }}" aria-label="Betaald op {{ $mn }}">
+    <button class="btn ghost sm">Bewaren</button>
+  </form>
+  @endforeach
+</div>
+@endif
+
 @if ($canManage)
 <div class="card"><h2>Markten en kanalen</h2>
 <p class="small muted">Totaalbudget → markt (%) → kanaal (%) → maand (seizoensverdeling). De management fee per maand gaat van het kanaalbudget af; de rest is mediakost, waarop CPM en CPC de verwachte views en kliks geven.</p>
@@ -139,6 +175,7 @@
       <div class="field"><label>Commissie (% van mediakost)</label><input type="number" name="commission_pct" value="{{ (float) $plan->commission_pct }}" step="0.01" min="0" max="100"></div>
       <div class="field"><label>Facturatie</label><select name="invoice_mode"><option value="gelijk" @selected($plan->invoice_mode === 'gelijk')>Gelijk per maand</option><option value="besteding" @selected($plan->invoice_mode === 'besteding')>Volgens besteding</option></select></div>
     </div>
+    <label class="check" style="margin:4px 0 10px"><input type="hidden" name="share_commission" value="0"><input type="checkbox" name="share_commission" value="1" @checked($plan->share_commission)> Commissie tonen aan beslissers van de klant (bedrag per maand en of ze betaald is)</label>
     @php($in = $calc->internal())
     <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · management fees {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::num($v), $in['invoice'])) }}</p>
     <div class="field"><label>Interne notities</label><textarea name="internal_notes" style="font-family:inherit;min-height:60px">{{ $plan->internal_notes }}</textarea></div>

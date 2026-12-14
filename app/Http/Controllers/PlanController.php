@@ -56,12 +56,14 @@ class PlanController extends Controller
             'commission_partner' => 'nullable|string|max:150',
             'commission_pct' => 'nullable|numeric|min:0|max:100',
             'invoice_mode' => 'required|in:gelijk,besteding',
+            'share_commission' => 'nullable|boolean',
             'internal_notes' => 'nullable|string|max:5000',
             'reason' => 'nullable|string|max:500',
         ]);
         $before = (float) $plan->total_budget;
         $data['season'] = array_map('floatval', array_values($data['season']));
         $data['commission_pct'] = $data['commission_pct'] ?? 0;
+        $data['share_commission'] = $request->boolean('share_commission');
         $plan->update(collect($data)->except('reason')->all());
         $details = abs($before - (float) $plan->total_budget) > 0.001 ? 'totaalbudget '.$before.' → '.$plan->total_budget : null;
         Activity::record('plan gewijzigd', $plan, details: trim(($details ?? '').' '.($data['reason'] ?? '')) ?: null);

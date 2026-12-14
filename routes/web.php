@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\SetupController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\CommissionController;
+use App\Http\Controllers\ExactController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PlanItemsController;
 use App\Http\Controllers\PortalController;
@@ -58,11 +60,21 @@ Route::middleware('auth')->group(function () {
         Route::post('/plannen/{plan}/taken', [PlanItemsController::class, 'storeTask'])->name('tasks.store');
         Route::put('/taken/{task}', [PlanItemsController::class, 'updateTask'])->name('tasks.update');
 
+        // Commissie-afrekening per maand en zoeken in Exact Online
+        Route::put('/plannen/{plan}/commissie/{month}', [CommissionController::class, 'update'])->whereNumber('month')->name('commission.update');
+        Route::get('/plannen/{plan}/commissie/exact', [CommissionController::class, 'exact'])->name('commission.exact');
+        Route::post('/plannen/{plan}/commissie/exact', [CommissionController::class, 'link'])->name('commission.link');
+        Route::post('/plannen/{plan}/commissie/exact/verversen', [CommissionController::class, 'refresh'])->name('commission.refresh');
+
         Route::middleware('beheerder')->group(function () {
             Route::get('/gebruikers', [UserController::class, 'index'])->name('users.index');
             Route::post('/gebruikers', [UserController::class, 'store'])->name('users.store');
             Route::put('/gebruikers/{user}', [UserController::class, 'update'])->name('users.update');
             Route::post('/gebruikers/{user}/uitnodigen', [UserController::class, 'invite'])->name('users.invite');
+            Route::get('/exact', [ExactController::class, 'index'])->name('exact.index');
+            Route::get('/exact/koppelen', [ExactController::class, 'connect'])->name('exact.connect');
+            Route::get('/exact/callback', [ExactController::class, 'callback'])->name('exact.callback');
+            Route::post('/exact/ontkoppelen', [ExactController::class, 'disconnect'])->name('exact.disconnect');
         });
     });
 });
