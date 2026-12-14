@@ -32,10 +32,10 @@ class ExactTest extends Command
             $this->line('Leveranciers gevonden: '.count($s).($s ? ' ('.collect($s)->pluck('Name')->join(', ').')' : ''));
             if ($s) {
                 $raw = ExactOnline::get('cashflow/Payments', ['$filter' => "Account eq guid'".$s[0]['ID']."'", '$top' => 1, '$select' => 'EntryNumber,Status,EndDate,EndPeriod,EndYear,Modified']);
-                $this->line('Voorbeeld betaling: '.json_encode(array_diff_key($raw[0] ?? [], ['__metadata' => 1])));
+
             }
             $inv = $s ? ExactOnline::purchaseInvoices(array_column($s, 'ID'), Carbon::now()->subMonths(18)) : [];
-            $this->line('Inkoopfacturen laatste 18 maanden: '.count($inv));
+            $this->line('Inkoopfacturen laatste 18 maanden: '.count($inv).(ExactOnline::$lastWarning ? ' | terugval: '.ExactOnline::$lastWarning : ''));
             foreach (array_slice($inv, 0, 8) as $i) {
                 $this->line(sprintf('  %s · hun nr %s · € %s excl. btw · %s', $i['date']?->format('d-m-Y'), $i['their_ref'] ?: '–', number_format($i['amount'], 2, ',', '.'), $i['open'] ? 'open' : 'betaald'.($i['paid_on'] ? ' op '.$i['paid_on']->format('d-m-Y') : '')));
             }
