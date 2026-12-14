@@ -14,7 +14,7 @@
     <a class="btn ghost" href="{{ route('plans.print', $plan) }}" target="_blank">Afdruk (klant)</a>
     @if ($internal)<a class="btn ghost" href="{{ route('plans.print', [$plan, 'intern' => 1]) }}" target="_blank">Afdruk (intern)</a>@endif
     <a class="btn ghost" href="{{ route('plans.log', $plan) }}">Logboek</a>
-    @if ($canManage)<form method="post" action="{{ route('plans.duplicate', $plan) }}">@csrf<button class="btn ghost">Kopie</button></form>@endif
+    @if ($canManage)<form method="post" action="{{ route('plans.duplicate', $plan) }}">@csrf<button class="btn ghost" title="Maakt een kopie met dezelfde markten en kanalen voor {{ $plan->year + 1 }}">Kopie voor {{ $plan->year + 1 }}</button></form>@endif
   </div>
 </div>
 
