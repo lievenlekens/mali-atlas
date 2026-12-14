@@ -121,7 +121,7 @@
               @php($got = $res ? ($useViews ? $res->impressions : $res->clicks) : null)
               @php($want = $res ? ($useViews ? $e['views'] : ($e['clicks'] ?? 0)) : null)
               <span tabindex="0" style="--o:{{ round(0.45 + 0.55 * $v / $rowMax, 2) }}"
-                data-tip="{{ $mk['name'] }} · {{ $r['placement']->channel }} · {{ $M[$m - 1] }}{{ $amounts ? ' · '.$F::eur($v) : '' }}{{ $got && $want ? ' · '.__('atlas.achieved').' '.$F::num($got).' '.mb_strtolower($useViews ? __('atlas.views') : __('atlas.clicks')).' ('.$F::diffPct($got, $want).')' : '' }}">@if ($got && $want)<b class="v-res {{ $got >= $want ? 'pos' : 'neg' }}">{{ $F::diffPct($got, $want) }}</b>@endif</span>
+                data-tip="{{ $mk['name'] }} · {{ $r['placement']->channel }} · {{ $M[$m - 1] }}{{ $amounts ? ' · '.$F::eur($v) : '' }}{{ $got && $want ? ' · '.__('atlas.achieved').' '.$F::num($got).' '.mb_strtolower($useViews ? __('atlas.views') : __('atlas.clicks')).' ('.$F::diffPct($got, $want).')' : '' }}">@if ($got && $want)<b class="v-res {{ $got >= $want ? 'pos' : 'neg' }}" aria-hidden="true"></b>@endif</span>
             @endfor
           </div>
           @endforeach
