@@ -41,7 +41,7 @@
   @endforeach
   @if ($internal)
   @php($in = $calc->internal())
-  <div class="stat"><div class="l">Intern: management fee + commissie</div><div class="n">{{ $F::eur($in['fees'] + $in['commission']) }}</div><div class="x">Nooit zichtbaar voor de klant</div></div>
+  <div class="stat"><div class="l">Intern: {{ $in['fees'] > 0 ? 'management fee + commissie' : 'commissie' }}</div><div class="n">{{ $F::eur($in['fees'] + $in['commission']) }}</div><div class="x">Nooit zichtbaar voor de klant</div></div>
   @endif
 </div>
 
@@ -320,7 +320,7 @@
     </div>
     <label class="check" style="margin:4px 0 10px"><input type="hidden" name="share_commission" value="0"><input type="checkbox" name="share_commission" value="1" @checked($plan->share_commission)> Commissie tonen aan beslissers van de klant (bedrag per maand en of ze betaald is)</label>
     @php($in = $calc->internal())
-    <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · management fees {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::eur($v), $in['invoice'])) }}
+    <p class="small muted">Mediakost {{ $F::eur($in['media']) }}@if ($in['fees'] > 0) · management fees {{ $F::eur($in['fees']) }}@endif · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::eur($v), $in['invoice'])) }}
     @if ($plan->client->vatRate() > 0)<br>Facturatie incl. {{ $F::pct($plan->client->vatRate()) }} btw: {{ implode(' / ', array_map(fn ($v) => $F::eur($v * (1 + $plan->client->vatRate() / 100)), $in['invoice'])) }}@else<br>{{ $plan->client->vat_regime === 'eu' ? 'Btw verlegd: facturen zonder btw, met vermelding "btw verlegd" en het btw-nummer van de klant.' : 'Klant buiten de EU: facturen zonder btw.' }}@endif</p>
     <div class="field"><label>Interne notities</label><textarea name="internal_notes" style="font-family:inherit;min-height:60px">{{ $plan->internal_notes }}</textarea></div>
   </div>
