@@ -167,4 +167,5 @@ return [
     'older_years' => 'Eerdere jaren',
     'runs_until' => 'loopt door tot :month',
     'started_in' => 'gestart in :month',
+    'channels_count' => '{1} 1 kanaal|[2,*] :count kanalen',
 ];
