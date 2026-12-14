@@ -47,6 +47,14 @@
 </div>
 
 @if ($canManage)
+<div class="card"><h2>Logo van de klant</h2>
+<p class="small muted">Staat bovenaan in de omgeving van de klant, met "powered by atlas". PNG, JPG of WebP, liefst met transparante achtergrond.</p>
+<div class="actions">
+  @if ($client->logo_path)<span class="logo-preview"><img src="{{ route('clients.logo.show', $client) }}" alt="Logo {{ $client->name }}"></span>@endif
+  <form method="post" action="{{ route('clients.logo', $client) }}" enctype="multipart/form-data" class="actions">@csrf
+    <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp" required aria-label="Logo kiezen"><button class="btn">Logo opladen</button></form>
+  @if ($client->logo_path)<form method="post" action="{{ route('clients.logo', $client) }}">@csrf<input type="hidden" name="remove" value="1"><button class="btn ghost sm">Verwijderen</button></form>@endif
+</div></div>
 <div class="card"><h2>Interne notities</h2>
 <form method="post" action="{{ route('clients.update', $client) }}">@csrf @method('put')
   <div class="grid g2"><div class="field"><label>Naam</label><input type="text" name="name" value="{{ $client->name }}" required></div>

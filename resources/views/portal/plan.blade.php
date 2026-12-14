@@ -4,12 +4,15 @@
 @php($F = \App\Support\Format::class)
 @if (auth()->user()->isInternal())<div class="flash">Je bekijkt dit plan zoals een beslisser van de klant het ziet. <a href="{{ route('plans.show', $plan) }}">Terug naar het plan</a></div>@endif
 <div class="v-hero">
+  <div class="v-hero-main">@if ($plan->client->logo_path)<span class="v-logo"><img src="{{ route('clients.logo.show', $plan->client) }}" alt="{{ $plan->client->name }}"></span>@endif
   <div><p class="client">{{ $plan->client->name }}</p><h1>{{ $plan->name }} · {{ $plan->year }}</h1>
-  <span class="badge">{{ __('atlas.plan_status')[$plan->status] ?? $plan->status }}</span></div>
-  <div class="actions"><a class="btn ghost" href="{{ route('portal.print', $plan) }}" target="_blank">{{ __('atlas.print_pdf') }}</a></div>
+  <span class="badge">{{ __('atlas.plan_status')[$plan->status] ?? $plan->status }}</span></div></div>
+  <div class="v-hero-side"><a class="btn ghost" href="{{ route('portal.print', $plan) }}" target="_blank">{{ __('atlas.print_pdf') }}</a>
+    <span class="powered">powered by <strong>atlas.</strong></span></div>
 </div>
 @include('plans._visual', ['rows' => $rows, 'amounts' => $amounts])
 @if ($amounts)<p class="vat-note">{{ $plan->client->vatNote() }}</p>@endif
+@include('portal._results')
 @if (! empty($commission))
 @php($sets = $commission['settlements'])
 @php($cmTotal = round(array_sum($commission['months']), 2))

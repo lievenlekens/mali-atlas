@@ -57,4 +57,14 @@ class Plan extends Model
     {
         return $this->hasMany(CommissionSettlement::class)->orderBy('month');
     }
+
+    public function reports(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Report::class)->orderByDesc('month')->orderByDesc('id');
+    }
+
+    public function results(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Result::class);
+    }
 }

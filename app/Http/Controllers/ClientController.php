@@ -94,4 +94,37 @@ class ClientController extends Controller
         $u = $request->user();
         abort_unless($u->isAdmin() || ($u->role === 'accountmanager' && Access::isTeam($u, $client)), 403);
     }
+
+    /** Logo opladen (PNG, JPG of WebP). SVG niet: dat kan code bevatten. */
+    public function logo(Request $request, Client $client)
+    {
+        $this->authorizeManage($request, $client);
+        if ($request->boolean('remove')) {
+            if ($client->logo_path) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete($client->logo_path);
+            }
+            $client->forceFill(['logo_path' => null])->save();
+
+            return back()->with('status', 'Logo verwijderd.');
+        }
+        $request->validate(['logo' => 'required|file|max:2048|mimes:png,jpg,jpeg,webp']);
+        if ($client->logo_path) {
+            \Illuminate\Support\Facades\Storage::disk('local')->delete($client->logo_path);
+        }
+        $ext = strtolower($request->file('logo')->getClientOriginalExtension());
+        $path = $request->file('logo')->storeAs('logos', $client->id.'-'.\Illuminate\Support\Str::random(8).'.'.$ext, 'local');
+        $client->forceFill(['logo_path' => $path])->save();
+        Activity::record('logo opgeladen', client: $client);
+
+        return back()->with('status', 'Logo bewaard. Het staat nu bovenaan in de omgeving van de klant.');
+    }
+
+    /** Logo tonen aan wie bij deze klant hoort (of intern). */
+    public function showLogo(Request $request, Client $client)
+    {
+        $u = $request->user();
+        abort_unless($client->logo_path && ($u->isInternal() || $u->clients()->whereKey($client->id)->exists()), 404);
+
+        return response()->file(\Illuminate\Support\Facades\Storage::disk('local')->path($client->logo_path), ['Cache-Control' => 'private, max-age=86400']);
+    }
 }

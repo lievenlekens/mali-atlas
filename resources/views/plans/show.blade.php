@@ -65,6 +65,54 @@
 </div>
 @endif
 
+@if ($canManage && count($rows))
+@php($results = $plan->results()->get())
+@php($reports = $plan->reports()->get())
+@php($withData = $results->pluck('month')->unique()->sort()->values())
+@php($rm = (int) request('resultaten', $withData->last() ?? max(1, min(12, (int) $plan->year === (int) now()->year ? now()->month : 1))))
+<div class="card" id="resultaten">
+  <div class="v-head"><h2>Resultaten</h2><span class="small muted">Atlas haalt nooit zelf cijfers op. Laad het maandrapport op; Atlas stelt voor, jij bevestigt.</span></div>
+  <form method="post" action="{{ route('results.upload', $plan) }}" enctype="multipart/form-data" class="res-upload">@csrf
+    <div class="field"><label>Maand</label><select name="month">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<option value="{{ $i + 1 }}" @selected($rm === $i + 1)>{{ $mn }}</option>@endforeach</select></div>
+    <div class="field"><label>Titel (optioneel)</label><input type="text" name="title" placeholder="bv. Rapport Meta oktober"></div>
+    <div class="field"><label>Bestand (CSV of Excel uit Meta, Google Ads of TikTok, of een PDF)</label><input type="file" name="file" accept=".csv,.txt,.xlsx,.pdf" required></div>
+    <label class="check"><input type="checkbox" name="visible_to_client" value="1"> Rapport ook tonen aan de klant</label>
+    <button class="btn gold">Opladen</button>
+  </form>
+  @if ($reports->isNotEmpty())
+  <table style="margin-top:14px"><tr><th>Rapport</th><th>Maand</th><th>Stand</th><th>Klant ziet het</th><th></th></tr>
+  @foreach ($reports as $rep)
+  <tr><td><a href="{{ route('reports.download', $rep) }}">{{ $rep->title }}</a><div class="small muted">{{ $rep->original_name }}</div></td>
+    <td>{{ \App\Models\Plan::MONTHS[$rep->month - 1] }}</td>
+    <td>@if ($rep->processed_at)<span class="badge b-active">Verwerkt</span>@elseif ($rep->readable())<a class="btn ghost sm" href="{{ route('results.process', [$plan, $rep]) }}">Verwerken</a>@else<span class="small muted">PDF: cijfers met de hand</span>@endif</td>
+    <td><form method="post" action="{{ route('results.toggle', [$plan, $rep]) }}">@csrf<button class="btn ghost sm">{{ $rep->visible_to_client ? 'Ja, verbergen' : 'Nee, tonen' }}</button></form></td>
+    <td><form method="post" action="{{ route('results.destroy', [$plan, $rep]) }}">@csrf @method('delete')<button class="btn ghost sm">Verwijderen</button></form></td></tr>
+  @endforeach</table>
+  @endif
+
+  <div class="v-head" style="margin-top:20px"><h3 style="margin:0">Cijfers per maand</h3>
+    <div class="res-months">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<a href="{{ route('plans.show', $plan) }}?resultaten={{ $i + 1 }}#resultaten" class="{{ $rm === $i + 1 ? 'on' : '' }} {{ $withData->contains($i + 1) ? 'has' : '' }}">{{ $mn }}</a>@endforeach</div></div>
+  <form method="post" action="{{ route('results.manual', [$plan, $rm]) }}">@csrf @method('put')
+  <table>
+    <tr><th>Kanaal</th><th class="num">Verwacht: views</th><th class="num">Impressies</th><th class="num">Verwacht: kliks</th><th class="num">Klikken</th><th class="num">Bereik</th><th class="num">Kosten (intern)</th></tr>
+    @foreach ($rows as $r)
+    @php($p = $r['placement'])
+    @php($ex = \App\Services\BudgetCalculator::expectedByMonth($r)[$rm])
+    @php($res = $results->where('placement_id', $p->id)->firstWhere('month', $rm))
+    <tr><td>{{ $p->channel }} <span class="small muted">· {{ $r['market']->name }}</span></td>
+      <td class="num muted">{{ $ex['views'] !== null ? $F::num($ex['views']) : '—' }}</td>
+      <td class="num"><input type="number" name="r[{{ $p->id }}][impressions]" value="{{ $res?->impressions }}" min="0" style="width:120px" aria-label="Impressies {{ $p->channel }}"></td>
+      <td class="num muted">{{ $ex['clicks'] !== null ? $F::num($ex['clicks']) : '—' }}</td>
+      <td class="num"><input type="number" name="r[{{ $p->id }}][clicks]" value="{{ $res?->clicks }}" min="0" style="width:100px" aria-label="Klikken {{ $p->channel }}"></td>
+      <td class="num"><input type="number" name="r[{{ $p->id }}][reach]" value="{{ $res?->reach }}" min="0" style="width:110px" aria-label="Bereik {{ $p->channel }}"></td>
+      <td class="num"><input type="number" name="r[{{ $p->id }}][spend]" value="{{ $res?->spend !== null ? (float) $res->spend : '' }}" min="0" step="0.01" style="width:110px" aria-label="Kosten {{ $p->channel }}"></td></tr>
+    @endforeach
+  </table>
+  <div class="actions" style="margin-top:10px;justify-content:flex-end"><button class="btn">Cijfers van {{ \App\Models\Plan::MONTHS[$rm - 1] }} bewaren</button></div>
+  </form>
+</div>
+@endif
+
 @if ($internal && count($rows) && (float) $plan->commission_pct > 0)
 @php($cm = $calc->commissionByMonth($rows))
 @php($sets = $plan->settlements()->get()->keyBy('month'))
