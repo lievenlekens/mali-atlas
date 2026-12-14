@@ -171,6 +171,11 @@
   @endforeach
   @php($invoicedSum = $sets->sum(fn ($x) => (float) $x->partner_invoice_amount))
   @php($toInvoice = round(array_sum($cm) - $invoicedSum, 2))
+  @php($feeYear = collect($rows)->sum(fn ($r) => (float) $r['placement']->management_fee * count($r['active'])))
+  @php($budgetYear = collect($rows)->sum('yearly'))
+  @php($feeCh = collect($rows)->filter(fn ($r) => (float) $r['placement']->management_fee > 0))
+  <p class="cm-how"><strong>Zo rekenen we:</strong> jaarbudget {{ $F::eur($budgetYear) }} − management fee {{ $F::eur($feeYear) }} ({{ $feeCh->count() }} {{ $feeCh->count() === 1 ? 'kanaal' : 'kanalen' }} met een fee, per maand dat ze lopen) = mediakost {{ $F::eur($budgetYear - $feeYear) }} × {{ $F::pct($plan->commission_pct) }} = {{ $F::eur(array_sum($cm)) }} commissie@if ($plan->invoice_mode === 'gelijk'), gelijk verdeeld: {{ $F::eur(array_sum($cm) / 12) }} per maand.@else, per maand volgens de mediakost van die maand.@endif
+    <span class="muted">De klant ziet dezelfde berekening.</span></p>
   <div class="cm-total">
     <div><span class="l">Berekende commissie</span><span class="n">{{ $F::eur(array_sum($cm)) }}</span></div>
     <div><span class="l">Gefactureerd door {{ $plan->commission_partner ?: 'partner' }}</span><span class="n">{{ $F::eur($invoicedSum) }}</span></div>

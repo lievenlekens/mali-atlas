@@ -124,4 +124,10 @@ return [
     'legend_expected' => 'Prévu selon le plan',
     'month' => 'Mois',
     'difference' => 'Écart',
+    'commission_credit_note' => 'Note de crédit attendue',
+    'commission_over_so_far' => 'facturé en trop jusqu\'ici',
+    'commission_under_so_far' => 'facturé en moins jusqu\'ici',
+    'commission_how' => 'Notre calcul :',
+    'commission_how_equal' => 'le coût média de l\'année est de :media (le budget qui va aux médias, sans nos frais de gestion). :pct de ce montant donne :year de commission, répartie également sur 12 mois : :month par mois.',
+    'commission_how_spend' => 'chaque mois :pct du coût média de ce mois (le budget qui va aux médias, sans nos frais de gestion). Sur l\'année : :pct de :media = :year.',
 ];

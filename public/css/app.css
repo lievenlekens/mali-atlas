@@ -352,11 +352,11 @@ html{overflow-x:hidden}
 .res-legend span{display:inline-flex;align-items:center;gap:6px}
 .res-legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
 .res-legend i.pos{background:#2E8B6A}.res-legend i.neg{background:#D9824A}.res-legend i.mk{width:2px;height:14px;background:var(--navy)}
-/* Resultaat in de kalender */
-.v-bar>span{position:relative;display:flex;align-items:center;justify-content:center}
-.v-res{font-size:11px;font-weight:600;line-height:1;padding:3px 6px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(1,48,71,.2);white-space:nowrap}
-.v-res.pos{color:#1f7a4d}.v-res.neg{color:#b5541c}
-@media(max-width:1100px){.v-res{font-size:0;padding:0;width:8px;height:8px}.v-res.pos{background:#2E8B6A}.v-res.neg{background:#D9824A}}
+/* Resultaat in de kalender: een rustig lijntje onder de maand, cijfers in de tooltip */
+.v-bar>span{position:relative}
+.v-res{position:absolute;left:2px;right:2px;bottom:-7px;height:3px;border-radius:2px}
+.v-res.pos{background:#2E8B6A}.v-res.neg{background:#D9824A}
+.v-bar:has(.v-res){margin-bottom:6px}
 
 /* Commissie bij de klant: alleen gefactureerde maanden */
 .cm-list{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
@@ -404,3 +404,30 @@ html{overflow-x:hidden}
 .new-client:not([open]){display:none}
 .new-client summary h2{margin:0 0 12px}
 .empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px;text-align:center}
+
+.cm-todo strong{color:var(--navy)}.cm-calc{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.cm-how{margin:12px 0 0;font-size:13px;color:var(--text);line-height:1.6}.cm-how strong{color:var(--navy);margin-right:4px}.cm-how .muted{display:block}
+/* Plan per maand */
+.bt-split{display:flex;align-items:center;flex-wrap:wrap;gap:14px 22px;margin:4px 0 22px;padding:18px 20px;background:var(--light);border-radius:12px}
+.bt-split-n{display:flex;flex-direction:column;gap:2px}
+.bt-split-n .l{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.bt-split-n strong{font-size:22px;color:var(--navy);font-weight:600}
+.bt-split-n .x{font-size:12px;color:var(--muted)}
+.bt-eq{font-size:22px;color:var(--muted);font-weight:300}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px}.sw.media{background:var(--navy)}.sw.fee{background:var(--gold)}
+.bt-bar{flex:1 1 260px;display:flex;gap:2px;height:12px;min-width:200px}
+.bt-bar span{border-radius:3px}.bt-bar .media{background:var(--navy)}.bt-bar .fee{background:var(--gold)}
+table.bt thead th{font-size:12px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px}
+table.bt th.mo.now{color:var(--navy);font-weight:600}
+table.bt td{border-bottom:1px solid #eef1f4}
+table.bt tr.market td{background:color-mix(in srgb,var(--c) 7%,#fff);color:var(--navy);font-weight:600;border-bottom:0;padding-top:12px;padding-bottom:12px}
+table.bt tr.market td:first-child{background:color-mix(in srgb,var(--c) 7%,#fff);box-shadow:inset 4px 0 0 var(--c)}
+.mk-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:middle}
+table.bt td.yr{font-weight:600;color:var(--navy)}
+table.bt td.heat{background:color-mix(in srgb,var(--c) calc(var(--h,0) * 16%),#fff)}
+
+table.bt tr:not(.market):hover td{background:#f4f7fa}
+table.bt tfoot tr.total td{background:var(--navy);color:#fff;border:0;padding-top:12px;padding-bottom:12px}
+table.bt tfoot tr.total td:first-child{background:var(--navy);border-radius:8px 0 0 8px}
+table.bt tfoot tr.total td:last-child{border-radius:0 8px 8px 0}
+.print table.bt td.heat{background:none}

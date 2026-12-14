@@ -36,7 +36,7 @@
 @if (count($rows))
 <section class="tab-panel" data-panel="cijfers" role="tabpanel">
 <div class="card v-card"><div class="v-head"><h2>{{ __('atlas.tab_figures') }}</h2>@if ($amounts)<span class="muted small">{{ $plan->client->vatNote() }}</span>@endif</div>
-@include('plans._budget', ['rows' => $rows, 'amounts' => $amounts, 'internal' => false])
+@include('plans._budget', ['rows' => $rows, 'amounts' => $amounts, 'internal' => false, 'split' => true])
 </div>
 </section>
 @endif

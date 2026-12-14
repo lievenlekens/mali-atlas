@@ -36,7 +36,22 @@
   </table></div>
   @endif
   @if ($todo->isNotEmpty())
-  <p class="cm-todo"><strong>{{ __('atlas.commission_to_invoice') }}:</strong> {{ $M[$todo->first() - 1] }}@if ($todo->count() > 1) – {{ $M[$todo->last() - 1] }}@endif, {{ $F::eur($todo->sum(fn ($m) => $commission['months'][$m - 1])) }} {{ mb_strtolower(__('atlas.commission_calculated')) }}@if ($cmDrift >= 0.5), {{ __('atlas.commission_after_correction', ['amount' => $F::eur($cmDrift)]) }}@endif.</p>
+  @php($todoCalc = round($todo->sum(fn ($m) => $commission['months'][$m - 1]), 2))
+  @php($todoNet = round($todoCalc - $cmDrift, 2))
+  @php($period = ucfirst($M[$todo->first() - 1]).($todo->count() > 1 ? ' – '.$M[$todo->last() - 1] : ''))
+  <p class="cm-todo">
+    @if ($todoNet >= 0)<strong>{{ __('atlas.commission_to_invoice') }} ({{ $period }}): {{ $F::eur($todoNet) }}</strong>
+    @else<strong>{{ __('atlas.commission_credit_note') }}: {{ $F::eur(-$todoNet) }}</strong>@endif
+    @if (abs($cmDrift) >= 0.5)<span class="cm-calc">{{ $F::eur($todoCalc) }} {{ __('atlas.commission_calculated') }} {{ $cmDrift > 0 ? '−' : '+' }} {{ $F::eur(abs($cmDrift)) }} {{ $cmDrift > 0 ? __('atlas.commission_over_so_far') : __('atlas.commission_under_so_far') }}</span>@endif
+  </p>
   @endif
+  @php($pct = (float) $plan->commission_pct)
+  @php($feeYear = collect($rows)->sum(fn ($r) => (float) $r['placement']->management_fee * count($r['active'])))
+  @php($budgetYear = collect($rows)->sum('yearly'))
+  @php($mediaYear = round($budgetYear - $feeYear, 2))
+  <p class="cm-how"><strong>{{ __('atlas.commission_how') }}</strong>
+    @if ($plan->invoice_mode === 'gelijk'){{ __('atlas.commission_how_equal', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal), 'month' => $F::eur($cmTotal / 12)]) }}
+    @else{{ __('atlas.commission_how_spend', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal)]) }}@endif
+  </p>
 </div>
 @endif
