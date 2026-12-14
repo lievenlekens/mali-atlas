@@ -545,3 +545,35 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 .v-hero-sub{margin:6px 0 0;color:rgba(255,255,255,.7);font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .v-hero-sub .flag{box-shadow:0 0 0 1.5px var(--navy)}
 @media(max-width:900px){.res-markets{grid-template-columns:1fr}}
+
+/* Kop klantweergave: de Atlas-bol als beeldmerk, het klantlogo klein rechts */
+.v-hero-mark{display:inline-flex;flex:none}
+.v-hero-mark .atlas-mark{filter:drop-shadow(0 6px 16px rgba(0,0,0,.25))}
+.wrap>.v-hero .v-hero-main{gap:22px}
+.v-hero-sub{gap:14px}
+.v-hero-sub .badge{margin:0}
+.v-hero-sub .mk-flag{font-size:14px;color:rgba(255,255,255,.78);gap:7px}
+.v-hero-side{align-items:flex-end}
+.v-client{display:inline-flex;align-items:center;background:#fff;border-radius:10px;padding:6px 12px;height:40px}
+.v-client img{max-height:28px;max-width:140px;object-fit:contain}
+.v-client-name{color:#fff;font-weight:600}
+
+.checks{border-left:4px solid var(--gold)}.checks ul{margin:6px 0 8px;padding-left:18px}.checks li{margin:4px 0}
+
+/* Advertenties van de maand */
+.ads-months{max-width:100%;overflow-x:auto}
+.ads-grid{columns:5 200px;column-gap:16px;margin-top:6px}
+.ad{break-inside:avoid;margin:0 0 16px;display:block}
+.ad-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(1,48,71,.06),0 10px 24px rgba(1,48,71,.10);transition:transform .2s,box-shadow .2s}
+.ad-open:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(1,48,71,.08),0 16px 34px rgba(1,48,71,.16)}
+.ad-open:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.ad-open img{display:block;width:100%;height:auto}
+.ad figcaption{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:var(--muted)}
+.ad figcaption form{margin-left:auto}
+.ad-hide{font:inherit;font-size:11px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;cursor:pointer;color:var(--muted)}
+.ad.off .ad-open{opacity:.35}
+.ad-dialog{border:0;border-radius:20px;padding:0;max-width:min(900px,92vw);max-height:92vh;box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:auto}
+.ad-dialog::backdrop{background:rgba(1,48,71,.75)}
+.ad-dialog img{display:block;max-width:100%;max-height:72vh;margin:0 auto}
+.ad-meta{padding:16px 22px 20px}.ad-meta strong{color:var(--navy)}.ad-meta p{margin:6px 0 0;color:var(--text)}
+.ad-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1;cursor:pointer;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.2)}

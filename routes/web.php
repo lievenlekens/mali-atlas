@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/mijn/plannen/{plan}', [PortalController::class, 'plan'])->name('portal.plan');
     Route::get('/mijn/plannen/{plan}/afdruk', [PortalController::class, 'print'])->name('portal.print');
     Route::get('/rapporten/{report}/download', [ResultController::class, 'download'])->name('reports.download');
+    Route::get('/advertenties/{creative}', [ResultController::class, 'creative'])->name('creatives.show');
     Route::get('/logo/{client}', [ClientController::class, 'showLogo'])->name('clients.logo.show');
 
     // Mali Media intern
@@ -72,6 +73,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/plannen/{plan}/rapporten/{report}/verwerken', [ResultController::class, 'confirm'])->name('results.confirm');
         Route::post('/plannen/{plan}/rapporten/{report}/delen', [ResultController::class, 'toggle'])->name('results.toggle');
         Route::delete('/plannen/{plan}/rapporten/{report}', [ResultController::class, 'destroy'])->name('results.destroy');
+        Route::post('/plannen/{plan}/advertenties/{creative}/zichtbaar', [ResultController::class, 'toggleCreative'])->name('creatives.toggle');
         Route::put('/plannen/{plan}/resultaten/{month}', [ResultController::class, 'manual'])->whereNumber('month')->name('results.manual');
 
         // Commissie-afrekening per maand en zoeken in Exact Online

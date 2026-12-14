@@ -2,19 +2,19 @@
 @section('title', $plan->name)
 @section('content')
 @php($F = \App\Support\Format::class)
-@php($hasResults = $results->isNotEmpty() || $reports->isNotEmpty())
+@php($hasResults = $results->isNotEmpty() || $reports->isNotEmpty() || $creatives->isNotEmpty())
 @php($hasWork = $decisions->isNotEmpty() || $tasks->isNotEmpty())
 <div class="v-hero">
   @include('partials.atlas-mark', ['size' => 300, 'color' => 'rgba(255,255,255,.07)', 'spin' => true, 'class' => 'v-hero-globe'])
   <div class="v-hero-main">
-    @if ($plan->client->logo_path)<span class="v-logo"><img src="{{ route('clients.logo.show', $plan->client) }}" alt="{{ $plan->client->name }}"></span>@endif
-    <div>@unless ($plan->client->logo_path)<p class="client">{{ $plan->client->name }}</p>@endunless
+    <span class="v-hero-mark">@include('partials.atlas-mark', ['size' => 64, 'color' => '#ffffff', 'spin' => true])</span>
+    <div>
       <h1>{{ $plan->name }} · {{ $plan->year }}</h1>
-      @php($mCount = collect($rows)->pluck('market.id')->unique()->count())
-      <p class="v-hero-sub">{{ count($rows) }} {{ mb_strtolower(__('atlas.channels')) }} in {{ $mCount }} {{ trans_choice('atlas.markets_count', $mCount) }}@foreach (collect($rows)->pluck('market')->unique('id') as $m) @include('partials.flag', ['name' => $m->name, 'size' => 16])@endforeach</p>
-      <span class="badge">{{ __('atlas.plan_status')[$plan->status] ?? $plan->status }}</span></div>
+      <p class="v-hero-sub"><span class="badge">{{ __('atlas.plan_status')[$plan->status] ?? $plan->status }}</span>@foreach (collect($rows)->pluck('market')->unique('id') as $m)<span class="mk-flag">@include('partials.flag', ['name' => $m->name, 'size' => 16]){{ $m->name }}</span>@endforeach</p>
+    </div>
   </div>
-  <div class="v-hero-side"><a class="btn ghost" href="{{ route('portal.print', $plan) }}" target="_blank">{{ __('atlas.print_pdf') }}</a>
+  <div class="v-hero-side">@if ($plan->client->logo_path)<span class="v-client"><img src="{{ route('clients.logo.show', $plan->client) }}" alt="{{ $plan->client->name }}"></span>@else<span class="v-client-name">{{ $plan->client->name }}</span>@endif
+    <a class="btn ghost" href="{{ route('portal.print', $plan) }}" target="_blank">{{ __('atlas.print_pdf') }}</a>
     <span class="powered">@include('partials.atlas-mark', ['size' => 16, 'color' => 'rgba(255,255,255,.75)']) powered by <strong>atlas.</strong></span></div>
 </div>
 
@@ -33,7 +33,7 @@
 @include('plans._visual', ['rows' => $rows, 'amounts' => $amounts, 'results' => $results])
 @if ($amounts)<p class="vat-note">{{ $plan->client->vatNote() }}</p>@endif
 </section>
-@if ($hasResults)<section class="tab-panel" data-panel="resultaten" role="tabpanel">@include('portal._results')@include('portal._results_months')</section>@endif
+@if ($hasResults)<section class="tab-panel" data-panel="resultaten" role="tabpanel">@include('portal._results')@include('portal._creatives')@include('portal._results_months')</section>@endif
 @if (! empty($commission))<section class="tab-panel" data-panel="commissie" role="tabpanel">@include('portal._commission')</section>@endif
 @if (count($rows))
 <section class="tab-panel" data-panel="cijfers" role="tabpanel">
