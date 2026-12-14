@@ -27,7 +27,7 @@
   @if ($canManage)<button type="button" role="tab" data-tab="markten" aria-selected="false">Markten en kanalen</button>@endif
   @if ($internal && count($rows))<button type="button" role="tab" data-tab="opvolging" aria-selected="false">Opvolging</button>@endif
   @if ($canManage && count($rows))<button type="button" role="tab" data-tab="resultaten" aria-selected="false">Resultaten</button>@endif
-  @php($allCreatives = $plan->creatives()->get())
+  @php($allCreatives = $plan->creatives()->get()->reject(fn ($c) => str_contains(mb_strtolower((string) $c->channel), 'video')))
   @if ($allCreatives->isNotEmpty())<button type="button" role="tab" data-tab="advertenties" aria-selected="false">Advertenties</button>@endif
   <button type="button" role="tab" data-tab="beslissingen" aria-selected="false">Beslissingen en taken</button>
   @if ($canManage)<button type="button" role="tab" data-tab="instellingen" aria-selected="false">Plan en delen</button>@endif
