@@ -1,0 +1,9 @@
+{
+ "plan": "Malta Benelux",
+ "year": 2026,
+ "reason": "Op vraag van Lieven: Facebook België lager dan Luxemburg en in lijn met Instagram.",
+ "rates": [
+  {"market": "België", "channel": "Facebook", "cpm": 3.90},
+  {"market": "Luxemburg", "channel": "Facebook", "cpm": 4.10}
+ ]
+}
