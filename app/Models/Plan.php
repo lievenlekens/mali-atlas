@@ -74,6 +74,21 @@ class Plan extends Model
         return ! $this->isCalendarYear();
     }
 
+    /** Het jaar waarin de meeste maanden van de campagne vallen (bij gelijkstand het latere). */
+    public function mainYear(): int
+    {
+        $count = collect($this->monthRange())->countBy(fn ($i) => $this->calendar($i)[0]);
+        $max = $count->max();
+
+        return (int) $count->filter(fn ($c) => $c === $max)->keys()->max();
+    }
+
+    /** Kalendermaanden (1-12) waarin de campagne loopt in jaar $year. */
+    public function monthsInYear(int $year): array
+    {
+        return collect($this->monthRange())->map(fn ($i) => $this->calendar($i))->filter(fn ($c) => $c[0] === $year)->map(fn ($c) => $c[1])->values()->all();
+    }
+
     public function isCalendarYear(): bool
     {
         return $this->startMonth() === 1 && $this->monthCount() === 12;

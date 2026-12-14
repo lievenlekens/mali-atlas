@@ -163,4 +163,8 @@ return [
     'commission_how_end_fee' => 'budget :budget − frais de gestion :fee = coût média :media. :pct de ce montant donne :total de commission, en une facture à la fin de la campagne (:month).',
     'commission_how_equal_nofee' => 'budget annuel :budget = coût média. :pct de ce montant donne :year de commission, réparti en 12 mois égaux : :month par mois.',
     'commission_how_spend_nofee' => 'budget annuel :budget = coût média. Chaque mois :pct du coût média de ce mois, sur l’année :year.',
+    'plans_in_year' => '{1} 1 plan|[2,*] :count plans',
+    'older_years' => 'Années précédentes',
+    'runs_until' => 'se poursuit jusqu’en :month',
+    'started_in' => 'commencé en :month',
 ];
