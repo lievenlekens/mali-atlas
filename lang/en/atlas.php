@@ -139,5 +139,4 @@ return [
     'footer_nav' => 'Quick links',
     'footer_account' => 'My account',
     'footer_by' => 'A platform by',
-    'footer_private' => 'You only see what we share with you',
 ];

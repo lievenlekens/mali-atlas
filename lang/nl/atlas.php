@@ -139,5 +139,4 @@ return [
     'footer_nav' => 'Snel naar',
     'footer_account' => 'Mijn account',
     'footer_by' => 'Een platform van',
-    'footer_private' => 'Je ziet alleen wat we met je delen',
 ];
