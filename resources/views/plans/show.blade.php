@@ -18,6 +18,20 @@
   </div>
 </div>
 
+@if ($warnings)
+<div class="errors" style="margin:0 0 16px"><strong>Controle</strong><ul>@foreach ($warnings as $w)<li>{{ $w }}</li>@endforeach</ul></div>
+@endif
+@php($hasCm = $internal && count($rows) && (float) $plan->commission_pct > 0)
+<nav class="tabs" role="tablist" aria-label="{{ $plan->name }}">
+  <button type="button" role="tab" data-tab="overzicht" aria-selected="true">Overzicht</button>
+  @if ($internal && count($rows))<button type="button" role="tab" data-tab="opvolging" aria-selected="false">Opvolging</button>@endif
+  @if ($canManage && count($rows))<button type="button" role="tab" data-tab="resultaten" aria-selected="false">Resultaten</button>@endif
+  @if ($hasCm)<button type="button" role="tab" data-tab="commissie" aria-selected="false">Commissie</button>@endif
+  @if ($canManage)<button type="button" role="tab" data-tab="markten" aria-selected="false">Markten en kanalen</button>
+  <button type="button" role="tab" data-tab="instellingen" aria-selected="false">Plan en delen</button>@endif
+  <button type="button" role="tab" data-tab="beslissingen" aria-selected="false">Beslissingen en taken</button>
+</nav>
+<section class="tab-panel" data-panel="overzicht" role="tabpanel">
 <div class="grid g4">
   <div class="stat accent"><div class="l">Totaalbudget</div><div class="n">{{ $F::eur($plan->total_budget) }}</div><div class="x">{{ $plan->client->vatRate() > 0 ? 'excl. btw · incl. 21%: '.$F::eur($plan->total_budget * (1 + $plan->client->vatRate() / 100)) : ($plan->client->vat_regime === 'eu' ? 'btw verlegd, geen btw' : 'geen btw (buiten EU)') }}</div></div>
   @foreach ($plan->markets->take(2) as $m)
@@ -29,17 +43,16 @@
   @endif
 </div>
 
-@if ($warnings)
-<div class="errors" style="margin-top:20px"><strong>Controle</strong><ul>@foreach ($warnings as $w)<li>{{ $w }}</li>@endforeach</ul></div>
-@endif
 
 <div style="margin-top:20px">@include('plans._visual', ['rows' => $rows, 'amounts' => true, 'showKpis' => false])</div>
 
 <details class="card v-details" open><summary>Budget per maand (tabel)</summary>
 @include('plans._budget', ['amounts' => true, 'internal' => $internal])
 </details>
+</section>
 
 @if ($internal && count($rows))
+<section class="tab-panel" data-panel="opvolging" role="tabpanel">
 @php($tr = $calc->tracking($rows))
 <div class="card" id="opvolging"><div class="v-head"><h2>Opvolging</h2><span class="small muted">Gepland {{ $F::eur($tr['planned']) }} · geboekt {{ $F::eur($tr['booked']) }} · gefactureerd {{ $F::eur($tr['invoiced']) }} · gerealiseerd {{ $F::eur($tr['realised']) }}</span></div>
 <p class="small muted" style="margin-top:-6px">Per kanaal het jaarbedrag. Gepland komt uit het plan. Geboekt en gefactureerd blijven intern; gerealiseerd (besteed) zien beslissers van de klant als voortgang, als het plan met bedragen gedeeld is.</p>
@@ -63,9 +76,11 @@
 @endforeach
 <div class="v-legend" style="margin-top:12px"><span><i style="background:#007BB0"></i>Geboekt</span><span><i style="background:#A8822E"></i>Gefactureerd</span><span><i style="background:#013047"></i>Gerealiseerd</span><span>t.o.v. gepland</span></div>
 </div>
+</section>
 @endif
 
 @if ($canManage && count($rows))
+<section class="tab-panel" data-panel="resultaten" role="tabpanel">
 @php($results = $plan->results()->get())
 @php($reports = $plan->reports()->get())
 @php($withData = $results->pluck('month')->unique()->sort()->values())
@@ -111,9 +126,11 @@
   <div class="actions" style="margin-top:10px;justify-content:flex-end"><button class="btn">Cijfers van {{ \App\Models\Plan::MONTHS[$rm - 1] }} bewaren</button></div>
   </form>
 </div>
+</section>
 @endif
 
 @if ($internal && count($rows) && (float) $plan->commission_pct > 0)
+<section class="tab-panel" data-panel="commissie" role="tabpanel">
 @php($cm = $calc->commissionByMonth($rows))
 @php($sets = $plan->settlements()->get()->keyBy('month'))
 @php($paidSum = $sets->filter(fn ($x) => $x->paid_on)->sum(fn ($x) => $cm[$x->month - 1]))
@@ -169,9 +186,11 @@
     </div>
   </div>
 </div>
+</section>
 @endif
 
 @if ($canManage)
+<section class="tab-panel" data-panel="markten" role="tabpanel">
 <div class="card"><h2>Markten en kanalen</h2>
 <p class="small muted">Totaalbudget → markt (%) → kanaal (%) → maand (seizoensverdeling). De management fee per maand gaat van het kanaalbudget af; de rest is mediakost, waarop CPM en CPC de verwachte views en kliks geven.</p>
 @foreach ($plan->markets as $m)
@@ -227,6 +246,8 @@
 <p class="hint">Kanaal en mediapartner: kies uit de lijst of typ zelf iets nieuws; wat je typt, verschijnt de volgende keer ook in de lijst. "Zichtbaar" betekent: partners en agencies van de klant zien dit kanaal (zonder bedragen).</p>
 </div>
 
+</section>
+<section class="tab-panel" data-panel="instellingen" role="tabpanel">
 <div class="card"><h2>Plan, seizoen en interne afspraken</h2>
 <form method="post" action="{{ route('plans.update', $plan) }}">@csrf @method('put')
   <div class="grid g4">
@@ -267,8 +288,10 @@
 </form>
 @endif
 </div>
+</section>
 @endif
 
+<section class="tab-panel" data-panel="beslissingen" role="tabpanel">
 <div class="grid g2">
 <div class="card"><h2>Beslissingen</h2>
 @forelse ($plan->decisions as $d)
@@ -303,4 +326,6 @@
   <button class="btn">Taak toevoegen</button>
 </form></div>
 </div>
+</section>
+<script src="{{ asset('js/tabs.js') }}?v=2" defer></script>
 @endsection
