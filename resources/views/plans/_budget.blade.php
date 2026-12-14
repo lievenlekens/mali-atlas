@@ -1,7 +1,7 @@
 {{-- Budgettabel per maand. Verwacht: $rows, $plan, $calc, $amounts (bool), $internal (bool). Optioneel: $split (management fee en mediakost tonen; standaard bij $internal). --}}
 @php($F = \App\Support\Format::class)
 @php($M = $plan->localNames())
-@php($split = ($split ?? $internal) && $amounts)
+@php($split = ($split ?? $internal) && $amounts && array_sum(array_column($rows, 'fee_total')) > 0.005)
 @php($palette = ['#007BB0', '#A8822E', '#6A5ACD', '#2E8B6A'])
 @php($colors = collect($rows)->pluck('market')->unique('id')->values()->mapWithKeys(fn ($m, $i) => [$m->id => $palette[$i % count($palette)]]))
 @php($nowMonth = (($cm = $plan->currentMonth()) ? $cm - 1 : null))
