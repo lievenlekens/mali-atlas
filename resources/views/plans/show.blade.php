@@ -44,7 +44,7 @@
 </div>
 
 
-<div style="margin-top:20px">@include('plans._visual', ['rows' => $rows, 'amounts' => true, 'showKpis' => false])</div>
+<div style="margin-top:20px">@include('plans._visual', ['rows' => $rows, 'amounts' => true, 'showKpis' => false, 'results' => $plan->results()->get()])</div>
 
 <details class="card v-details" open><summary>Budget per maand (tabel)</summary>
 @include('plans._budget', ['amounts' => true, 'internal' => $internal])
@@ -194,33 +194,35 @@
 <section class="tab-panel" data-panel="markten" role="tabpanel">
 <div class="card"><h2>Markten en kanalen</h2>
 <p class="small muted">Totaalbudget → markt (%) → kanaal (%) → maand (seizoensverdeling). De management fee per maand gaat van het kanaalbudget af; de rest is mediakost, waarop CPM en CPC de verwachte views en kliks geven.</p>
+<form method="post" action="{{ route('markets.bulk', $plan) }}" id="bulk-mk">@csrf @method('put')</form>
 @foreach ($plan->markets as $m)
-<div class="sub-card">
-  <form method="post" action="{{ route('markets.update', $m) }}" class="filters">@csrf @method('put')
-    <input type="text" name="name" value="{{ $m->name }}" required aria-label="Markt">
-    <input type="number" name="share_pct" value="{{ (float) $m->share_pct }}" step="0.01" min="0" max="100" style="width:110px" aria-label="Aandeel markt in procent"> <span class="muted">%</span>
-    <button class="btn ghost sm">Bewaren</button>
-  </form>
+<div class="sub-card mk-edit" data-mk>
+  <div class="filters">
+    <input type="text" name="markets[{{ $m->id }}][name]" value="{{ $m->name }}" required aria-label="Markt" form="bulk-mk">
+    <input type="number" name="markets[{{ $m->id }}][share_pct]" value="{{ (float) $m->share_pct }}" step="0.01" min="0" max="100" style="width:110px" aria-label="Aandeel markt in procent" form="bulk-mk" data-mk-share> <span class="muted">% van het totaal</span>
+    <span class="mk-sum" data-mk-sum></span>
+  </div>
   <table>
   <tr><th colspan="8" style="padding-left:0"><div class="row-head"><span class="w-txt">Kanaal</span><span class="w-txt">Mediapartner</span><span>Aandeel %</span><span>CPM (€)</span><span>CPC (€)</span><span>Management fee<br>per maand (€)</span><span class="w-months">Loopt in</span><span class="w-auto">Partners</span></div></th></tr>
   @foreach ($m->placements as $p)
+  @php($n = 'placements['.$p->id.']')
   <tr><td colspan="8" style="padding:6px 0">
-    <form method="post" action="{{ route('placements.update', $p) }}" class="row-form">@csrf @method('put')
-      <span class="combo"><input type="text" name="channel" value="{{ $p->channel }}" required aria-label="Kanaal" data-combo="kanalen" autocomplete="off"></span>
-      <span class="combo"><input type="text" name="media_partner" value="{{ $p->media_partner }}" aria-label="Mediapartner" data-combo="mediapartners" autocomplete="off"></span>
-      <input type="number" name="share_pct" value="{{ (float) $p->share_pct }}" step="0.01" min="0" max="100" aria-label="Aandeel in procent">
-      <input type="number" name="cpm" value="{{ $p->cpm !== null ? (float) $p->cpm : '' }}" step="0.01" min="0" aria-label="CPM">
-      <input type="number" name="cpc" value="{{ $p->cpc !== null ? (float) $p->cpc : '' }}" step="0.01" min="0" aria-label="CPC">
-      <input type="number" name="management_fee" value="{{ (float) $p->management_fee }}" step="0.01" min="0" aria-label="Management fee per maand">
-      @include('plans._months', ['selected' => $p->runsAllYear() ? [] : $p->months(), 'label' => $p->monthsLabel()])
-      <label class="check"><input type="checkbox" name="visible_to_partners" value="1" @checked($p->visible_to_partners)> zichtbaar</label>
-      <span class="actions"><button class="btn ghost sm">Bewaren</button><button class="btn danger sm" form="del-placement-{{ $p->id }}">Verwijderen</button></span>
-    </form>
+    <div class="row-form">
+      <span class="combo"><input type="text" name="{{ $n }}[channel]" value="{{ $p->channel }}" required aria-label="Kanaal" data-combo="kanalen" autocomplete="off" form="bulk-mk"></span>
+      <span class="combo"><input type="text" name="{{ $n }}[media_partner]" value="{{ $p->media_partner }}" aria-label="Mediapartner" data-combo="mediapartners" autocomplete="off" form="bulk-mk"></span>
+      <input type="number" name="{{ $n }}[share_pct]" value="{{ (float) $p->share_pct }}" step="0.01" min="0" max="100" aria-label="Aandeel in procent" form="bulk-mk" data-pl-share>
+      <input type="number" name="{{ $n }}[cpm]" value="{{ $p->cpm !== null ? (float) $p->cpm : '' }}" step="0.01" min="0" aria-label="CPM" form="bulk-mk">
+      <input type="number" name="{{ $n }}[cpc]" value="{{ $p->cpc !== null ? (float) $p->cpc : '' }}" step="0.01" min="0" aria-label="CPC" form="bulk-mk">
+      <input type="number" name="{{ $n }}[management_fee]" value="{{ (float) $p->management_fee }}" step="0.01" min="0" aria-label="Management fee per maand" form="bulk-mk">
+      @include('plans._months', ['selected' => $p->runsAllYear() ? [] : $p->months(), 'label' => $p->monthsLabel(), 'name' => $n.'[active_months]', 'form' => 'bulk-mk'])
+      <label class="check"><input type="checkbox" name="{{ $n }}[visible_to_partners]" value="1" @checked($p->visible_to_partners) form="bulk-mk"> zichtbaar</label>
+      <span class="actions"><button class="btn danger sm" form="del-placement-{{ $p->id }}" title="Kanaal {{ $p->channel }} verwijderen">Verwijderen</button></span>
+    </div>
     <form method="post" action="{{ route('placements.destroy', $p) }}" id="del-placement-{{ $p->id }}" style="display:none">@csrf @method('delete')</form>
   </td></tr>
   @endforeach
   <tr><td colspan="8" style="padding:6px 0">
-    <form method="post" action="{{ route('placements.store', $m) }}" class="row-form">@csrf
+    <form method="post" action="{{ route('placements.store', $m) }}" class="row-form add-row">@csrf
       <span class="combo"><input type="text" name="channel" placeholder="Kies of typ kanaal" required aria-label="Nieuw kanaal" data-combo="kanalen" autocomplete="off"></span>
       <span class="combo"><input type="text" name="media_partner" placeholder="Mediapartner" aria-label="Mediapartner" data-combo="mediapartners" autocomplete="off"></span>
       <input type="number" name="share_pct" placeholder="%" step="0.01" min="0" max="100" required aria-label="Aandeel in procent">
@@ -229,13 +231,35 @@
       <input type="number" name="management_fee" placeholder="€ per maand" step="0.01" min="0" aria-label="Management fee per maand">
       @include('plans._months', ['selected' => [], 'label' => 'Hele jaar'])
       <label class="check"><input type="checkbox" name="visible_to_partners" value="1"> zichtbaar</label>
-      <span class="actions"><button class="btn sm">Toevoegen</button></span>
+      <span class="actions"><button class="btn ghost sm">Kanaal toevoegen</button></span>
     </form>
   </td></tr>
   </table>
   <form method="post" action="{{ route('markets.destroy', $m) }}" style="margin-top:8px">@csrf @method('delete')<button class="btn danger sm">Markt {{ $m->name }} verwijderen</button></form>
 </div>
 @endforeach
+@if ($plan->markets->isNotEmpty())
+<div class="save-bar"><span class="muted small" data-mk-total></span><button class="btn" form="bulk-mk">Alles bewaren</button></div>
+@endif
+<script>
+(function () {
+  var cards = document.querySelectorAll('[data-mk]');
+  function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString('nl-BE') + '%'; }
+  function upd() {
+    var total = 0;
+    cards.forEach(function (c) {
+      var ms = parseFloat((c.querySelector('[data-mk-share]') || {}).value) || 0; total += ms;
+      var sum = 0; c.querySelectorAll('[data-pl-share]').forEach(function (i) { sum += parseFloat(i.value) || 0; });
+      var el = c.querySelector('[data-mk-sum]'); var ok = Math.abs(sum - 100) < 0.01;
+      el.textContent = 'Kanalen samen: ' + fmt(sum) + (ok ? '' : ' (moet 100% zijn)'); el.className = 'mk-sum ' + (ok ? 'ok' : 'bad');
+    });
+    var t = document.querySelector('[data-mk-total]');
+    if (t) { var ok = Math.abs(total - 100) < 0.01; t.textContent = 'Markten samen: ' + fmt(total) + (ok ? '' : ' (moet 100% zijn)'); t.className = 'small ' + (ok ? 'muted' : 'bad'); }
+  }
+  document.addEventListener('input', function (e) { if (e.target.matches('[data-mk-share],[data-pl-share]')) upd(); });
+  upd();
+})();
+</script>
 <script type="application/json" id="combo-kanalen">@json(\App\Models\Placement::channelOptions())</script>
 <script type="application/json" id="combo-mediapartners">@json(\App\Models\Placement::partnerOptions())</script>
 <script src="{{ asset('js/combo.js') }}?v=1" defer></script>

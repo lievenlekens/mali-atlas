@@ -117,4 +117,11 @@ return [
     'results_month_note' => 'The percentage is the difference from what the plan expects for that month: +20% means 20% more than expected. For CPM and CPC, lower is better. Reach does not add up across months, because the same people come back.',
     'status_until' => 'Status up to :month',
     'status_open' => 'View the results',
+    'achieved' => 'achieved',
+    'calendar_note_results' => 'The percentage in a month is the difference between the result and what the plan expected: green is better, orange is weaker.',
+    'legend_above' => 'Above expectation',
+    'legend_below' => 'Below expectation',
+    'legend_expected' => 'Expected by the plan',
+    'month' => 'Month',
+    'difference' => 'Difference',
 ];

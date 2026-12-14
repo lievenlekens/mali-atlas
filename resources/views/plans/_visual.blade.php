@@ -12,6 +12,10 @@
   $uid = 'v'.$plan->id.'-'.substr(md5(uniqid('', true)), 0, 5);
   $nowMonth = (int) $plan->year === (int) now()->year ? now()->month - 1 : null;
   $tracking = $calc->tracking($rows);
+  // Gehaald tegenover verwacht per kanaal en maand (alleen bevestigde resultaten), voor de kalender
+  $results ??= collect();
+  $resBy = $results->keyBy(fn ($x) => $x->placement_id.'-'.$x->month);
+  $hasRes = $results->isNotEmpty();
 
   // Per markt: kleur, aandeel, totaal, maanden, kanalen
   $markets = [];
@@ -51,8 +55,7 @@
 @if ($showKpis)
 <div class="v-kpis">
   @if ($amounts)<div class="v-kpi main"><span class="l">{{ __('atlas.total_budget') }}</span><span class="n">{{ $F::eur($plan->total_budget) }}</span></div>@endif
-  <div class="v-kpi"><span class="l">{{ __('atlas.channels') }}</span><span class="n">{{ count($rows) }}</span><span class="x">{{ count($markets) }} {{ trans_choice('atlas.markets_count', count($markets)) }}</span></div>
-  <div class="v-kpi"><span class="l">{{ __('atlas.period') }}</span><span class="n sm">{{ $periodOf($activeAll) }} {{ $plan->year }}</span></div>
+  <div class="v-kpi"><span class="l">{{ __('atlas.period') }}</span><span class="n sm">{{ $periodOf($activeAll) }} {{ $plan->year }}</span><span class="x">{{ count($rows) }} {{ mb_strtolower(__('atlas.channels')) }} in {{ count($markets) }} {{ trans_choice('atlas.markets_count', count($markets)) }}</span></div>
   @if ($views)<div class="v-kpi"><span class="l">{{ __('atlas.expected_views') }}</span><span class="n">{{ $F::num($views) }}</span></div>@endif
   @if ($clicks)<div class="v-kpi"><span class="l">{{ __('atlas.expected_clicks') }}</span><span class="n">{{ $F::num($clicks) }}</span></div>@endif
   @if ($amounts && $tracking['has_realised'] && $tracking['planned'] > 0)
@@ -112,8 +115,13 @@
           <div class="v-bar" style="grid-column:{{ $a }} / {{ $b + 1 }};--c:{{ $mk['color'] }}">
             @for ($m = $a; $m <= $b; $m++)
               @php($v = $r['months'][$m - 1])
-              <span tabindex="0" style="opacity:{{ round(0.45 + 0.55 * $v / $rowMax, 2) }}"
-                data-tip="{{ $mk['name'] }} · {{ $r['placement']->channel }} · {{ $M[$m - 1] }}{{ $amounts ? ' · '.$F::eur($v) : '' }}"></span>
+              @php($res = $resBy[$r['placement']->id.'-'.$m] ?? null)
+              @php($e = $res ? \App\Services\BudgetCalculator::expectedByMonth($r)[$m] : null)
+              @php($useViews = $res && $res->impressions && ($e['views'] ?? 0) > 0)
+              @php($got = $res ? ($useViews ? $res->impressions : $res->clicks) : null)
+              @php($want = $res ? ($useViews ? $e['views'] : ($e['clicks'] ?? 0)) : null)
+              <span tabindex="0" style="--o:{{ round(0.45 + 0.55 * $v / $rowMax, 2) }}"
+                data-tip="{{ $mk['name'] }} · {{ $r['placement']->channel }} · {{ $M[$m - 1] }}{{ $amounts ? ' · '.$F::eur($v) : '' }}{{ $got && $want ? ' · '.__('atlas.achieved').' '.$F::num($got).' '.mb_strtolower($useViews ? __('atlas.views') : __('atlas.clicks')).' ('.$F::diffPct($got, $want).')' : '' }}">@if ($got && $want)<b class="v-res {{ $got >= $want ? 'pos' : 'neg' }}">{{ $F::diffPct($got, $want) }}</b>@endif</span>
             @endfor
           </div>
           @endforeach
@@ -121,7 +129,7 @@
       </div>
     @endforeach
   </div>
-  <p class="v-note">{{ $amounts ? __('atlas.calendar_note_amounts') : __('atlas.calendar_note') }}</p>
+  <p class="v-note">{{ $amounts ? __('atlas.calendar_note_amounts') : __('atlas.calendar_note') }}@if ($hasRes) {{ __('atlas.calendar_note_results') }}@endif</p>
   @endif
 </div>
 

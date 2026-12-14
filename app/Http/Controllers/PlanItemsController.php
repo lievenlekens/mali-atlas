@@ -9,6 +9,7 @@ use App\Models\Plan;
 use App\Models\Task;
 use App\Support\Access;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /** Markten, kanalen, beslissingen en taken binnen een plan. */
@@ -33,6 +34,66 @@ class PlanItemsController extends Controller
         Activity::record('markt gewijzigd', $market->plan, details: $market->name.': '.$old.'% → '.$market->share_pct.'%');
 
         return back()->with('status', 'Markt bewaard.');
+    }
+
+    /** Alle markten en kanalen van een plan in één keer bewaren. Alleen wat echt veranderde, komt in het logboek. */
+    public function updateAll(Request $request, Plan $plan)
+    {
+        $this->manage($request, $plan);
+        $data = $request->validate([
+            'markets' => 'array',
+            'markets.*.name' => 'required|string|max:100',
+            'markets.*.share_pct' => 'required|numeric|min:0|max:100',
+            'placements' => 'array',
+            'placements.*.channel' => 'required|string|max:150',
+            'placements.*.media_partner' => 'nullable|string|max:150',
+            'placements.*.share_pct' => 'required|numeric|min:0|max:100',
+            'placements.*.cpm' => 'nullable|numeric|min:0',
+            'placements.*.cpc' => 'nullable|numeric|min:0',
+            'placements.*.management_fee' => 'nullable|numeric|min:0',
+            'placements.*.active_months' => 'nullable|array',
+            'placements.*.active_months.*' => 'integer|between:1,12',
+        ]);
+        $markets = $plan->markets()->with('placements')->get();
+        $changes = [];
+        DB::transaction(function () use ($data, $markets, &$changes) {
+            foreach ($markets as $m) {
+                if (isset($data['markets'][$m->id])) {
+                    $m->fill($data['markets'][$m->id]);
+                    if ($m->isDirty()) {
+                        $changes[] = $m->name.': '.collect($m->getDirty())->map(fn ($v, $k) => $k.' '.$m->getOriginal($k).' → '.$v)->join(', ');
+                        $m->save();
+                    }
+                }
+                foreach ($m->placements as $p) {
+                    if (! isset($data['placements'][$p->id])) {
+                        continue;
+                    }
+                    $in = $data['placements'][$p->id];
+                    $months = array_values(array_unique(array_map('intval', $in['active_months'] ?? [])));
+                    sort($months);
+                    $p->fill([
+                        'channel' => $in['channel'],
+                        'media_partner' => $in['media_partner'] ?? null,
+                        'share_pct' => $in['share_pct'],
+                        'cpm' => $in['cpm'] ?? null,
+                        'cpc' => $in['cpc'] ?? null,
+                        'management_fee' => $in['management_fee'] ?? 0,
+                        'active_months' => (count($months) === 0 || count($months) === 12) ? null : $months,
+                        'visible_to_partners' => ! empty($in['visible_to_partners']),
+                    ]);
+                    if ($p->isDirty()) {
+                        $changes[] = $m->name.' · '.$p->getOriginal('channel').': '.collect($p->getDirty())->keys()->map(fn ($k) => ['share_pct' => 'aandeel', 'cpm' => 'CPM', 'cpc' => 'CPC', 'management_fee' => 'management fee', 'active_months' => 'maanden', 'visible_to_partners' => 'zichtbaarheid', 'media_partner' => 'mediapartner', 'channel' => 'naam'][$k] ?? $k)->join(', ');
+                        $p->save();
+                    }
+                }
+            }
+        });
+        foreach ($changes as $c) {
+            Activity::record('kanaal gewijzigd', $plan, details: $c);
+        }
+
+        return back()->with('status', $changes ? count($changes).' '.(count($changes) === 1 ? 'wijziging' : 'wijzigingen').' bewaard.' : 'Niets gewijzigd.');
     }
 
     public function destroyMarket(Request $request, Market $market)

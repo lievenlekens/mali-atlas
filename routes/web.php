@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/plannen/{plan}/markten', [PlanItemsController::class, 'storeMarket'])->name('markets.store');
         Route::put('/markten/{market}', [PlanItemsController::class, 'updateMarket'])->name('markets.update');
+        Route::put('/plannen/{plan}/markten-en-kanalen', [PlanItemsController::class, 'updateAll'])->name('markets.bulk');
         Route::delete('/markten/{market}', [PlanItemsController::class, 'destroyMarket'])->name('markets.destroy');
         Route::post('/markten/{market}/kanalen', [PlanItemsController::class, 'storePlacement'])->name('placements.store');
         Route::put('/kanalen/{placement}', [PlanItemsController::class, 'updatePlacement'])->name('placements.update');

@@ -117,4 +117,11 @@ return [
     'results_month_note' => 'Het percentage is de afwijking tegenover wat het plan voor die maand verwacht: +20% is 20% meer dan verwacht. Bij CPM en CPC is lager beter. Bereik telt niet op over maanden, omdat dezelfde mensen terugkomen.',
     'status_until' => 'Stand tot en met :month',
     'status_open' => 'Bekijk de resultaten',
+    'achieved' => 'gehaald',
+    'calendar_note_results' => 'Het percentage in een maand is de afwijking van het resultaat tegenover wat het plan verwachtte: groen is beter, oranje minder goed.',
+    'legend_above' => 'Boven verwachting',
+    'legend_below' => 'Onder verwachting',
+    'legend_expected' => 'Verwacht volgens het plan',
+    'month' => 'Maand',
+    'difference' => 'Verschil',
 ];

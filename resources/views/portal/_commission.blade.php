@@ -19,20 +19,24 @@
     <div class="{{ $cmToInvoice < 0 ? 'over' : '' }}"><span class="l">{{ $cmToInvoice < 0 ? __('atlas.commission_over') : __('atlas.commission_to_invoice') }}</span><span class="n">{{ $F::eur(abs($cmToInvoice)) }}</span>
       <span class="x">{{ $cmToInvoice < 0 ? __('atlas.commission_credit_hint') : ($cmDrift >= 0.5 ? __('atlas.commission_after_correction', ['amount' => $F::eur($cmDrift)]) : __('atlas.commission_to_invoice_hint')) }}</span></div>
   </div>
-  <div class="cm-months">
-    @foreach (__('atlas.months') as $i => $mn)
-    @php($st = $sets->get($i + 1))
-    @php($inv = $st?->partner_invoice_amount !== null ? (float) $st->partner_invoice_amount : null)
-    @php($diff = $inv !== null ? round($inv - $commission['months'][$i], 2) : 0)
-    @php($state = $st?->paid_on ? 'paid' : ($st?->partner_invoice_number ? 'invoiced' : 'todo'))
-    <div class="cm-m {{ $state }}" tabindex="0" data-tip="{{ $mn }} · {{ __('atlas.commission_calculated') }} {{ $F::eur($commission['months'][$i]) }}{{ $inv !== null ? ' · '.__('atlas.invoice').' '.$F::eur($inv) : '' }}{{ $st?->paid_on ? ' · '.__('atlas.paid_on').' '.$F::date($st->paid_on) : '' }}">
-      <span class="mn">{{ $mn }}</span>
-      <span class="amt">{{ $F::eur($inv ?? $commission['months'][$i]) }}</span>
-      @if (abs($diff) >= 0.5)<span class="df {{ $diff > 0 ? 'neg' : '' }}">{{ $diff > 0 ? '+' : '−' }}{{ $F::eur(abs($diff)) }}</span>@endif
-      @if ($st?->partner_invoice_number)<span class="nr">{{ __('atlas.invoice') }} {{ $st->partner_invoice_number }}</span>@endif
-      <span class="st">{{ $state === 'paid' ? __('atlas.paid_on').' '.$st->paid_on->format('d/m') : ($state === 'invoiced' ? __('atlas.not_paid') : __('atlas.not_invoiced')) }}</span>
-    </div>
+  @php($billed = $sets->filter(fn ($x) => $x->partner_invoice_number || $x->partner_invoice_amount !== null)->sortKeys())
+  @php($todo = collect(range(1, 12))->reject(fn ($m) => $billed->has($m))->filter(fn ($m) => ($commission['months'][$m - 1] ?? 0) > 0)->values())
+  @php($M = __('atlas.months'))
+  @if ($billed->isNotEmpty())
+  <div class="scroll"><table class="cm-list">
+    <tr><th>{{ __('atlas.month') }}</th><th>{{ ucfirst(__('atlas.invoice')) }}</th><th class="num">{{ __('atlas.commission_invoiced') }}</th><th class="num">{{ ucfirst(__('atlas.commission_calculated')) }}</th><th class="num">{{ __('atlas.difference') }}</th><th>{{ __('atlas.status') }}</th></tr>
+    @foreach ($billed as $m => $st)
+    @php($inv = $st->partner_invoice_amount !== null ? (float) $st->partner_invoice_amount : null)
+    @php($diff = $inv !== null ? round($inv - $commission['months'][$m - 1], 2) : 0)
+    <tr><td><strong>{{ ucfirst($M[$m - 1]) }}</strong></td><td>{{ $st->partner_invoice_number ?: '—' }}</td>
+      <td class="num">{{ $inv !== null ? $F::eur($inv) : '—' }}</td><td class="num muted">{{ $F::eur($commission['months'][$m - 1]) }}</td>
+      <td class="num">@if (abs($diff) >= 0.5)<span class="{{ $diff > 0 ? 'neg' : 'pos' }}">{{ $diff > 0 ? '+' : '−' }}{{ $F::eur(abs($diff)) }}</span>@else<span class="muted">—</span>@endif</td>
+      <td>@if ($st->paid_on)<span class="pill paid">{{ __('atlas.paid_on') }} {{ $F::date($st->paid_on) }}</span>@else<span class="pill open">{{ __('atlas.not_paid') }}</span>@endif</td></tr>
     @endforeach
-  </div>
+  </table></div>
+  @endif
+  @if ($todo->isNotEmpty())
+  <p class="cm-todo"><strong>{{ __('atlas.commission_to_invoice') }}:</strong> {{ $M[$todo->first() - 1] }}@if ($todo->count() > 1) – {{ $M[$todo->last() - 1] }}@endif, {{ $F::eur($todo->sum(fn ($m) => $commission['months'][$m - 1])) }} {{ mb_strtolower(__('atlas.commission_calculated')) }}@if ($cmDrift >= 0.5), {{ __('atlas.commission_after_correction', ['amount' => $F::eur($cmDrift)]) }}@endif.</p>
+  @endif
 </div>
 @endif
