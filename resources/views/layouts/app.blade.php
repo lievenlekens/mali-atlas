@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<script>document.documentElement.classList.add('js')</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>@yield('title', 'Atlas') · Mali Media Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=12">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=13">
 </head>
 <body>
 @php($me = auth()->user())
 <header class="topbar">
-  <a class="logo" href="{{ route('home') }}">mali media group<span class="dot">.</span><small>atlas</small></a>
+  <a class="logo" href="{{ route('home') }}">mali media group<span class="dot">.</span><span class="logo-atlas">@include('partials.atlas-mark', ['size' => 20, 'color' => '#ffffff', 'class' => 'topbar-globe'])<span>atlas<span class="dot">.</span></span></span></a>
   <nav class="nav">
     @if ($me->isInternal())
     <a href="{{ route('clients.index') }}" class="{{ request()->routeIs('clients.*', 'plans.*') ? 'on' : '' }}">Klanten</a>
