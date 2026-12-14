@@ -36,6 +36,18 @@ class ImportRates extends Command
         $todo = [];
         foreach ($data['rates'] as $r) {
             $hit = $all->first(fn ($x) => mb_strtolower($x[0]->name) === mb_strtolower($r['market']) && mb_strtolower($x[1]->channel) === mb_strtolower($r['channel']));
+            if (! $hit && ! empty($r['nieuw'])) {
+                // Nieuw kanaal in een bestaande markt.
+                $m = $plan->markets()->whereRaw('LOWER(name) = ?', [mb_strtolower($r['market'])])->first();
+                if (! $m) {
+                    $this->error('Markt niet gevonden: '.$r['market'].'. Niets gewijzigd.');
+
+                    return self::FAILURE;
+                }
+                $todo[] = [$m, new \App\Models\Placement(['channel' => $r['channel'], 'share_pct' => 0]), $r];
+
+                continue;
+            }
             if (! $hit) {
                 $this->error('Niet gevonden: '.$r['market'].' · '.$r['channel'].'. Niets gewijzigd.');
 
@@ -46,7 +58,8 @@ class ImportRates extends Command
         // Aandelen per markt moeten na de wijziging op 100% uitkomen.
         foreach (collect($todo)->groupBy(fn ($t) => $t[0]->id) as $group) {
             $m = $group[0][0];
-            $sum = $m->placements()->get()->sum(fn ($p) => (float) (collect($group)->first(fn ($t) => $t[1]->id === $p->id)[2]['share_pct'] ?? $p->share_pct));
+            $sum = $m->placements()->get()->sum(fn ($p) => (float) (collect($group)->first(fn ($t) => $t[1]->id === $p->id)[2]['share_pct'] ?? $p->share_pct))
+                + collect($group)->filter(fn ($t) => ! $t[1]->exists)->sum(fn ($t) => (float) $t[2]['share_pct']);
             if (abs($sum - 100) > 0.01) {
                 $this->error('Aandelen in '.$m->name.' komen uit op '.$sum.'% in plaats van 100%. Niets gewijzigd.');
 
@@ -86,6 +99,16 @@ class ImportRates extends Command
                 Activity::record('markt gewijzigd', $plan, details: $m->name.': '.$old.'% → '.$share.'%. '.($data['reason'] ?? ''));
             }
             foreach ($todo as [$m, $p, $r]) {
+                if (! $p->exists) {
+                    $p = $m->placements()->create([
+                        'channel' => $r['channel'], 'share_pct' => $r['share_pct'], 'cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null,
+                        'season' => $r['season'] ?? null, 'active_months' => $r['active_months'] ?? null,
+                        'management_fee' => $r['management_fee'] ?? 0, 'position' => (int) $m->placements()->max('position') + 1,
+                    ]);
+                    Activity::record('kanaal toegevoegd', $plan, details: $p->channel.' ('.$m->name.'): aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—').'. '.($data['reason'] ?? ''));
+
+                    continue;
+                }
                 $old = 'aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—');
                 $p->update(array_filter(['share_pct' => $r['share_pct'] ?? null, 'cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null, 'season' => $r['season'] ?? null], fn ($v) => $v !== null));
                 Activity::record('kanaal gewijzigd', $plan, details: $p->channel.' ('.$m->name.'): '.$old.' → aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—').(isset($r['season']) ? ', eigen seizoen '.implode('/', $r['season']) : '').'. '.($data['reason'] ?? ''));

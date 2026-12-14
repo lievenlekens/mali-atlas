@@ -1,0 +1,59 @@
+{
+ "plan": "Malta Benelux",
+ "year": 2026,
+ "reason": "ChatGPT ads toegevoegd (20 nov - 31 dec, budget € 3.400 media + management fee), op vraag van Lieven 14-12-2026; overige kanalen in België naar verhouding verlaagd.",
+ "rates": [
+  {
+   "market": "België",
+   "channel": "Instagram video",
+   "share_pct": 15.59
+  },
+  {
+   "market": "België",
+   "channel": "Facebook",
+   "share_pct": 17.23
+  },
+  {
+   "market": "België",
+   "channel": "Facebook video",
+   "share_pct": 18.85
+  },
+  {
+   "market": "België",
+   "channel": "Google Ads",
+   "share_pct": 32.33
+  },
+  {
+   "market": "België",
+   "channel": "TikTok",
+   "share_pct": 12.91
+  },
+  {
+   "market": "België",
+   "channel": "ChatGPT ads",
+   "nieuw": true,
+   "share_pct": 3.09,
+   "cpm": 32.0,
+   "cpc": 2.25,
+   "management_fee": 150,
+   "active_months": [
+    11,
+    12
+   ],
+   "season": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    36.49,
+    63.51
+   ]
+  }
+ ]
+}

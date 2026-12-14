@@ -8,7 +8,7 @@ use App\Support\Format;
 use Illuminate\Support\Collection;
 
 /**
- * Voorstel voor de hoogtepunten van een maand, uit de bevestigde resultaten en de marktgemiddelden.
+ * Voorstel voor de hoogtepunten van een maand, uit de bevestigde resultaten.
  * Het team leest en past aan voor de klant ze ziet.
  */
 class Highlights
@@ -59,11 +59,6 @@ class Highlights
             if ($m->count() > 1 && $m->first() - $m->last() >= 3) {
                 $lines[] = $m->keys()->first().' deed het beter dan '.$m->keys()->last().' ('.self::dev($m->first()).' tegenover '.self::dev($m->last()).').';
             }
-        }
-        $bm = Benchmark::where('plan_id', $plan->id)->where('month', $month)->get();
-        $cheap = $bm->filter(fn ($b) => $b->metric === 'cpc' && $b->market > 0 && $b->value > 0)->sortBy(fn ($b) => $b->value / $b->market)->first();
-        if ($cheap) {
-            $lines[] = $cheap->channel.' kost '.Format::eur($cheap->value, 2).' per klik, tegenover '.Format::eur($cheap->market, 2).' gemiddeld in de markt.';
         }
         if (($worst = $sorted->last()) && $worst['d'] <= -8) {
             $lines[] = $worst['name'].' bleef '.Format::num(abs(round($worst['d']))).'% onder de verwachting; dat volgen we op.';
