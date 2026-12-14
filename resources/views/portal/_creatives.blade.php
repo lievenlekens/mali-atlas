@@ -11,16 +11,25 @@
     </div>
   </div>
   @foreach ($byMonth as $m => $list)
-  <div class="ads-grid" data-ads-panel="{{ $m }}" @if ($m !== $last) hidden @endif>
-    @foreach ($list as $c)
-    <figure class="ad {{ $c->visible ? '' : 'off' }}">
-      <button type="button" class="ad-open" data-ad-src="{{ route('creatives.show', $c) }}" data-ad-caption="{{ $c->caption }}" data-ad-label="{{ trim(($c->channel ?? '').($c->market ? ' · '.$c->market : '')) }}" aria-label="{{ __('atlas.ads_open') }}: {{ $c->channel }}">
-        <img src="{{ route('creatives.show', $c) }}" alt="{{ $c->caption ?: $c->channel }}" loading="lazy" @if ($c->width) width="{{ $c->width }}" height="{{ $c->height }}" @endif>
-      </button>
-      <figcaption>@if ($c->market)@include('partials.flag', ['name' => $c->market, 'size' => 14])@endif<span>{{ $c->channel ?: __('atlas.ads_other') }}</span>
-        @if ($manage)<form method="post" action="{{ route('creatives.toggle', [$plan, $c]) }}">@csrf<button class="ad-hide" title="{{ $c->visible ? 'Verbergen voor de klant' : 'Weer tonen aan de klant' }}">{{ $c->visible ? 'Verbergen' : 'Tonen' }}</button></form>@endif
-      </figcaption>
-    </figure>
+  <div class="ads-month" data-ads-panel="{{ $m }}" @if ($m !== $last) hidden @endif>
+    @foreach ($list->groupBy(fn ($c) => $c->channel ?: __('atlas.ads_other'))->sortBy(fn ($g, $k) => array_search($k, ['Facebook', 'Facebook video', 'Instagram video', 'TikTok', 'Google Ads'], true) === false ? 99 : array_search($k, ['Facebook', 'Facebook video', 'Instagram video', 'TikTok', 'Google Ads'], true)) as $channel => $group)
+    <section class="ads-channel">
+      <h3>{{ $channel }} <span>{{ $group->count() }}</span></h3>
+      <div class="ads-grid">
+      @foreach ($group as $c)
+      <figure class="ad {{ $c->visible ? '' : 'off' }}">
+        <button type="button" class="ad-open" data-ad-src="{{ route('creatives.show', $c) }}" data-ad-caption="{{ $c->caption }}" data-ad-label="{{ trim(($c->channel ?? '').($c->market ? ' · '.$c->market : '').' · '.$M[$c->month - 1]) }}" aria-label="{{ __('atlas.ads_open') }}: {{ $c->channel }}">
+          <img src="{{ route('creatives.show', $c) }}" alt="{{ $c->caption ?: $c->channel }}" loading="lazy" @if ($c->width) width="{{ $c->width }}" height="{{ $c->height }}" @endif>
+        </button>
+        @if ($c->market || $manage)
+        <figcaption>@if ($c->market)@include('partials.flag', ['name' => $c->market, 'size' => 14])<span>{{ $c->market }}</span>@endif
+          @if ($manage)<form method="post" action="{{ route('creatives.toggle', [$plan, $c]) }}">@csrf<button class="ad-hide" title="{{ $c->visible ? 'Verbergen voor de klant' : 'Weer tonen aan de klant' }}">{{ $c->visible ? 'Verbergen' : 'Tonen' }}</button></form>@endif
+        </figcaption>
+        @endif
+      </figure>
+      @endforeach
+      </div>
+    </section>
     @endforeach
   </div>
   @endforeach

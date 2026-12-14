@@ -577,3 +577,9 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 .ad-dialog img{display:block;max-width:100%;max-height:72vh;margin:0 auto}
 .ad-meta{padding:16px 22px 20px}.ad-meta strong{color:var(--navy)}.ad-meta p{margin:6px 0 0;color:var(--text)}
 .ad-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1;cursor:pointer;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
+.ads-channel{margin-top:8px}
+.ads-channel+.ads-channel{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.ads-channel h3{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--navy);margin:0 0 14px}
+.ads-channel h3 span{font-size:12px;font-weight:500;color:var(--muted);background:var(--light);border-radius:999px;padding:2px 9px}
+.ads-grid{columns:5 190px}

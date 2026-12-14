@@ -243,6 +243,7 @@ class PptxReport
             }
         }
         $out = [];
+        $seen = [];
         $lastChannel = null;
         foreach ($this->slides as $no => $s) {
             $all = mb_strtolower(implode(' | ', $s['texts']));
@@ -271,9 +272,10 @@ class PptxReport
                 }
                 $bin = $this->zip->getFromName($m);
                 $info = $bin !== false ? @getimagesizefromstring($bin) : false;
-                if (! $info || min($info[0], $info[1]) < 300 || ! self::interesting($bin)) {
+                if (! $info || min($info[0], $info[1]) < 300 || isset($seen[md5($bin)]) || ! self::interesting($bin)) {
                     continue;
                 }
+                $seen[md5($bin)] = true;
                 $found[] = ['media' => $m, 'channel' => $channel, 'market' => count($mk) === 1 ? $mk[0] : null, 'caption' => null, 'slide' => $no];
             }
             // Een tekst hoort maar zeker bij een beeld als er op de dia maar één advertentie staat

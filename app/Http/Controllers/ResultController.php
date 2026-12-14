@@ -121,7 +121,7 @@ class ResultController extends Controller
             $n = $report->extension() === 'pptx' ? $this->saveCreatives($plan, $report, $month) : 0;
             $report->forceFill(['processed_at' => now(), 'month' => $month])->save();
 
-            return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', $n.' advertenties toegevoegd bij '.Plan::MONTHS[$month - 1].'. De cijfers zijn niet gewijzigd.');
+            return redirect()->to(route('plans.show', $plan).'#advertenties')->with('status', $n.' advertenties toegevoegd bij '.Plan::MONTHS[$month - 1].'. De cijfers zijn niet gewijzigd.');
         }
         $data = $request->validate([
             'month' => 'required|integer|min:1|max:12',
@@ -232,7 +232,7 @@ class ResultController extends Controller
         abort_unless($creative->plan_id === $plan->id, 404);
         $creative->forceFill(['visible' => ! $creative->visible])->save();
 
-        return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', $creative->visible ? 'Advertentie weer zichtbaar voor de klant.' : 'Advertentie verborgen voor de klant.');
+        return redirect()->to(route('plans.show', $plan).'#advertenties')->with('status', $creative->visible ? 'Advertentie weer zichtbaar voor de klant.' : 'Advertentie verborgen voor de klant.');
     }
 
     /** Cijfers van één maand met de hand invullen of verbeteren (bv. uit een PDF-rapport). */

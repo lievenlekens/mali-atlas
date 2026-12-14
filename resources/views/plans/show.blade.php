@@ -27,6 +27,8 @@
   @if ($canManage)<button type="button" role="tab" data-tab="markten" aria-selected="false">Markten en kanalen</button>@endif
   @if ($internal && count($rows))<button type="button" role="tab" data-tab="opvolging" aria-selected="false">Opvolging</button>@endif
   @if ($canManage && count($rows))<button type="button" role="tab" data-tab="resultaten" aria-selected="false">Resultaten</button>@endif
+  @php($allCreatives = $plan->creatives()->get())
+  @if ($allCreatives->isNotEmpty())<button type="button" role="tab" data-tab="advertenties" aria-selected="false">Advertenties</button>@endif
   <button type="button" role="tab" data-tab="beslissingen" aria-selected="false">Beslissingen en taken</button>
   @if ($canManage)<button type="button" role="tab" data-tab="instellingen" aria-selected="false">Plan en delen</button>@endif
   @if ($hasCm)<button type="button" role="tab" data-tab="commissie" aria-selected="false">Commissie</button>@endif
@@ -82,7 +84,6 @@
 @if ($canManage && count($rows))
 <section class="tab-panel" data-panel="resultaten" role="tabpanel">
 @php($results = $plan->results()->get())
-@include('portal._creatives', ['creatives' => $plan->creatives()->get(), 'manage' => true])
 @include('portal._results_months', ['results' => $results])
 @php($reports = $plan->reports()->get())
 @php($withData = $results->pluck('month')->unique()->sort()->values())
@@ -328,6 +329,7 @@
 </section>
 @endif
 
+@if ($allCreatives->isNotEmpty())<section class="tab-panel" data-panel="advertenties" role="tabpanel">@include('portal._creatives', ['creatives' => $allCreatives, 'manage' => true])</section>@endif
 <section class="tab-panel" data-panel="beslissingen" role="tabpanel">
 <div class="grid g2">
 <div class="card"><h2>Beslissingen</h2>
