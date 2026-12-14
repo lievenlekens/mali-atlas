@@ -7,6 +7,7 @@
 <form method="post" action="{{ route('clients.store') }}" class="filters">@csrf
   <input type="text" name="name" placeholder="Naam van de klant" required style="min-width:280px">
   <select name="language"><option value="nl">Nederlands</option><option value="fr">Frans</option><option value="en">Engels</option></select>
+  <select name="vat_regime" aria-label="Btw">@foreach (\App\Models\Client::VAT_REGIMES as $k => $v)<option value="{{ $k }}">{{ $k === 'be' ? 'België (21% btw)' : ($k === 'eu' ? 'EU (btw verlegd)' : 'Buiten EU (geen btw)') }}</option>@endforeach</select>
   <button class="btn gold">Klant aanmaken</button>
 </form></div>
 @endif

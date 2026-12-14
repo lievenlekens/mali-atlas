@@ -86,4 +86,7 @@ return [
     'invoice' => 'factuur',
     'paid_on' => 'betaald op',
     'not_invoiced' => 'nog geen factuur',
+    'vat_note_be' => 'Alle bedragen zijn exclusief btw.',
+    'vat_note_eu' => 'Alle bedragen zijn zonder btw (btw verlegd).',
+    'vat_note_non_eu' => 'Alle bedragen zijn zonder btw.',
 ];

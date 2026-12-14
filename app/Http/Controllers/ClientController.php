@@ -21,7 +21,11 @@ class ClientController extends Controller
     public function store(Request $request)
     {
         abort_unless(in_array($request->user()->role, ['beheerder', 'accountmanager'], true), 403);
-        $data = $request->validate(['name' => 'required|string|max:150', 'language' => 'required|in:nl,fr,en']);
+        $data = $request->validate([
+            'name' => 'required|string|max:150', 'language' => 'required|in:nl,fr,en',
+            'vat_regime' => ['nullable', Rule::in(array_keys(Client::VAT_REGIMES))],
+        ]);
+        $data['vat_regime'] ??= 'be';
         $client = Client::create($data);
         // Wie een klant aanmaakt, hoort meteen bij het team van die klant.
         if (! $request->user()->isAdmin()) {
@@ -45,7 +49,13 @@ class ClientController extends Controller
     public function update(Request $request, Client $client)
     {
         $this->authorizeManage($request, $client);
-        $client->update($request->validate(['name' => 'required|string|max:150', 'language' => 'required|in:nl,fr,en', 'notes' => 'nullable|string|max:5000']));
+        $data = $request->validate([
+            'name' => 'required|string|max:150', 'language' => 'required|in:nl,fr,en', 'notes' => 'nullable|string|max:5000',
+            'country' => 'nullable|string|size:2', 'vat_number' => 'nullable|string|max:30',
+            'vat_regime' => ['required', Rule::in(array_keys(Client::VAT_REGIMES))],
+        ]);
+        $data['country'] = isset($data['country']) ? strtoupper($data['country']) : null;
+        $client->update($data);
         Activity::record('klant gewijzigd', client: $client);
 
         return back()->with('status', 'Klant bewaard.');

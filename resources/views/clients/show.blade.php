@@ -2,7 +2,7 @@
 @section('title', $client->name)
 @section('content')
 @php(\App\Support\Format::class)
-<div class="head"><div><h1>{{ $client->name }}</h1><p class="sub">Dossier · taal {{ strtoupper($client->language) }}</p></div></div>
+<div class="head"><div><h1>{{ $client->name }}</h1><p class="sub">Dossier · taal {{ strtoupper($client->language) }} · {{ $client->vat_regime === 'be' ? 'bedragen excl. btw (21%)' : ($client->vat_regime === 'eu' ? 'btw verlegd' : 'geen btw (buiten EU)') }}</p></div></div>
 
 <div class="grid g2">
 <div class="card"><h2>Plannen</h2>
@@ -51,6 +51,12 @@
 <form method="post" action="{{ route('clients.update', $client) }}">@csrf @method('put')
   <div class="grid g2"><div class="field"><label>Naam</label><input type="text" name="name" value="{{ $client->name }}" required></div>
   <div class="field"><label>Taal</label><select name="language">@foreach (['nl' => 'Nederlands', 'fr' => 'Frans', 'en' => 'Engels'] as $k => $v)<option value="{{ $k }}" @selected($client->language === $k)>{{ $v }}</option>@endforeach</select></div></div>
+  <div class="grid g3">
+    <div class="field"><label>Land (2 letters, bv. BE, MT, NL)</label><input type="text" name="country" value="{{ $client->country }}" maxlength="2" style="text-transform:uppercase"></div>
+    <div class="field"><label>Btw-nummer</label><input type="text" name="vat_number" value="{{ $client->vat_number }}" placeholder="bv. MT12345678"></div>
+    <div class="field"><label>Btw</label><select name="vat_regime">@foreach (\App\Models\Client::VAT_REGIMES as $k => $v)<option value="{{ $k }}" @selected(($client->vat_regime ?: 'be') === $k)>{{ $v['label'] }}</option>@endforeach</select></div>
+  </div>
+  <p class="small muted" style="margin-top:-4px">Alle bedragen in Atlas zijn zonder btw. Dit bepaalt welke zin de klant bij de bedragen ziet, en of Atlas intern ook het bedrag incl. btw toont.</p>
   <div class="field"><label>Notities (nooit zichtbaar voor de klant)</label><textarea name="notes" style="font-family:inherit;min-height:90px">{{ $client->notes }}</textarea></div>
   <button class="btn">Bewaren</button>
 </form></div>

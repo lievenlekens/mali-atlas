@@ -19,7 +19,7 @@
 </div>
 
 <div class="grid g4">
-  <div class="stat accent"><div class="l">Totaalbudget</div><div class="n">{{ $F::eur($plan->total_budget) }}</div></div>
+  <div class="stat accent"><div class="l">Totaalbudget</div><div class="n">{{ $F::eur($plan->total_budget) }}</div><div class="x">{{ $plan->client->vatRate() > 0 ? 'excl. btw · incl. 21%: '.$F::eur($plan->total_budget * (1 + $plan->client->vatRate() / 100)) : ($plan->client->vat_regime === 'eu' ? 'btw verlegd, geen btw' : 'geen btw (buiten EU)') }}</div></div>
   @foreach ($plan->markets->take(2) as $m)
   <div class="stat"><div class="l">{{ $m->name }}</div><div class="n">{{ $F::eur($plan->total_budget * $m->share_pct / 100) }}</div><div class="x">{{ $F::pct($m->share_pct) }}</div></div>
   @endforeach
@@ -80,7 +80,7 @@
       @endif
     </div>
   </div>
-  <p class="small muted" style="margin-top:-6px">{{ $F::pct($plan->commission_pct) }} op de mediakost ({{ $F::eur($calc->internal()['media']) }}), nooit op de management fee. Totaal {{ $F::eur(array_sum($cm)) }}, waarvan {{ $F::eur($paidSum) }} betaald.
+  <p class="small muted" style="margin-top:-6px">{{ $F::pct($plan->commission_pct) }} op de mediakost ({{ $F::eur($calc->internal()['media']) }}), nooit op de management fee. Bedragen zonder btw; bij "Bedrag factuur" vul je het bedrag excl. btw in. Totaal {{ $F::eur(array_sum($cm)) }}, waarvan {{ $F::eur($paidSum) }} betaald.
     {{ $plan->share_commission ? 'De klant ziet dit bedrag en de stand per maand.' : 'Niet zichtbaar voor de klant (aan te zetten bij de instellingen van het plan).' }}</p>
   <div class="cm-form cm-head"><span>Maand</span><span style="text-align:right">Commissie</span><span>Factuurnr. {{ $plan->commission_partner ?: 'partner' }}</span><span>Factuurdatum</span><span>Bedrag factuur</span><span>Betaald op</span><span></span></div>
   @foreach (\App\Models\Plan::MONTHS as $i => $mn)
@@ -177,7 +177,8 @@
     </div>
     <label class="check" style="margin:4px 0 10px"><input type="hidden" name="share_commission" value="0"><input type="checkbox" name="share_commission" value="1" @checked($plan->share_commission)> Commissie tonen aan beslissers van de klant (bedrag per maand en of ze betaald is)</label>
     @php($in = $calc->internal())
-    <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · management fees {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::num($v), $in['invoice'])) }}</p>
+    <p class="small muted">Mediakost {{ $F::eur($in['media']) }} · management fees {{ $F::eur($in['fees']) }} · commissie {{ $F::eur($in['commission']) }} · facturatie per maand: {{ implode(' / ', array_map(fn ($v) => $F::num($v), $in['invoice'])) }}
+    @if ($plan->client->vatRate() > 0)<br>Facturatie incl. {{ $F::pct($plan->client->vatRate()) }} btw: {{ implode(' / ', array_map(fn ($v) => $F::num($v * (1 + $plan->client->vatRate() / 100)), $in['invoice'])) }}@else<br>{{ $plan->client->vat_regime === 'eu' ? 'Btw verlegd: facturen zonder btw, met vermelding "btw verlegd" en het btw-nummer van de klant.' : 'Klant buiten de EU: facturen zonder btw.' }}@endif</p>
     <div class="field"><label>Interne notities</label><textarea name="internal_notes" style="font-family:inherit;min-height:60px">{{ $plan->internal_notes }}</textarea></div>
   </div>
   <div class="field"><label>Reden van de wijziging (komt in het logboek)</label><input type="text" name="reason" placeholder="bv. budget verschoven op vraag van de klant"></div>
