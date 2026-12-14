@@ -327,3 +327,9 @@ html{overflow-x:hidden}
 .wrap>.head+.tabs,.wrap>.v-hero+.tabs,.wrap>.v-hero+.flash{margin-top:-12px}
 .wrap>.v-hero+.flash{position:relative}
 @media(max-width:900px){.wrap>.head,.wrap>.v-hero{flex-direction:column;align-items:flex-start}.wrap>.head h1,.wrap>.v-hero h1{font-size:26px}.wrap>.head:before,.wrap>.v-hero:before{top:-20px;background-size:auto 70%,auto}.wrap>.head .actions{flex-wrap:wrap}}
+/* Afdruk: geen navy band, gewoon wit papier */
+.print .wrap>.head:before{display:none}
+.print .wrap>.head{color:inherit;padding:0;margin-bottom:20px}
+.print .wrap>.head h1{color:var(--navy);font-size:26px}
+.print .wrap>.head .sub,.print .wrap>.head .muted{color:var(--muted)}
+@media print{.wrap>.head:before,.wrap>.v-hero:before{display:none}.wrap>.head,.wrap>.v-hero{color:var(--text)}.wrap>.head h1,.wrap>.v-hero h1{color:var(--navy)}}
