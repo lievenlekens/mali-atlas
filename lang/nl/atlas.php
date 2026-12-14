@@ -156,4 +156,11 @@ return [
     'ads_thanks' => 'Bedankt, we hebben je reactie.',
     'months_long' => ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
     'whole_period' => 'hele periode',
+    'commission_basis_nofee' => ':pct op de mediakost',
+    'commission_total_campaign' => 'Commissie deze campagne',
+    'commission_to_invoice_end' => 'Te factureren op het einde van de campagne (:month)',
+    'commission_how_end' => 'budget :budget = mediakost. :pct daarvan is :total commissie, in één factuur op het einde van de campagne (:month).',
+    'commission_how_end_fee' => 'budget :budget − management fee :fee = mediakost :media. :pct daarvan is :total commissie, in één factuur op het einde van de campagne (:month).',
+    'commission_how_equal_nofee' => 'jaarbudget :budget = mediakost. :pct daarvan is :year commissie, gelijk verdeeld over 12 maanden: :month per maand.',
+    'commission_how_spend_nofee' => 'jaarbudget :budget = mediakost. Elke maand :pct van de mediakost van die maand, over het jaar :year.',
 ];

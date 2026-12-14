@@ -169,6 +169,12 @@ class BudgetCalculator
                 $media[$i] += $v - (in_array($i + 1, $r['active'], true) ? $fee : 0);
             }
         }
+        if ($this->plan->commissionAtEnd()) {
+            $out = array_fill(0, $n, 0.0);
+            $out[$n - 1] = round(array_sum($media) * $pct, 2);
+
+            return $out;
+        }
         if ($this->plan->invoice_mode === 'gelijk') {
             return array_fill(0, $n, round(array_sum($media) * $pct / $n, 2));
         }

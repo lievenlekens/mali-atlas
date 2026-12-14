@@ -156,4 +156,11 @@ return [
     'ads_thanks' => 'Thank you, we have your feedback.',
     'months_long' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     'whole_period' => 'whole period',
+    'commission_basis_nofee' => ':pct of the media cost',
+    'commission_total_campaign' => 'Commission for this campaign',
+    'commission_to_invoice_end' => 'To invoice at the end of the campaign (:month)',
+    'commission_how_end' => 'budget :budget = media cost. :pct of that is :total commission, in one invoice at the end of the campaign (:month).',
+    'commission_how_end_fee' => 'budget :budget − management fee :fee = media cost :media. :pct of that is :total commission, in one invoice at the end of the campaign (:month).',
+    'commission_how_equal_nofee' => 'yearly budget :budget = media cost. :pct of that is :year commission, spread evenly over 12 months: :month per month.',
+    'commission_how_spend_nofee' => 'yearly budget :budget = media cost. Each month :pct of that month’s media cost, :year over the year.',
 ];

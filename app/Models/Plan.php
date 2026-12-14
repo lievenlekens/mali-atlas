@@ -68,6 +68,12 @@ class Plan extends Model
         return null;
     }
 
+    /** Campagnes die geen kalenderjaar beslaan: de commissie is één factuur op het einde. */
+    public function commissionAtEnd(): bool
+    {
+        return ! $this->isCalendarYear();
+    }
+
     public function isCalendarYear(): bool
     {
         return $this->startMonth() === 1 && $this->monthCount() === 12;

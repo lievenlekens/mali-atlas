@@ -69,6 +69,32 @@ class Format
             })->values()->join('; ');
     }
 
+    /** "Zo rekenen we": dezelfde uitleg voor team en klant. Zonder management fee geen fee in de zin. */
+    public static function commissionHow(\App\Models\Plan $plan, array $rows, float $total): string
+    {
+        $fee = collect($rows)->sum(fn ($r) => (float) $r['placement']->management_fee * count($r['active']));
+        $budget = collect($rows)->sum('yearly');
+        $feeText = self::feeExplain($rows);
+        $a = ['budget' => self::eur($budget), 'fee' => self::eur($fee).($feeText ? ' ('.$feeText.')' : ''), 'media' => self::eur($budget - $fee), 'pct' => self::pct((float) $plan->commission_pct)];
+        $noFee = $fee < 0.005;
+        if ($plan->commissionAtEnd()) {
+            return __($noFee ? 'atlas.commission_how_end' : 'atlas.commission_how_end_fee', $a + ['total' => self::eur($total), 'month' => $plan->monthWithYear($plan->monthCount())]);
+        }
+        if ($plan->invoice_mode === 'gelijk') {
+            return __($noFee ? 'atlas.commission_how_equal_nofee' : 'atlas.commission_how_equal', $a + ['year' => self::eur($total), 'month' => self::eur($total / $plan->monthCount())]);
+        }
+
+        return __($noFee ? 'atlas.commission_how_spend_nofee' : 'atlas.commission_how_spend', $a + ['year' => self::eur($total)]);
+    }
+
+    /** Kop bij de commissie: "10% op de mediakost", met "niet op de management fee" alleen als er een fee is. */
+    public static function commissionBasis(\App\Models\Plan $plan, array $rows): string
+    {
+        $fee = collect($rows)->sum(fn ($r) => (float) $r['placement']->management_fee);
+
+        return __($fee > 0 ? 'atlas.commission_basis' : 'atlas.commission_basis_nofee', ['pct' => self::pct((float) $plan->commission_pct)]);
+    }
+
     public static function date($d): string
     {
         return $d ? \Illuminate\Support\Carbon::parse($d)->format('d-m-Y') : '';

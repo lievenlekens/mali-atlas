@@ -8,9 +8,9 @@
 @php($cmToInvoice = round($cmTotal - $cmInvoiced, 2))
 @php($cmDrift = round($sets->filter(fn ($x) => $x->partner_invoice_amount !== null)->sum(fn ($x) => (float) $x->partner_invoice_amount - $commission['months'][$x->month - 1]), 2))
 <div class="card v-card" id="commission">
-  <div class="v-head"><h2>{{ __('atlas.commission') }}@if ($plan->commission_partner) · {{ $plan->commission_partner }}@endif</h2><span class="muted small">{{ __('atlas.commission_basis', ['pct' => $F::pct($plan->commission_pct)]) }} · {{ $plan->client->vatNote() }}</span></div>
+  <div class="v-head"><h2>{{ __('atlas.commission') }}@if ($plan->commission_partner) · {{ $plan->commission_partner }}@endif</h2><span class="muted small">{{ $F::commissionBasis($plan, $rows) }} · {{ $plan->client->vatNote() }}</span></div>
   <div class="cm-kpis cm-kpis5">
-    <div><span class="l">{{ __('atlas.commission_total') }}</span><span class="n">{{ $F::eur($cmTotal) }}</span><span class="x">{{ __('atlas.commission_calculated') }}</span></div>
+    <div><span class="l">{{ __($plan->commissionAtEnd() ? 'atlas.commission_total_campaign' : 'atlas.commission_total') }}</span><span class="n">{{ $F::eur($cmTotal) }}</span><span class="x">{{ __('atlas.commission_calculated') }}</span></div>
     <div><span class="l">{{ __('atlas.commission_invoiced') }}</span><span class="n">{{ $F::eur($cmInvoiced) }}</span>
       @if (abs($cmDrift) >= 0.5)<span class="x {{ $cmDrift > 0 ? 'neg' : '' }}">{{ $cmDrift > 0 ? __('atlas.commission_over') : __('atlas.commission_under') }}: {{ $F::eur(abs($cmDrift)) }}</span>@endif</div>
     <div><span class="l">{{ __('atlas.commission_paid') }}</span><span class="n">{{ $F::eur($cmPaid) }}</span>
@@ -40,19 +40,14 @@
   @php($todoNet = round($todoCalc - $cmDrift, 2))
   @php($period = ucfirst($M[$todo->first() - 1]).($todo->count() > 1 ? ' – '.$M[$todo->last() - 1] : ''))
   <p class="cm-todo">
-    @if ($todoNet >= 0)<strong>{{ __('atlas.commission_to_invoice') }} ({{ $period }}): {{ $F::eur($todoNet) }}</strong>
+    @if ($todoNet >= 0 && $plan->commissionAtEnd())<strong>{{ __('atlas.commission_to_invoice_end', ['month' => $plan->monthWithYear($plan->monthCount(), true)]) }}: {{ $F::eur($todoNet) }}</strong>
+    @elseif ($todoNet >= 0)<strong>{{ __('atlas.commission_to_invoice') }} ({{ $period }}): {{ $F::eur($todoNet) }}</strong>
     @else<strong>{{ __('atlas.commission_credit_note') }}: {{ $F::eur(-$todoNet) }}</strong>@endif
     @if (abs($cmDrift) >= 0.5)<span class="cm-calc">{{ $F::eur($todoCalc) }} {{ __('atlas.commission_calculated') }} {{ $cmDrift > 0 ? '−' : '+' }} {{ $F::eur(abs($cmDrift)) }} {{ $cmDrift > 0 ? __('atlas.commission_over_so_far') : __('atlas.commission_under_so_far') }}</span>@endif
   </p>
   @endif
-  @php($pct = (float) $plan->commission_pct)
-  @php($feeYear = collect($rows)->sum(fn ($r) => (float) $r['placement']->management_fee * count($r['active'])))
-  @php($budgetYear = collect($rows)->sum('yearly'))
-  @php($mediaYear = round($budgetYear - $feeYear, 2))
-  @php($feeText = \App\Support\Format::feeExplain($rows))
   <p class="cm-how"><strong>{{ __('atlas.commission_how') }}</strong>
-    @if ($plan->invoice_mode === 'gelijk'){{ __('atlas.commission_how_equal', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear).($feeText ? ' ('.$feeText.')' : ''), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal), 'month' => $F::eur($cmTotal / $plan->monthCount())]) }}
-    @else{{ __('atlas.commission_how_spend', ['budget' => $F::eur($budgetYear), 'fee' => $F::eur($feeYear).($feeText ? ' ('.$feeText.')' : ''), 'media' => $F::eur($mediaYear), 'pct' => $F::pct($pct), 'year' => $F::eur($cmTotal)]) }}@endif
+    {{ $F::commissionHow($plan, $rows, $cmTotal) }}
   </p>
 </div>
 @endif
