@@ -2,7 +2,6 @@
 @section('title', $plan->name)
 @section('content')
 @php($F = \App\Support\Format::class)
-@if (auth()->user()->isInternal())<div class="flash">Je bekijkt dit plan zoals een beslisser van de klant het ziet. <a href="{{ route('plans.show', $plan) }}">Terug naar het plan</a></div>@endif
 @php($hasResults = $results->isNotEmpty() || $reports->isNotEmpty())
 @php($hasWork = $decisions->isNotEmpty() || $tasks->isNotEmpty())
 <div class="v-hero">
@@ -17,6 +16,7 @@
     <span class="powered">@include('partials.atlas-mark', ['size' => 16, 'color' => 'rgba(255,255,255,.75)']) powered by <strong>atlas.</strong></span></div>
 </div>
 
+@if (auth()->user()->isInternal())<div class="flash">Je bekijkt dit plan zoals een beslisser van de klant het ziet. <a href="{{ route('plans.show', $plan) }}">Terug naar het plan</a></div>@endif
 <nav class="tabs" role="tablist" aria-label="{{ $plan->name }}">
   <button type="button" role="tab" data-tab="overzicht" aria-selected="true">{{ __('atlas.tab_overview') }}</button>
   @if ($hasResults)<button type="button" role="tab" data-tab="resultaten" aria-selected="false">{{ __('atlas.results') }}</button>@endif
