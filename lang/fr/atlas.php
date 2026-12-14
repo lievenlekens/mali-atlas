@@ -91,4 +91,12 @@ return [
     'vat_note_non_eu' => 'Tous les montants sont sans TVA.',
     'commission_to_invoice' => 'Reste à facturer',
     'commission_over' => 'Facturé en trop',
+    'commission_calculated' => 'calculé',
+    'commission_invoiced' => 'Facturé',
+    'commission_under' => 'Facturé en moins',
+    'commission_open_hint' => 'facturé, pas encore payé',
+    'commission_to_invoice_hint' => 'calculé moins facturé',
+    'commission_credit_hint' => 'à régulariser sur la dernière facture',
+    'not_paid' => 'pas encore payé',
+    'commission_after_correction' => 'après régularisation de :amount facturés en trop',
 ];

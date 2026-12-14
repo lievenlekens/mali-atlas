@@ -91,4 +91,12 @@ return [
     'vat_note_non_eu' => 'All amounts are without VAT.',
     'commission_to_invoice' => 'Still to invoice',
     'commission_over' => 'Invoiced too much',
+    'commission_calculated' => 'calculated',
+    'commission_invoiced' => 'Invoiced',
+    'commission_under' => 'Invoiced too little',
+    'commission_open_hint' => 'invoiced, not yet paid',
+    'commission_to_invoice_hint' => 'calculated minus invoiced',
+    'commission_credit_hint' => 'to be settled on the last invoice',
+    'not_paid' => 'not yet paid',
+    'commission_after_correction' => 'after settling :amount invoiced too much',
 ];
