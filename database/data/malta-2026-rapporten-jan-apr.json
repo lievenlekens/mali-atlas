@@ -1,0 +1,487 @@
+{
+ "plan": "Malta Benelux",
+ "year": 2026,
+ "source": "Maandrapporten Visit Malta (pptx) januari-april 2026",
+ "months": {
+  "1": [
+   {
+    "channel": "Google Ads",
+    "market": "België",
+    "campaign": "Responsive Ads BEFR",
+    "impressions": 305414,
+    "clicks": 6154,
+    "reach": null
+   },
+   {
+    "channel": "Google Ads",
+    "market": "België",
+    "campaign": "Responsive Ads BENL",
+    "impressions": 540944,
+    "clicks": 12547,
+    "reach": null
+   },
+   {
+    "channel": "Google Ads",
+    "market": "Luxemburg",
+    "campaign": "Responsive Ads LUX",
+    "impressions": 210587,
+    "clicks": 4005,
+    "reach": null
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Facebook Ads BENL",
+    "impressions": 104844,
+    "clicks": 1399,
+    "reach": 80454
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Facebook Ads BEFR",
+    "impressions": 67587,
+    "clicks": 854,
+    "reach": 48744
+   },
+   {
+    "channel": "Facebook",
+    "market": "Luxemburg",
+    "campaign": "Facebook Ads LUX",
+    "impressions": 66985,
+    "clicks": 825,
+    "reach": 47598
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Post push 15/01",
+    "impressions": 11500,
+    "clicks": null,
+    "reach": 9874
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Post push 20/01",
+    "impressions": 7000,
+    "clicks": null,
+    "reach": 5698
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Post push 22/01",
+    "impressions": 12500,
+    "clicks": null,
+    "reach": 10548
+   },
+   {
+    "channel": "Facebook video",
+    "market": "België",
+    "campaign": "Facebook Video BENL",
+    "impressions": 128746,
+    "clicks": 217,
+    "reach": 90212
+   },
+   {
+    "channel": "Facebook video",
+    "market": "België",
+    "campaign": "Facebook Video BEFR",
+    "impressions": 100587,
+    "clicks": 187,
+    "reach": 75874
+   },
+   {
+    "channel": "Facebook video",
+    "market": "Luxemburg",
+    "campaign": "Facebook Video LUX",
+    "impressions": 51468,
+    "clicks": 68,
+    "reach": 32874
+   },
+   {
+    "channel": "Instagram video",
+    "market": "België",
+    "campaign": "Instagram Video BENL",
+    "impressions": 113584,
+    "clicks": 201,
+    "reach": 70211
+   },
+   {
+    "channel": "Instagram video",
+    "market": "België",
+    "campaign": "Instagram Video BEFR",
+    "impressions": 64745,
+    "clicks": 97,
+    "reach": 29541
+   },
+   {
+    "channel": "Instagram video",
+    "market": "Luxemburg",
+    "campaign": "Instagram Video LUX",
+    "impressions": 51983,
+    "clicks": 51,
+    "reach": 30121
+   },
+   {
+    "channel": "TikTok",
+    "market": "België",
+    "campaign": "TikTok @visitmalta.be",
+    "impressions": 333178,
+    "clicks": 551,
+    "reach": 270401
+   }
+  ],
+  "2": [
+   {
+    "channel": "Google Ads",
+    "market": "België",
+    "campaign": "Responsive Ads BEFR",
+    "impressions": 470451,
+    "clicks": 9543,
+    "reach": null
+   },
+   {
+    "channel": "Google Ads",
+    "market": "België",
+    "campaign": "Responsive Ads BENL",
+    "impressions": 880967,
+    "clicks": 20987,
+    "reach": null
+   },
+   {
+    "channel": "Google Ads",
+    "market": "Luxemburg",
+    "campaign": "Responsive Ads LUX",
+    "impressions": 320984,
+    "clicks": 6133,
+    "reach": null
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Facebook Ads BENL",
+    "impressions": 244659,
+    "clicks": 3125,
+    "reach": 180544
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Facebook Ads BEFR",
+    "impressions": 117469,
+    "clicks": 1487,
+    "reach": 80564
+   },
+   {
+    "channel": "Facebook",
+    "market": "Luxemburg",
+    "campaign": "Facebook Ads LUX",
+    "impressions": 104689,
+    "clicks": 1299,
+    "reach": 55489
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Post push 04/02",
+    "impressions": 61824,
+    "clicks": null,
+    "reach": 32567
+   },
+   {
+    "channel": "Facebook video",
+    "market": "België",
+    "campaign": "Facebook Video BENL",
+    "impressions": 257487,
+    "clicks": 478,
+    "reach": 210364
+   },
+   {
+    "channel": "Facebook video",
+    "market": "België",
+    "campaign": "Facebook Video BEFR",
+    "impressions": 130565,
+    "clicks": 199,
+    "reach": 100215
+   },
+   {
+    "channel": "Facebook video",
+    "market": "Luxemburg",
+    "campaign": "Facebook Video LUX",
+    "impressions": 98512,
+    "clicks": 141,
+    "reach": 67984
+   },
+   {
+    "channel": "Instagram video",
+    "market": "België",
+    "campaign": "Instagram Video BENL",
+    "impressions": 189617,
+    "clicks": 299,
+    "reach": 114012
+   },
+   {
+    "channel": "Instagram video",
+    "market": "België",
+    "campaign": "Instagram Video BEFR",
+    "impressions": 116597,
+    "clicks": 154,
+    "reach": 69554
+   },
+   {
+    "channel": "Instagram video",
+    "market": "Luxemburg",
+    "campaign": "Instagram Video LUX",
+    "impressions": 89561,
+    "clicks": 80,
+    "reach": 50121
+   },
+   {
+    "channel": "TikTok",
+    "market": "België",
+    "campaign": "TikTok @visitmalta.be",
+    "impressions": 618798,
+    "clicks": 789,
+    "reach": 456397
+   }
+  ],
+  "3": [
+   {
+    "channel": "Google Ads",
+    "market": "België",
+    "campaign": "Responsive Ads BEFR",
+    "impressions": 472494,
+    "clicks": 9602,
+    "reach": null
+   },
+   {
+    "channel": "Google Ads",
+    "market": "België",
+    "campaign": "Responsive Ads BENL",
+    "impressions": 882998,
+    "clicks": 21008,
+    "reach": null
+   },
+   {
+    "channel": "Google Ads",
+    "market": "Luxemburg",
+    "campaign": "Responsive Ads LUX",
+    "impressions": 321077,
+    "clicks": 6168,
+    "reach": null
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Facebook Ads BENL",
+    "impressions": 184547,
+    "clicks": 2490,
+    "reach": 140515
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Facebook Ads BEFR",
+    "impressions": 122546,
+    "clicks": 1599,
+    "reach": 110945
+   },
+   {
+    "channel": "Facebook",
+    "market": "Luxemburg",
+    "campaign": "Facebook Ads LUX",
+    "impressions": 101586,
+    "clicks": 1287,
+    "reach": 78987
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Post push 14/03",
+    "impressions": 11803,
+    "clicks": null,
+    "reach": 9987
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Post push 21/03",
+    "impressions": 10486,
+    "clicks": null,
+    "reach": 8647
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Post push 31/03",
+    "impressions": 15145,
+    "clicks": null,
+    "reach": 13484
+   },
+   {
+    "channel": "Facebook video",
+    "market": "België",
+    "campaign": "Facebook Video BENL",
+    "impressions": 257984,
+    "clicks": 487,
+    "reach": 210537
+   },
+   {
+    "channel": "Facebook video",
+    "market": "België",
+    "campaign": "Facebook Video BEFR",
+    "impressions": 130987,
+    "clicks": 217,
+    "reach": 100301
+   },
+   {
+    "channel": "Facebook video",
+    "market": "Luxemburg",
+    "campaign": "Facebook Video LUX",
+    "impressions": 99001,
+    "clicks": 152,
+    "reach": 68741
+   },
+   {
+    "channel": "Instagram video",
+    "market": "België",
+    "campaign": "Instagram Video BENL",
+    "impressions": 189714,
+    "clicks": 304,
+    "reach": 114124
+   },
+   {
+    "channel": "Instagram video",
+    "market": "België",
+    "campaign": "Instagram Video BEFR",
+    "impressions": 116987,
+    "clicks": 158,
+    "reach": 69645
+   },
+   {
+    "channel": "Instagram video",
+    "market": "Luxemburg",
+    "campaign": "Instagram Video LUX",
+    "impressions": 89547,
+    "clicks": 78,
+    "reach": 50104
+   },
+   {
+    "channel": "TikTok",
+    "market": "België",
+    "campaign": "TikTok @visitmalta.be",
+    "impressions": 663874,
+    "clicks": 797,
+    "reach": 459274
+   }
+  ],
+  "4": [
+   {
+    "channel": "Google Ads",
+    "market": "België",
+    "campaign": "Responsive Ads BEFR",
+    "impressions": 550657,
+    "clicks": 11487,
+    "reach": null
+   },
+   {
+    "channel": "Google Ads",
+    "market": "België",
+    "campaign": "Responsive Ads BENL",
+    "impressions": 999454,
+    "clicks": 24009,
+    "reach": null
+   },
+   {
+    "channel": "Google Ads",
+    "market": "Luxemburg",
+    "campaign": "Responsive Ads LUX",
+    "impressions": 378541,
+    "clicks": 7315,
+    "reach": null
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Facebook Ads BENL",
+    "impressions": 304516,
+    "clicks": 3987,
+    "reach": 260656
+   },
+   {
+    "channel": "Facebook",
+    "market": "België",
+    "campaign": "Facebook Ads BEFR",
+    "impressions": 169554,
+    "clicks": 2148,
+    "reach": 135641
+   },
+   {
+    "channel": "Facebook",
+    "market": "Luxemburg",
+    "campaign": "Facebook Ads LUX",
+    "impressions": 118454,
+    "clicks": 1451,
+    "reach": 89544
+   },
+   {
+    "channel": "Facebook video",
+    "market": "België",
+    "campaign": "Facebook Video BENL",
+    "impressions": 266874,
+    "clicks": 486,
+    "reach": 220454
+   },
+   {
+    "channel": "Facebook video",
+    "market": "België",
+    "campaign": "Facebook Video BEFR",
+    "impressions": 158474,
+    "clicks": 219,
+    "reach": 120987
+   },
+   {
+    "channel": "Facebook video",
+    "market": "Luxemburg",
+    "campaign": "Facebook Video LUX",
+    "impressions": 105987,
+    "clicks": 153,
+    "reach": 72487
+   },
+   {
+    "channel": "Instagram video",
+    "market": "België",
+    "campaign": "Instagram Video BENL",
+    "impressions": 219565,
+    "clicks": 339,
+    "reach": 129543
+   },
+   {
+    "channel": "Instagram video",
+    "market": "België",
+    "campaign": "Instagram Video BEFR",
+    "impressions": 134596,
+    "clicks": 177,
+    "reach": 79412
+   },
+   {
+    "channel": "Instagram video",
+    "market": "Luxemburg",
+    "campaign": "Instagram Video LUX",
+    "impressions": 91458,
+    "clicks": 119,
+    "reach": 53960
+   },
+   {
+    "channel": "TikTok",
+    "market": "België",
+    "campaign": "TikTok @visitmalta.be",
+    "impressions": 617198,
+    "clicks": 758,
+    "reach": 451987
+   }
+  ]
+ }
+}
