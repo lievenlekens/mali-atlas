@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ImportPlan extends Command
 {
-    protected $signature = 'atlas:plan-import {bestand : Pad tegenover de projectmap} {--uitvoeren : Echt bewaren (anders alleen tonen)}';
+    protected $signature = 'atlas:plan-import {bestand : Pad tegenover de projectmap} {--vervang : Een bestaand plan met dezelfde naam en hetzelfde jaar opnieuw opbouwen (markten, kanalen en resultaten worden vervangen)} {--uitvoeren : Echt bewaren (anders alleen tonen)}';
 
     protected $description = 'Campagneplan met periode, markten en kanalen uit een bestand aanmaken';
 
@@ -53,7 +53,11 @@ class ImportPlan extends Command
 
             return self::FAILURE;
         }
-        if (Plan::where('client_id', $client->id)->where('name', $p['name'])->where('year', $p['year'])->exists()) {
+        $existing = Plan::where('client_id', $client->id)->where('name', $p['name'])->where('year', $p['year'])->first();
+        if ($existing && $this->option('vervang')) {
+            $this->warn('Plan '.$existing->id.' wordt opnieuw opgebouwd: '.$existing->markets()->count().' markten, '.$existing->results()->count().' resultaten gaan weg (eerst een reservekopie).');
+            $d['reuse'] = ['name' => $existing->name, 'year' => $existing->year, 'replace' => true];
+        } elseif ($existing) {
             $this->error('Er bestaat al een plan "'.$p['name'].'" '.$p['year'].' bij '.$client->name.'. Niets gewijzigd.');
 
             return self::FAILURE;
@@ -61,7 +65,7 @@ class ImportPlan extends Command
         $reuse = null;
         if (! empty($d['reuse'])) {
             $reuse = Plan::where('client_id', $client->id)->where('name', $d['reuse']['name'])->where('year', $d['reuse']['year'])->first();
-            if ($reuse && $reuse->markets()->exists()) {
+            if ($reuse && $reuse->markets()->exists() && empty($d['reuse']['replace'])) {
                 $this->warn('Plan "'.$reuse->name.'" '.$reuse->year.' heeft al markten; er komt een nieuw plan bij.');
                 $reuse = null;
             }
@@ -80,7 +84,18 @@ class ImportPlan extends Command
 
             return self::SUCCESS;
         }
+        if ($reuse && ! empty($d['reuse']['replace'])) {
+            $this->call('atlas:backup');
+        }
         $plan = DB::transaction(function () use ($d, $p, $client, $reuse) {
+            if ($reuse && ! empty($d['reuse']['replace'])) {
+                $reuse->results()->delete();
+                foreach ($reuse->markets as $old) {
+                    $old->placements()->delete();
+                    $old->delete();
+                }
+                Activity::record('plan opnieuw opgebouwd', $reuse, details: $d['source'] ?? null);
+            }
             $fields = collect($p)->only(['name', 'year', 'start_month', 'month_count', 'total_budget', 'status', 'season', 'objectives', 'commission_partner', 'commission_pct', 'invoice_mode', 'internal_notes', 'share_budget', 'share_commission'])->all();
             $plan = $reuse ?: new Plan(['client_id' => $client->id]);
             $plan->client_id = $client->id;
