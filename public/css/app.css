@@ -670,3 +670,5 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 .pi-older summary span{font-weight:400;font-size:13px;color:var(--muted)}
 .flag-multi{display:inline-flex;flex:none}
 .flag-multi .flag+.flag{margin-left:calc(var(--fs) * -.35);box-shadow:0 0 0 1.5px #fff}
+
+.hero-period{font-weight:600;color:var(--gold);margin-right:4px;white-space:nowrap}

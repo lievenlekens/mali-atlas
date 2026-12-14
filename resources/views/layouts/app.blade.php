@@ -7,7 +7,7 @@
 <title>@yield('title', 'Atlas') · Mali Media Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=30">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v=31">
 </head>
 <body @if (isset($plan) && $plan instanceof \App\Models\Plan) style="--nm:{{ $plan->monthCount() }}" @endif>
 @php($me = auth()->user())
