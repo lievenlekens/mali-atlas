@@ -495,3 +495,53 @@ body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 aut
 .v-mk-stack{height:6px}
 .v-mk.on{box-shadow:0 0 0 1.5px var(--c) inset,0 14px 36px rgba(1,48,71,.08)}
 .v-group{border-radius:10px}
+
+/* Landenbolletjes */
+.flag{--fs:18px;display:inline-flex;align-items:center;justify-content:center;width:var(--fs);height:var(--fs);border-radius:50%;flex:none;vertical-align:middle;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(1,48,71,.25);overflow:hidden;font-size:calc(var(--fs) * .5);font-weight:600;color:#fff}
+.flag-be{background:linear-gradient(90deg,#1d1d1b 0 33.3%,#FDDA24 33.3% 66.6%,#EF3340 66.6%)}
+.flag-lu{background:linear-gradient(180deg,#EA141D 0 33.3%,#fff 33.3% 66.6%,#51ADDA 66.6%)}
+.flag-nl{background:linear-gradient(180deg,#AE1C28 0 33.3%,#fff 33.3% 66.6%,#21468B 66.6%)}
+.flag-fr{background:linear-gradient(90deg,#0055A4 0 33.3%,#fff 33.3% 66.6%,#EF4135 66.6%)}
+.flag-de{background:linear-gradient(180deg,#000 0 33.3%,#DD0000 33.3% 66.6%,#FFCE00 66.6%)}
+.flag-it{background:linear-gradient(90deg,#009246 0 33.3%,#fff 33.3% 66.6%,#CE2B37 66.6%)}
+.flag-mt{background:linear-gradient(90deg,#fff 0 50%,#CF142B 50%)}
+.flag-at{background:linear-gradient(180deg,#ED2939 0 33.3%,#fff 33.3% 66.6%,#ED2939 66.6%)}
+.flag-es{background:linear-gradient(180deg,#AA151B 0 25%,#F1BF00 25% 75%,#AA151B 75%)}
+.flag-pt{background:linear-gradient(90deg,#046A38 0 40%,#DA291C 40%)}
+.flag-ch{background:radial-gradient(circle,#fff 0 18%,transparent 19%),#DA291C}
+.flag-uk{background:linear-gradient(90deg,transparent 42%,#C8102E 42% 58%,transparent 58%),linear-gradient(180deg,transparent 42%,#C8102E 42% 58%,transparent 58%),#012169}
+.flag-x{background:var(--c,var(--navy))}
+
+/* Kalender per land, kanalen ingeklapt */
+.v-mgroup{border-radius:14px;margin:8px 0;background:color-mix(in srgb,var(--c) 5%,#fff)}
+.v-mrow{width:100%;font:inherit;text-align:left;background:none;border:0;cursor:pointer;color:inherit;padding:0;min-height:56px;border-radius:14px}
+.v-mrow:hover{background:color-mix(in srgb,var(--c) 9%,#fff)}
+.v-mrow:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.v-mrow .v-label{display:flex;flex-direction:column;gap:2px;padding-left:14px}
+.v-mname{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--navy)}
+.v-mmeta{font-size:12px;color:var(--muted);padding-left:30px;display:inline-flex;align-items:center;gap:6px}
+.chev{display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.v-mgroup.open .chev{transform:rotate(-135deg) translateY(-1px)}
+.v-mbar{height:18px}
+.v-chs{display:none;padding:0 0 8px}
+.v-mgroup.open .v-chs{display:block}
+.v-ch .v-label{padding-left:44px;font-size:13px}
+.v-ch .v-bar{height:10px;opacity:.9}
+.v-ch+.v-ch{border-top:1px solid color-mix(in srgb,var(--c) 10%,#fff)}
+.v-mk-name{display:inline-flex;align-items:center;gap:10px}
+.v-mk-name:before{display:none}
+.v-markets{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
+/* Resultaten per land, naast elkaar */
+.res-markets{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px;margin-top:10px}
+.res-market{border-radius:16px;padding:18px 20px;background:color-mix(in srgb,var(--c) 5%,#fff);border-top:3px solid var(--c)}
+.res-mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.res-mname{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:600;color:var(--navy)}
+.res-mtot{font-size:13px;color:var(--muted)}.res-mtot strong{color:var(--navy);font-size:15px}
+.res-mtot em{font-style:normal;font-weight:600;margin-left:4px}.res-mtot em.pos{color:#1f7a4d}.res-mtot em.neg{color:#b5541c}
+.res-market .res-row{grid-template-columns:minmax(110px,30%) 1fr auto}
+.res-market .track{background:#fff}
+.mk-flag{display:inline-flex;align-items:center;gap:8px}
+.v-hero-sub{margin:6px 0 0;color:rgba(255,255,255,.7);font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v-hero-sub .flag{box-shadow:0 0 0 1.5px var(--navy)}
+@media(max-width:900px){.res-markets{grid-template-columns:1fr}}

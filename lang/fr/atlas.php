@@ -139,4 +139,5 @@ return [
     'footer_nav' => 'Accès rapide',
     'footer_account' => 'Mon compte',
     'footer_by' => 'Une plateforme de',
+    'calendar_open_hint' => 'Cliquez sur un pays pour voir les canaux.',
 ];

@@ -7,6 +7,8 @@
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     root.classList.toggle('filtered', !!id);
+    // Kies je een markt, dan klapt die markt in de kalender open
+    root.querySelectorAll('.v-mgroup').forEach(function (g) { if (id) setOpen(g, g.getAttribute('data-market') === id); });
     root.querySelectorAll('.v-cal [data-market], .v-split [data-market], .v-legend [data-market]').forEach(function (el) {
       el.hidden = !!id && el.getAttribute('data-market') !== id;
     });
@@ -30,7 +32,13 @@
     var m = Math.max.apply(null, rows.map(function (r) { return +r.getAttribute('data-v'); }).concat([1]));
     rows.forEach(function (r) { r.querySelector('.plan').style.width = (+r.getAttribute('data-v') / m * 100) + '%'; });
   }
+  function setOpen(g, open) {
+    g.classList.toggle('open', open);
+    var t = g.querySelector('[data-cal-toggle]'); if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
   document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-cal-toggle]');
+    if (t) { var g = t.closest('.v-mgroup'); setOpen(g, !g.classList.contains('open')); return; }
     var b = e.target.closest && e.target.closest('.v-mk[data-filter]');
     if (!b || b.disabled) return;
     var root = b.closest('.v-root'), id = b.getAttribute('data-filter') || '';

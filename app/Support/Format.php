@@ -36,6 +36,23 @@ class Format
         return ($d > 0 ? '+' : '−').number_format(abs($d), $dec, ',', '.').'%';
     }
 
+    /** Landcode voor een marktnaam (voor de landenbolletjes), of null als het geen gekend land is. */
+    public static function countryCode(string $name): ?string
+    {
+        $n = mb_strtolower(trim($name));
+        $map = ['be' => ['belgië', 'belgie', 'belgium', 'belgique', 'be', 'vlaanderen', 'wallonië'], 'lu' => ['luxemburg', 'luxembourg', 'lu', 'lux'],
+            'nl' => ['nederland', 'netherlands', 'pays-bas', 'nl'], 'fr' => ['frankrijk', 'france', 'fr'], 'de' => ['duitsland', 'germany', 'deutschland', 'allemagne', 'de'],
+            'mt' => ['malta', 'malte', 'mt'], 'uk' => ['verenigd koninkrijk', 'uk', 'united kingdom', 'groot-brittannië', 'engeland'], 'it' => ['italië', 'italy', 'italie', 'it'],
+            'es' => ['spanje', 'spain', 'espagne', 'es'], 'pt' => ['portugal', 'pt'], 'at' => ['oostenrijk', 'austria', 'at'], 'ch' => ['zwitserland', 'switzerland', 'suisse', 'ch']];
+        foreach ($map as $code => $names) {
+            if (in_array($n, $names, true)) {
+                return $code;
+            }
+        }
+
+        return null;
+    }
+
     /** Uitleg van de management fee, bv. "€ 150 per kanaal per maand, voor 5 kanalen in België". */
     public static function feeExplain(array $rows): string
     {

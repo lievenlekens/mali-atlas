@@ -55,7 +55,6 @@
 @if ($showKpis)
 <div class="v-kpis">
   @if ($amounts)<div class="v-kpi main"><span class="l">{{ __('atlas.total_budget') }}</span><span class="n">{{ $F::eur($plan->total_budget) }}</span></div>@endif
-  <div class="v-kpi"><span class="l">{{ __('atlas.period') }}</span><span class="n sm">{{ $periodOf($activeAll) }} {{ $plan->year }}</span><span class="x">{{ count($rows) }} {{ mb_strtolower(__('atlas.channels')) }} in {{ count($markets) }} {{ trans_choice('atlas.markets_count', count($markets)) }}</span></div>
   @if ($views)<div class="v-kpi"><span class="l">{{ __('atlas.expected_views') }}</span><span class="n">{{ $F::num($views) }}</span></div>@endif
   @if ($clicks)<div class="v-kpi"><span class="l">{{ __('atlas.expected_clicks') }}</span><span class="n">{{ $F::num($clicks) }}</span></div>@endif
   @if ($amounts && $tracking['has_realised'] && $tracking['planned'] > 0)
@@ -69,18 +68,10 @@
 
 @if (count($markets))
 <div class="v-markets {{ $multi ? '' : 'single' }}">
-  @if ($multi)
-  <button type="button" class="v-mk all on" data-filter="" aria-pressed="true">
-    <span class="v-mk-top"><span class="v-mk-name">{{ __('atlas.all_markets') }}</span></span>
-    @if ($amounts)<span class="v-mk-amount">{{ $F::eur(array_sum(array_column($markets, 'yearly'))) }}</span>@endif
-    <span class="v-mk-meta">{{ count($rows) }} {{ mb_strtolower(__('atlas.channels')) }}</span>
-    <span class="v-mk-stack" aria-hidden="true">@foreach ($markets as $mk)<i style="flex:{{ max(0.5, $mk['share']) }};background:{{ $mk['color'] }}"></i>@endforeach</span>
-  </button>
-  @endif
   @foreach ($markets as $id => $mk)
   @php($mMax = max($mk['months']) ?: 1)
   <button type="button" class="v-mk" data-filter="{{ $id }}" style="--c:{{ $mk['color'] }}" aria-pressed="false" @disabled(! $multi)>
-    <span class="v-mk-top"><span class="v-mk-name">{{ $mk['name'] }}</span><span class="v-mk-share">{{ $F::pct($mk['share']) }}</span></span>
+    <span class="v-mk-top"><span class="v-mk-name">@include('partials.flag', ['name' => $mk['name'], 'size' => 22, 'color' => $mk['color']]){{ $mk['name'] }}</span><span class="v-mk-share">{{ $F::pct($mk['share']) }}</span></span>
     @if ($amounts)<span class="v-mk-amount">{{ $F::eur($mk['yearly']) }}</span>@endif
     <span class="v-mk-meta">{{ $mk['channels'] }} {{ mb_strtolower(__('atlas.channels')) }} · {{ $periodOf($mk['active']) }}</span>
     <span class="v-mk-spark" aria-hidden="true">@foreach ($mk['months'] as $i => $v)<i style="height:{{ $v > 0 ? max(8, round($v / $mMax * 100)) : 0 }}%"></i>@endforeach</span>
@@ -95,19 +86,29 @@
   <div class="v-cal" role="table" aria-label="{{ __('atlas.calendar') }}">
     <div class="v-row v-months" role="row"><div class="v-label" role="columnheader"></div>
       <div class="v-track">@foreach ($M as $i => $m)<span class="{{ $nowMonth === $i ? 'now' : '' }}" role="columnheader">{{ $m }}</span>@endforeach</div></div>
-    @php($lastMarket = null)
-    @foreach ($rows as $r)
-      @php($mid = $r['market']->id)
-      @php($mk = $markets[$mid])
-      @if ($lastMarket !== $mid)
-        @php($lastMarket = $mid)
-        <div class="v-group" role="row" data-market="{{ $mid }}" style="--c:{{ $mk['color'] }}">
-          <span class="v-group-name">{{ $mk['name'] }}</span>
-          <span class="v-group-meta">{{ $F::pct($mk['share']) }}@if ($amounts) · {{ $F::eur($mk['yearly']) }}@endif · {{ $mk['channels'] }} {{ mb_strtolower(__('atlas.channels')) }}</span>
-        </div>
-      @endif
+    @foreach ($markets as $mid => $mk)
+      @php($mRows = collect($rows)->filter(fn ($r) => $r['market']->id === $mid)->values())
+      @php($mMax = max($mk['months']) ?: 1)
+      <div class="v-mgroup{{ $multi ? '' : ' open' }}" data-market="{{ $mid }}" style="--c:{{ $mk['color'] }}">
+      <button type="button" class="v-row v-mrow" aria-expanded="{{ $multi ? 'false' : 'true' }}" data-cal-toggle>
+        <span class="v-label"><span class="v-mname">@include('partials.flag', ['name' => $mk['name'], 'size' => 20, 'color' => $mk['color']]){{ $mk['name'] }}</span><span class="v-mmeta">{{ $mk['channels'] }} {{ mb_strtolower(__('atlas.channels')) }}<i class="chev" aria-hidden="true"></i></span></span>
+        <span class="v-track">
+          @foreach ($M as $i => $m)<span class="cell {{ $nowMonth === $i ? 'now' : '' }}" style="grid-column:{{ $i + 1 }}"></span>@endforeach
+          @foreach ($runs($mk['active']) as [$a, $b])
+          <span class="v-bar v-mbar" style="grid-column:{{ $a }} / {{ $b + 1 }};--c:{{ $mk['color'] }}">
+            @for ($m = $a; $m <= $b; $m++)
+              @php($v = $mk['months'][$m - 1])
+              @php($gw = $mRows->reduce(function ($c, $r) use ($resBy, $m) { $x = $resBy[$r['placement']->id.'-'.$m] ?? null; if (! $x) return $c; $e = \App\Services\BudgetCalculator::expectedByMonth($r)[$m]; if ($x->impressions && ($e['views'] ?? 0) > 0) { $c[0] += $x->impressions; $c[1] += $e['views']; } return $c; }, [0, 0]))
+              <span style="--o:{{ round(0.45 + 0.55 * $v / $mMax, 2) }}" data-tip="{{ $mk['name'] }} · {{ $M[$m - 1] }}{{ $amounts ? ' · '.$F::eur($v) : '' }}{{ $gw[1] > 0 ? ' · '.__('atlas.achieved').' '.$F::num($gw[0]).' '.mb_strtolower(__('atlas.views')).' ('.$F::diffPct($gw[0], $gw[1]).')' : '' }}">@if ($gw[1] > 0)<b class="v-res {{ $gw[0] >= $gw[1] * 0.995 ? 'pos' : 'neg' }}" aria-hidden="true"></b>@endif</span>
+            @endfor
+          </span>
+          @endforeach
+        </span>
+      </button>
+      <div class="v-chs">
+      @foreach ($mRows as $r)
       @php($rowMax = max($r['months'] ?: [0]) ?: 1)
-      <div class="v-row" role="row" data-market="{{ $mid }}">
+      <div class="v-row v-ch" role="row">
         <div class="v-label" role="rowheader"><strong>{{ $r['placement']->channel }}</strong>@if ($r['placement']->media_partner)<span>{{ $r['placement']->media_partner }}</span>@endif</div>
         <div class="v-track">
           @foreach ($M as $i => $m)<span class="cell {{ $nowMonth === $i ? 'now' : '' }}" style="grid-column:{{ $i + 1 }}"></span>@endforeach
@@ -127,9 +128,12 @@
           @endforeach
         </div>
       </div>
+      @endforeach
+      </div>
+      </div>
     @endforeach
   </div>
-  <p class="v-note">{{ $amounts ? __('atlas.calendar_note_amounts') : __('atlas.calendar_note') }}@if ($hasRes) {{ __('atlas.calendar_note_results') }}@endif</p>
+  <p class="v-note">@if ($multi){{ __('atlas.calendar_open_hint') }} @endif{{ $amounts ? __('atlas.calendar_note_amounts') : __('atlas.calendar_note') }}@if ($hasRes) {{ __('atlas.calendar_note_results') }}@endif</p>
   @endif
 </div>
 
@@ -137,7 +141,7 @@
 <div class="v-two">
 <div class="card v-card">
   <div class="v-head"><h2>{{ __('atlas.budget_per_month') }}</h2>
-    @if ($multi)<div class="v-legend">@foreach ($markets as $id => $mk)<span data-market="{{ $id }}"><i style="background:{{ $mk['color'] }}"></i>{{ $mk['name'] }}</span>@endforeach</div>@endif
+    @if ($multi)<div class="v-legend">@foreach ($markets as $id => $mk)<span data-market="{{ $id }}" class="mk-flag"><i style="background:{{ $mk['color'] }}"></i>@include('partials.flag', ['name' => $mk['name'], 'size' => 14, 'color' => $mk['color']]){{ $mk['name'] }}</span>@endforeach</div>@endif
   </div>
   <div class="v-cols" role="img" aria-label="{{ __('atlas.budget_per_month') }}">
     @foreach ($monthTotals as $i => $v)
@@ -164,7 +168,7 @@
     @php($mk = $markets[$r['market']->id])
     <div class="v-hrow" tabindex="0" data-market="{{ $r['market']->id }}" data-v="{{ round($r['yearly'], 2) }}"
       data-tip="{{ $mk['name'] }} · {{ $r['placement']->channel }} · {{ __('atlas.planned') }} {{ $F::eur($r['yearly']) }}{{ $real !== null ? ' · '.__('atlas.spent').' '.$F::eur($real) : '' }}">
-      <span class="name">{{ $r['placement']->channel }}@if ($multi)<em><i class="dot" style="background:{{ $mk['color'] }}" aria-hidden="true"></i>{{ $mk['name'] }}</em>@endif</span>
+      <span class="name">{{ $r['placement']->channel }}@if ($multi)<em class="mk-flag">@include('partials.flag', ['name' => $mk['name'], 'size' => 12, 'color' => $mk['color']]){{ $mk['name'] }}</em>@endif</span>
       <span class="track"><span class="plan" style="width:{{ round($r['yearly'] / $maxYear * 100, 1) }}%;{{ $tracking['has_realised'] ? '' : 'background:'.$mk['color'] }}">
         @if ($real !== null && $r['yearly'] > 0)<span class="real" style="width:{{ min(100, round($real / $r['yearly'] * 100, 1)) }}%"></span>@endif
       </span></span>
@@ -177,4 +181,4 @@
 @endif
 </div>
 <script src="{{ asset('js/tip.js') }}?v=1" defer></script>
-@if ($multi)<script src="{{ asset('js/markets.js') }}?v=1" defer></script>@endif
+@if ($multi)<script src="{{ asset('js/markets.js') }}?v=2" defer></script>@endif

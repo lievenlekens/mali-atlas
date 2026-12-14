@@ -139,4 +139,5 @@ return [
     'footer_nav' => 'Snel naar',
     'footer_account' => 'Mijn account',
     'footer_by' => 'Een platform van',
+    'calendar_open_hint' => 'Klik op een land om de kanalen te zien.',
 ];
