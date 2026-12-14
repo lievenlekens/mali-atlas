@@ -161,7 +161,11 @@ class SelfTest extends Command
         $html = fn (User $u) => $this->render($u, $plan);
         foreach (['beslisser' => $boss, 'medewerker' => $staff, 'partner' => $partner] as $label => $u) {
             $h = $html($u);
-            $this->check("Scherm $label: geen Glenaki, commissie of management fee", $h !== null && ! str_contains($h, 'Glenaki') && ! str_contains($h, 'Management fee') && ! str_contains($h, 'Mediakost'));
+            // Sinds 14-12-2026 (beslissing Lieven) ziet wie bedragen mag zien ook de opdeling mediakost en management fee. Wie geen bedragen ziet, ziet ze nooit.
+            $this->check("Scherm $label: geen commissie of partner als die niet gedeeld is", $h !== null && ! str_contains($h, 'Glenaki'));
+            if ($label !== 'beslisser') {
+                $this->check("Scherm $label: geen management fee of mediakost", ! str_contains($h ?? '', 'Management fee') && ! str_contains($h ?? '', 'Mediakost'));
+            }
             $this->check("Scherm $label: geen interne taak of beslissing", $h !== null && ! str_contains($h, 'Interne taak geheim') && ! str_contains($h, 'Interne beslissing geheim'));
         }
         $this->check('Scherm beslisser toont besteed, maar niet geboekt of gefactureerd', str_contains($html($boss) ?? '', '55.555') && ! str_contains($html($boss) ?? '', '77.777') && ! str_contains($html($boss) ?? '', '66.666'));
@@ -217,6 +221,7 @@ class SelfTest extends Command
         $this->check('Lijn over een ander project op een factuur met meer lijnen: geen verkeerd voorstel', $d['plan'] === null);
         $this->check('Exact: betaaldatum komt uit Exact (10-02-2026), openstaande heeft er geen', $inv['GL-1']['paid_on']?->format('Y-m-d') === '2026-02-10' && $inv['GL-2']['paid_on'] === null);
         $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
+        $this->check('Scherm beslisser toont de opdeling mediakost en management fee', str_contains($html($boss) ?? '', 'Mediakost') && str_contains($html($boss) ?? '', 'Management fee'));
         $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));
         $this->check('Scherm partner toont alleen zichtbare kanalen', str_contains($html($partner) ?? '', 'Facebook') && ! str_contains($html($partner) ?? '', 'Google Ads'));
         $this->check('Scherm partner toont geen klant-beslissingen', ! str_contains($html($partner) ?? '', 'Gedeelde beslissing'));
