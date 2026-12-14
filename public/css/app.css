@@ -434,3 +434,26 @@ table.bt tfoot tr.total td:last-child{border-radius:0 8px 8px 0}
 
 .info{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid currentColor;background:none;color:var(--muted);font:600 10px/1 Poppins,sans-serif;margin-left:6px;cursor:help;padding:0;vertical-align:middle}
 .info:hover,.info:focus-visible{color:var(--navy);outline:none;border-color:var(--navy)}
+
+/* Plan per maand: compact, past op het scherm */
+table.bt{font-size:12.5px}table.bt td,table.bt th{padding:8px 7px}
+.ch-sub,.yr-sub,.th-sub{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px;white-space:nowrap}
+tfoot .yr-sub{color:rgba(255,255,255,.7)}
+table.bt td:first-child{min-width:130px}
+
+/* Footer */
+body{display:flex;flex-direction:column;min-height:100vh}body>.wrap{flex:1 0 auto;width:100%}
+.site-foot{position:relative;overflow:hidden;margin-top:48px;background:linear-gradient(180deg,#013047,#012a3f);color:rgba(255,255,255,.75);font-size:13px}
+.site-foot:before{content:"";position:absolute;inset:0;background:url(/img/graticule.svg?v=2) right center/auto 260% no-repeat;opacity:.5;pointer-events:none}
+.sf-in{position:relative;max-width:1600px;margin:0 auto;padding:34px 40px;display:grid;grid-template-columns:1.3fr 1fr auto;gap:28px;align-items:center}
+.sf-brand{display:flex;align-items:center;gap:14px}
+.sf-name{display:block;font-size:22px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.sf-line{display:block;margin-top:2px}
+.site-foot .dot{color:var(--gold)}
+.sf-nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+.sf-nav a,.sf-by a{color:#fff;text-decoration:none}.sf-nav a:hover,.sf-by a:hover{color:var(--gold)}
+.sf-by{display:flex;flex-direction:column;gap:4px;text-align:right}
+.sf-small{font-size:12px;color:rgba(255,255,255,.55)}
+@media(max-width:900px){.sf-in{grid-template-columns:1fr;padding:28px 16px}.sf-by{text-align:left}}
+.print .site-foot{display:none}
+@media print{.site-foot{display:none}}

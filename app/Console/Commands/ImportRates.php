@@ -14,7 +14,7 @@ class ImportRates extends Command
 {
     protected $signature = 'atlas:tarieven-import {bestand : Pad tegenover de projectmap} {--uitvoeren : Echt bewaren (anders alleen tonen)}';
 
-    protected $description = 'Geplande CPM en CPC per markt en kanaal uit een bestand zetten';
+    protected $description = 'Geplande aandelen, CPM en CPC per markt en kanaal uit een bestand zetten';
 
     public function handle(): int
     {
@@ -43,8 +43,18 @@ class ImportRates extends Command
             }
             $todo[] = [$hit[0], $hit[1], $r];
         }
+        // Aandelen per markt moeten na de wijziging op 100% uitkomen.
+        foreach (collect($todo)->groupBy(fn ($t) => $t[0]->id) as $group) {
+            $m = $group[0][0];
+            $sum = $m->placements->sum(fn ($p) => (float) (collect($group)->first(fn ($t) => $t[1]->id === $p->id)[2]['share_pct'] ?? $p->share_pct));
+            if (abs($sum - 100) > 0.01) {
+                $this->error('Aandelen in '.$m->name.' komen uit op '.$sum.'% in plaats van 100%. Niets gewijzigd.');
+
+                return self::FAILURE;
+            }
+        }
         foreach ($todo as [$m, $p, $r]) {
-            $this->line(sprintf('%-28s CPM %5s → %-5s  CPC %5s → %s', $p->channel.' · '.$m->name, $p->cpm ?? '—', $r['cpm'] ?? '=', $p->cpc ?? '—', $r['cpc'] ?? '='));
+            $this->line(sprintf('%-28s aandeel %6s → %-6s CPM %5s → %-5s  CPC %5s → %s', $p->channel.' · '.$m->name, $p->share_pct, $r['share_pct'] ?? '=', $p->cpm ?? '—', $r['cpm'] ?? '=', $p->cpc ?? '—', $r['cpc'] ?? '='));
         }
         if (! $this->option('uitvoeren')) {
             $this->warn('Alleen getoond. Bewaar met --uitvoeren.');
@@ -53,9 +63,9 @@ class ImportRates extends Command
         }
         DB::transaction(function () use ($todo, $plan, $data) {
             foreach ($todo as [$m, $p, $r]) {
-                $old = 'CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—');
-                $p->update(array_filter(['cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null], fn ($v) => $v !== null));
-                Activity::record('kanaal gewijzigd', $plan, details: $p->channel.' ('.$m->name.'): '.$old.' → CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—').'. '.($data['reason'] ?? ''));
+                $old = 'aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—');
+                $p->update(array_filter(['share_pct' => $r['share_pct'] ?? null, 'cpm' => $r['cpm'] ?? null, 'cpc' => $r['cpc'] ?? null], fn ($v) => $v !== null));
+                Activity::record('kanaal gewijzigd', $plan, details: $p->channel.' ('.$m->name.'): '.$old.' → aandeel '.$p->share_pct.'%, CPM '.($p->cpm ?? '—').', CPC '.($p->cpc ?? '—').'. '.($data['reason'] ?? ''));
             }
         });
         $this->info('Bewaard: '.count($todo).' kanalen.');
