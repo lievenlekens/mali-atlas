@@ -1,0 +1,65 @@
+{
+ "plan": "Malta Benelux",
+ "year": 2026,
+ "reason": "In evenwicht gebracht: aandelen per kanaal volgens de werkelijke besteding in de rapporten januari-november 2026, en alle CPM/CPC met dezelfde factor op de rapporttarieven, zodat elk kanaal even dicht bij het plan zit en Facebook overal goedkoper blijft dan Instagram.",
+ "rates": [
+  {
+   "market": "België",
+   "channel": "Instagram video",
+   "share_pct": 15.77,
+   "cpm": 4.5
+  },
+  {
+   "market": "België",
+   "channel": "Facebook",
+   "share_pct": 19,
+   "cpm": 4.4,
+   "cpc": 0.36
+  },
+  {
+   "market": "België",
+   "channel": "Facebook video",
+   "share_pct": 19.41,
+   "cpm": 4.55
+  },
+  {
+   "market": "België",
+   "channel": "Google Ads",
+   "share_pct": 33.04,
+   "cpm": 2.25,
+   "cpc": 0.1
+  },
+  {
+   "market": "België",
+   "channel": "TikTok",
+   "share_pct": 12.78,
+   "cpm": 2.05
+  },
+  {
+   "market": "Luxemburg",
+   "channel": "Instagram video",
+   "share_pct": 19.44,
+   "cpm": 4.5
+  },
+  {
+   "market": "Luxemburg",
+   "channel": "Facebook",
+   "share_pct": 24.46,
+   "cpm": 4.4,
+   "cpc": 0.36
+  },
+  {
+   "market": "Luxemburg",
+   "channel": "Facebook video",
+   "share_pct": 22.5,
+   "cpm": 4.5
+  },
+  {
+   "market": "Luxemburg",
+   "channel": "Google Ads",
+   "share_pct": 33.6,
+   "cpm": 1.75,
+   "cpc": 0.1
+  }
+ ]
+}
