@@ -14,9 +14,20 @@ use RuntimeException;
  */
 class ExactOnline
 {
+    /** Client ID en secret: eerst wat een beheerder in Atlas invulde, anders uit .env. */
+    public static function clientId(): ?string
+    {
+        return \App\Support\Settings::get('exact_client_id') ?: config('services.exact.client_id');
+    }
+
+    private static function clientSecret(): ?string
+    {
+        return \App\Support\Settings::get('exact_client_secret') ?: config('services.exact.client_secret');
+    }
+
     public static function configured(): bool
     {
-        return filled(config('services.exact.client_id')) && filled(config('services.exact.client_secret'));
+        return filled(self::clientId()) && filled(self::clientSecret());
     }
 
     public static function connection(): ?ExactConnection
@@ -42,7 +53,7 @@ class ExactOnline
     public static function authUrl(string $state): string
     {
         return self::base().'/api/oauth2/auth?'.http_build_query([
-            'client_id' => config('services.exact.client_id'),
+            'client_id' => self::clientId(),
             'redirect_uri' => self::redirectUri(),
             'response_type' => 'code',
             'state' => $state,
@@ -69,8 +80,8 @@ class ExactOnline
     private static function tokenRequest(array $params): array
     {
         $r = Http::asForm()->acceptJson()->timeout(20)->post(self::base().'/api/oauth2/token', $params + [
-            'client_id' => config('services.exact.client_id'),
-            'client_secret' => config('services.exact.client_secret'),
+            'client_id' => self::clientId(),
+            'client_secret' => self::clientSecret(),
         ]);
         if (! $r->successful() || ! $r->json('access_token')) {
             throw new RuntimeException('Exact Online weigerde de aanmelding ('.$r->status().'). Koppel opnieuw via Instellingen > Exact Online.');

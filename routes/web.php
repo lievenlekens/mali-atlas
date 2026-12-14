@@ -72,6 +72,7 @@ Route::middleware('auth')->group(function () {
             Route::put('/gebruikers/{user}', [UserController::class, 'update'])->name('users.update');
             Route::post('/gebruikers/{user}/uitnodigen', [UserController::class, 'invite'])->name('users.invite');
             Route::get('/exact', [ExactController::class, 'index'])->name('exact.index');
+            Route::post('/exact/app', [ExactController::class, 'credentials'])->name('exact.credentials');
             Route::get('/exact/koppelen', [ExactController::class, 'connect'])->name('exact.connect');
             Route::get('/exact/callback', [ExactController::class, 'callback'])->name('exact.callback');
             Route::post('/exact/ontkoppelen', [ExactController::class, 'disconnect'])->name('exact.disconnect');
