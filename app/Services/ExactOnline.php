@@ -136,6 +136,30 @@ class ExactOnline
         return $rows;
     }
 
+    /** Lijnen van inkoopfacturen (omschrijving en bedrag zonder btw), per factuur. */
+    public static function purchaseLines(array $entryIds): array
+    {
+        $out = [];
+        foreach (array_chunk(array_values(array_unique($entryIds)), 10) as $chunk) {
+            $filter = implode(' or ', array_map(fn ($id) => "EntryID eq guid'".$id."'", $chunk));
+            foreach (self::get('purchaseentry/PurchaseEntryLines', [
+                '$filter' => $filter,
+                '$select' => 'ID,EntryID,LineNumber,Description,AmountDC,VATAmountDC',
+            ]) as $l) {
+                $out[$l['EntryID']][] = [
+                    'id' => $l['ID'], 'line' => (int) ($l['LineNumber'] ?? 0),
+                    'description' => trim((string) ($l['Description'] ?? '')),
+                    'amount' => round(abs((float) ($l['AmountDC'] ?? 0)), 2),
+                ];
+            }
+        }
+        foreach ($out as &$lines) {
+            usort($lines, fn ($a, $b) => $a['line'] <=> $b['line']);
+        }
+
+        return $out;
+    }
+
     public static function date(?string $v): ?Carbon
     {
         if (! $v) {

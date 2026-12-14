@@ -39,7 +39,7 @@ class CommissionController extends Controller
         return redirect()->to(route('plans.show', $plan).'#commissie')->with('status', 'Commissie bewaard.');
     }
 
-    /** Inkoopfacturen van de commissiepartner in Exact Online tonen, om aan een maand te koppelen. */
+    /** Inkoopfacturen van de commissiepartner in Exact Online, per lijn, met een voorstel voor plan en maand. */
     public function exact(Request $request, Plan $plan)
     {
         $this->manage($request, $plan);
@@ -47,6 +47,8 @@ class CommissionController extends Controller
         $invoices = [];
         $suppliers = [];
         $search = trim((string) $request->query('leverancier', $plan->commission_partner));
+        $matcher = \App\Services\CommissionMatcher::forPartner($plan->commission_partner);
+        $plans = $matcher->plans()->filter(fn ($p) => Access::canManagePlan($request->user(), $p))->values();
         if (! ExactOnline::connected()) {
             $error = 'Exact Online is nog niet gekoppeld.';
         } elseif ($search === '') {
@@ -54,46 +56,73 @@ class CommissionController extends Controller
         } else {
             try {
                 $suppliers = ExactOnline::suppliers($search);
-                $invoices = $suppliers ? ExactOnline::purchaseInvoices(array_column($suppliers, 'ID'), Carbon::create($plan->year, 1, 1)->subMonths(1)) : [];
+                $since = Carbon::create($plans->min('year') ?? $plan->year, 1, 1)->subMonths(1);
+                $invoices = $suppliers ? ExactOnline::purchaseInvoices(array_column($suppliers, 'ID'), $since) : [];
+                $lines = $invoices ? ExactOnline::purchaseLines(array_column($invoices, 'id')) : [];
+                foreach ($invoices as &$inv) {
+                    $inv['lines'] = $lines[$inv['id']] ?? [['id' => null, 'line' => 1, 'description' => $inv['description'], 'amount' => $inv['amount']]];
+                    foreach ($inv['lines'] as &$l) {
+                        $l['suggest'] = $matcher->suggest($l['description'].' '.$inv['description'], $inv['date']);
+                    }
+                }
+                unset($inv, $l);
             } catch (\Throwable $e) {
                 report($e);
                 $error = $e->getMessage();
             }
         }
-        $linked = $plan->settlements()->whereNotNull('exact_entry_id')->pluck('month', 'exact_entry_id');
+        // Wat al gekoppeld is: per lijn (of per factuur bij oudere koppelingen)
+        $linked = \App\Models\CommissionSettlement::with('plan')->whereIn('plan_id', $plans->pluck('id'))->whereNotNull('exact_entry_id')->get();
 
-        return view('commission.exact', compact('plan', 'invoices', 'suppliers', 'search', 'error', 'linked'));
+        return view('commission.exact', compact('plan', 'plans', 'invoices', 'suppliers', 'search', 'error', 'linked'));
     }
 
     public function link(Request $request, Plan $plan)
     {
         $this->manage($request, $plan);
-        $data = $request->validate([
-            'month' => 'required|integer|min:1|max:12',
-            'entry_id' => 'required|string|max:64',
-            'their_ref' => 'nullable|string|max:100',
-            'number' => 'nullable|string|max:50',
-            'date' => 'nullable|date',
-            'amount' => 'nullable|numeric',
-            'open' => 'required|boolean',
-            'paid_on' => 'nullable|date',
-        ]);
-        $s = CommissionSettlement::firstOrNew(['plan_id' => $plan->id, 'month' => $data['month']]);
-        $s->fill([
-            'partner_invoice_number' => $data['their_ref'] ?: $data['number'],
-            'partner_invoice_date' => $data['date'],
-            'partner_invoice_amount' => $data['amount'],
-            'exact_entry_id' => $data['entry_id'],
-            'exact_open' => (bool) $data['open'],
-            'exact_checked_at' => now(),
-        ]);
-        if (! empty($data['paid_on'])) {
-            $s->paid_on = $data['paid_on']; // betaaldatum uit Exact
+        $rows = $request->input('lines');
+        if (! is_array($rows)) {
+            $rows = [$request->only(['plan_id', 'month', 'entry_id', 'line_id', 'line_description', 'their_ref', 'number', 'date', 'amount', 'open', 'paid_on']) + ['pick' => 1]];
         }
-        $s->save();
-        Activity::record('commissie gekoppeld aan Exact', $plan, details: Plan::MONTHS[$data['month'] - 1].': factuur '.$s->partner_invoice_number);
+        $done = [];
+        foreach ($rows as $row) {
+            if (empty($row['pick']) || empty($row['plan_id']) || empty($row['month'])) {
+                continue;
+            }
+            $v = validator($row, [
+                'plan_id' => 'required|integer|exists:plans,id', 'month' => 'required|integer|min:1|max:12',
+                'entry_id' => 'required|string|max:64', 'line_id' => 'nullable|string|max:64', 'line_description' => 'nullable|string|max:255',
+                'their_ref' => 'nullable|string|max:100', 'number' => 'nullable|string|max:50', 'date' => 'nullable|date',
+                'amount' => 'nullable|numeric', 'open' => 'required|boolean', 'paid_on' => 'nullable|date',
+            ])->validate();
+            $target = Plan::findOrFail($v['plan_id']);
+            abort_unless(Access::canManagePlan($request->user(), $target), 403);
+            $s = CommissionSettlement::firstOrNew(['plan_id' => $target->id, 'month' => $v['month']]);
+            // Twee lijnen van dezelfde factuur voor hetzelfde plan en dezelfde maand: bedragen optellen
+            $sameInvoice = $s->exists && $s->exact_entry_id === $v['entry_id'] && $s->exact_line_id && $s->exact_line_id !== $v['line_id']
+                && ! in_array($v['line_id'], explode(',', (string) $s->exact_line_id), true);
+            $s->fill([
+                'partner_invoice_number' => $v['their_ref'] ?: $v['number'],
+                'partner_invoice_date' => $v['date'],
+                'partner_invoice_amount' => $sameInvoice ? (float) $s->partner_invoice_amount + (float) $v['amount'] : $v['amount'],
+                'exact_entry_id' => $v['entry_id'],
+                'exact_line_id' => $sameInvoice ? $s->exact_line_id.','.$v['line_id'] : $v['line_id'],
+                'exact_line_description' => mb_substr($sameInvoice ? $s->exact_line_description.' + '.$v['line_description'] : (string) $v['line_description'], 0, 255),
+                'exact_open' => (bool) $v['open'],
+                'exact_checked_at' => now(),
+            ]);
+            if (! empty($v['paid_on'])) {
+                $s->paid_on = $v['paid_on'];
+            }
+            $s->save();
+            Activity::record('commissie gekoppeld aan Exact', $target, details: Plan::MONTHS[$v['month'] - 1].': factuur '.$s->partner_invoice_number.' · '.$v['line_description']);
+            $done[] = $target->name.' '.$target->year.' '.Plan::MONTHS[$v['month'] - 1];
+        }
+        if (! $done) {
+            return back()->withErrors(['exact' => 'Niets gekoppeld: kies bij minstens één lijn een plan en een maand.']);
+        }
 
-        return redirect()->to(route('plans.show', $plan).'#commissie')->with('status', 'Factuur '.$s->partner_invoice_number.' gekoppeld aan '.Plan::MONTHS[$data['month'] - 1].($s->paid_on ? ', betaald op '.$s->paid_on->format('d-m-Y').' (uit Exact).' : '. Zodra ze betaald is, haalt Atlas de datum uit Exact.'));
+        return redirect()->route('commission.exact', $plan)->with('status', count($done).' gekoppeld: '.implode(', ', $done).'.');
     }
 
     /** Stand van de gekoppelde facturen opnieuw ophalen uit Exact (open of betaald). */

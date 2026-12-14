@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Commissie-afrekening per maand: factuur van de partner en wanneer wij betaalden. */
 class CommissionSettlement extends Model
 {
-    protected $fillable = ['plan_id', 'month', 'partner_invoice_number', 'partner_invoice_date', 'partner_invoice_amount', 'paid_on', 'exact_entry_id', 'exact_open', 'exact_checked_at'];
+    protected $fillable = ['plan_id', 'month', 'partner_invoice_number', 'partner_invoice_date', 'partner_invoice_amount', 'paid_on', 'exact_entry_id', 'exact_line_id', 'exact_line_description', 'exact_open', 'exact_checked_at'];
 
     protected function casts(): array
     {

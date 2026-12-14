@@ -36,7 +36,15 @@ class ExactTest extends Command
             }
             $inv = $s ? ExactOnline::purchaseInvoices(array_column($s, 'ID'), Carbon::now()->subMonths(18)) : [];
             $this->line('Inkoopfacturen laatste 18 maanden: '.count($inv).(ExactOnline::$lastWarning ? ' | terugval: '.ExactOnline::$lastWarning : ''));
-            foreach (array_slice($inv, 0, 8) as $i) {
+            $lines = $inv ? ExactOnline::purchaseLines(array_column(array_slice($inv, 0, 6), 'id')) : [];
+            $matcher = \App\Services\CommissionMatcher::forPartner($this->argument('leverancier'));
+            foreach (array_slice($inv, 0, 6) as $i) {
+                foreach ($lines[$i['id']] ?? [] as $l) {
+                    $sg = $matcher->suggest($l['description'].' '.$i['description'], $i['date']);
+                    $this->line(sprintf('  %s | %s | € %s → %s', $i['their_ref'], $l['description'], number_format($l['amount'], 2, ',', '.'), $sg['plan'] ? $sg['plan']->name.' '.$sg['plan']->year.' m'.$sg['month'] : '?'));
+                }
+            }
+            foreach ([] as $i) {
                 $this->line(sprintf('  %s · hun nr %s · € %s excl. btw · %s', $i['date']?->format('d-m-Y'), $i['their_ref'] ?: '–', number_format($i['amount'], 2, ',', '.'), $i['open'] ? 'open' : 'betaald'.($i['paid_on'] ? ' op '.$i['paid_on']->format('d-m-Y') : '')));
             }
         } catch (\Throwable $e) {
