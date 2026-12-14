@@ -2,7 +2,8 @@
 @section('title', __('atlas.my_plans'))
 @section('content')
 <div class="head"><div><h1>{{ auth()->user()->isInternal() ? 'Klantweergave' : __('atlas.my_plans') }}</h1>
-<p class="sub">{{ auth()->user()->isInternal() ? 'Zo zien klanten hun gedeelde plannen.' : __('atlas.shared_sub') }}</p></div></div>
+<p class="sub">{{ auth()->user()->isInternal() ? 'Zo zien klanten hun gedeelde plannen.' : __('atlas.shared_sub') }}</p></div>
+<div class="actions"><span class="powered">@include('partials.atlas-mark', ['size' => 16, 'color' => 'rgba(255,255,255,.75)']) powered by <strong>atlas.</strong></span></div></div>
 @php($any = false)
 @php($thisYear = (int) now()->year)
 @php($MS = __('atlas.months'))
@@ -11,7 +12,7 @@
 @php($any = true)
 @php($byYear = $c->plans->groupBy(fn ($p) => $p->mainYear())->sortKeysDesc())
 <div class="card pi-card">
-  <div class="client-head">@if ($c->logo_path)<span class="logo-preview"><img src="{{ route('clients.logo.show', $c) }}" alt="{{ $c->name }}"></span>@endif<h2>{{ $c->name }}</h2><span class="powered-dark">powered by <strong>atlas.</strong></span></div>
+  <div class="client-head">@if ($c->logo_path)<span class="logo-preview"><img src="{{ route('clients.logo.show', $c) }}" alt="{{ $c->name }}"></span>@endif<h2>{{ $c->name }}</h2></div>
   @php($recent = $byYear->filter(fn ($ps, $y) => $y >= $thisYear))
   @php($older = $byYear->filter(fn ($ps, $y) => $y < $thisYear))
   @if ($recent->isEmpty() && $older->isNotEmpty())@php($recent = $older->take(1))@php($older = $older->slice(1))@endif
