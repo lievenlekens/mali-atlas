@@ -89,4 +89,6 @@ return [
     'vat_note_be' => 'Alle bedragen zijn exclusief btw.',
     'vat_note_eu' => 'Alle bedragen zijn zonder btw (btw verlegd).',
     'vat_note_non_eu' => 'Alle bedragen zijn zonder btw.',
+    'commission_to_invoice' => 'Nog te factureren',
+    'commission_over' => 'Teveel gefactureerd',
 ];

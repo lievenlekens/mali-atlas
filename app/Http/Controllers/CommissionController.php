@@ -62,7 +62,10 @@ class CommissionController extends Controller
                 foreach ($invoices as &$inv) {
                     $inv['lines'] = $lines[$inv['id']] ?? [['id' => null, 'line' => 1, 'description' => $inv['description'], 'amount' => $inv['amount']]];
                     foreach ($inv['lines'] as &$l) {
-                        $l['suggest'] = $matcher->suggest($l['description'].' '.$inv['description'], $inv['date']);
+                        // Bij meer lijnen telt alleen de lijn zelf; anders ook de omschrijving van de factuur
+                        $l['suggest'] = count($inv['lines']) > 1
+                            ? $matcher->suggest($l['description'], $inv['date'], false)
+                            : $matcher->suggest($l['description'].' '.$inv['description'], $inv['date']);
                     }
                 }
                 unset($inv, $l);
@@ -90,33 +93,39 @@ class CommissionController extends Controller
                 continue;
             }
             $v = validator($row, [
-                'plan_id' => 'required|integer|exists:plans,id', 'month' => 'required|integer|min:1|max:12',
+                'plan_id' => 'required|integer|exists:plans,id', 'month' => ['required', 'regex:/^(?:[1-9]|1[0-2]|q[1-4])$/'],
                 'entry_id' => 'required|string|max:64', 'line_id' => 'nullable|string|max:64', 'line_description' => 'nullable|string|max:255',
                 'their_ref' => 'nullable|string|max:100', 'number' => 'nullable|string|max:50', 'date' => 'nullable|date',
                 'amount' => 'nullable|numeric', 'open' => 'required|boolean', 'paid_on' => 'nullable|date',
             ])->validate();
             $target = Plan::findOrFail($v['plan_id']);
             abort_unless(Access::canManagePlan($request->user(), $target), 403);
-            $s = CommissionSettlement::firstOrNew(['plan_id' => $target->id, 'month' => $v['month']]);
-            // Twee lijnen van dezelfde factuur voor hetzelfde plan en dezelfde maand: bedragen optellen
-            $sameInvoice = $s->exists && $s->exact_entry_id === $v['entry_id'] && $s->exact_line_id && $s->exact_line_id !== $v['line_id']
-                && ! in_array($v['line_id'], explode(',', (string) $s->exact_line_id), true);
-            $s->fill([
-                'partner_invoice_number' => $v['their_ref'] ?: $v['number'],
-                'partner_invoice_date' => $v['date'],
-                'partner_invoice_amount' => $sameInvoice ? (float) $s->partner_invoice_amount + (float) $v['amount'] : $v['amount'],
-                'exact_entry_id' => $v['entry_id'],
-                'exact_line_id' => $sameInvoice ? $s->exact_line_id.','.$v['line_id'] : $v['line_id'],
-                'exact_line_description' => mb_substr($sameInvoice ? $s->exact_line_description.' + '.$v['line_description'] : (string) $v['line_description'], 0, 255),
-                'exact_open' => (bool) $v['open'],
-                'exact_checked_at' => now(),
-            ]);
-            if (! empty($v['paid_on'])) {
-                $s->paid_on = $v['paid_on'];
+            // Een kwartaal verdeelt het bedrag gelijk over de drie maanden
+            $months = \App\Services\CommissionMatcher::monthsOf($v['month']);
+            foreach ($months as $month) {
+                $part = $v['amount'] === null ? null : round((float) $v['amount'] / count($months), 2);
+                $s = CommissionSettlement::firstOrNew(['plan_id' => $target->id, 'month' => $month]);
+                // Twee lijnen van dezelfde factuur voor hetzelfde plan en dezelfde maand: bedragen optellen
+                $sameInvoice = $s->exists && $s->exact_entry_id === $v['entry_id'] && $s->exact_line_id && $s->exact_line_id !== $v['line_id']
+                    && ! in_array($v['line_id'], explode(',', (string) $s->exact_line_id), true);
+                $s->fill([
+                    'partner_invoice_number' => $v['their_ref'] ?: $v['number'],
+                    'partner_invoice_date' => $v['date'],
+                    'partner_invoice_amount' => $sameInvoice ? (float) $s->partner_invoice_amount + $part : $part,
+                    'exact_entry_id' => $v['entry_id'],
+                    'exact_line_id' => $sameInvoice ? $s->exact_line_id.','.$v['line_id'] : $v['line_id'],
+                    'exact_line_description' => mb_substr($sameInvoice ? $s->exact_line_description.' + '.$v['line_description'] : (string) $v['line_description'], 0, 255),
+                    'exact_open' => (bool) $v['open'],
+                    'exact_checked_at' => now(),
+                ]);
+                if (! empty($v['paid_on'])) {
+                    $s->paid_on = $v['paid_on'];
+                }
+                $s->save();
+                Activity::record('commissie gekoppeld aan Exact', $target, details: Plan::MONTHS[$month - 1].': factuur '.$s->partner_invoice_number.' · '.$v['line_description']);
+            
             }
-            $s->save();
-            Activity::record('commissie gekoppeld aan Exact', $target, details: Plan::MONTHS[$v['month'] - 1].': factuur '.$s->partner_invoice_number.' · '.$v['line_description']);
-            $done[] = $target->name.' '.$target->year.' '.Plan::MONTHS[$v['month'] - 1];
+            $done[] = $target->name.' '.$target->year.' '.(count($months) > 1 ? strtoupper($v['month']) : Plan::MONTHS[$months[0] - 1]);
         }
         if (! $done) {
             return back()->withErrors(['exact' => 'Niets gekoppeld: kies bij minstens één lijn een plan en een maand.']);
