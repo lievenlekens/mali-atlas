@@ -128,6 +128,23 @@ class BudgetCalculator
         return ['fees' => round($fees, 2), 'media' => round($media, 2), 'commission' => $commission, 'invoice' => $invoice];
     }
 
+    /** Verwachte views en kliks per maand voor één rij (op basis van de mediakost van die maand). */
+    public static function expectedByMonth(array $row): array
+    {
+        $p = $row['placement'];
+        $fee = (float) $p->management_fee;
+        $out = [];
+        foreach ($row['months'] as $i => $v) {
+            $media = max(0, $v - (in_array($i + 1, $row['active'], true) ? $fee : 0));
+            $out[$i + 1] = [
+                'views' => (float) $p->cpm > 0 ? (int) round($media / (float) $p->cpm * 1000) : null,
+                'clicks' => (float) $p->cpc > 0 ? (int) round($media / (float) $p->cpc) : null,
+            ];
+        }
+
+        return $out;
+    }
+
     /**
      * Commissie per maand, alleen op mediakost (nooit op management fee).
      * Bij facturatie "gelijk per maand" ook gelijk verdeeld, anders volgens de mediakost van die maand.

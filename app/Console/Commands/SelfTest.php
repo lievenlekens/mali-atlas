@@ -133,6 +133,18 @@ class SelfTest extends Command
         $this->check('Bedragen uit: ook beslisser ziet geen bedragen', ! Access::canSeeAmounts($boss, $plan->refresh()));
         $plan->forceFill(['share_budget' => true])->save();
 
+        // Maandrapporten: lezen, voorstel, en kosten blijven intern
+        $tmp = tempnam(sys_get_temp_dir(), 'atl');
+        file_put_contents($tmp, "Campaign name,Reach,Impressions,Link clicks,Amount spent (EUR)\nMalta BE - Facebook,1000,43.210,99,4321.99\nTotal,1000,43.210,99,4321.99\n");
+        $camps = \App\Services\ReportReader::campaigns(\App\Services\ReportReader::table($tmp, 'csv'));
+        @unlink($tmp);
+        $this->check('Rapport lezen: campagne, impressies, klikken en kosten; totaalregel overgeslagen', count($camps) === 1 && $camps[0]['impressions'] === 43210 && $camps[0]['clicks'] === 99 && $camps[0]['spend'] == 4321.99);
+        $planRows = BudgetCalculator::for($plan->fresh('markets.placements'))->rows();
+        $fb = collect($planRows)->first(fn ($r) => $r['placement']->channel === 'Facebook')['placement'];
+        $sg = (new \App\Services\ResultMatcher($planRows))->suggest('Malta BE - Facebook');
+        $this->check('Rapport: campagne "Malta BE - Facebook" naar kanaal Facebook België', $sg['placement_id'] === $fb->id);
+        \App\Models\Result::create(['plan_id' => $plan->id, 'placement_id' => $fb->id, 'month' => 3, 'impressions' => 43210, 'clicks' => 99, 'spend' => 4321.99]);
+
         // Opvolging: geboekt en gefactureerd blijven intern, besteed alleen voor wie bedragen ziet
         $g->forceFill(['booked_amount' => 77777, 'invoiced_amount' => 66666, 'realised_amount' => 55555])->save();
         $plan->load('markets.placements');
@@ -154,6 +166,7 @@ class SelfTest extends Command
         }
         $this->check('Scherm beslisser toont besteed, maar niet geboekt of gefactureerd', str_contains($html($boss) ?? '', '55.555') && ! str_contains($html($boss) ?? '', '77.777') && ! str_contains($html($boss) ?? '', '66.666'));
         $this->check('Scherm medewerker en partner tonen geen opvolgingsbedragen', collect([$staff, $partner])->every(fn ($u) => ! preg_match('/55\.555|77\.777|66\.666/', $html($u) ?? '')));
+        $this->check('Klantweergave toont resultaten maar nooit de kosten uit het rapport', str_contains($html($boss) ?? '', '43.210') && ! str_contains($html($boss) ?? '', '4.321,99') && ! str_contains($html($staff) ?? '', '4.321,99'));
         $this->check('Scherm toont de kalender', str_contains($html($staff) ?? '', 'v-cal'));
 
         // Commissie: alleen op mediakost, alleen zichtbaar als wij ze delen

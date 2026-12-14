@@ -62,6 +62,10 @@ class PortalController extends Controller
             $commission = ['months' => $calc->commissionByMonth(), 'settlements' => $plan->settlements()->get()->keyBy('month')];
         }
 
-        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient', 'commission');
+        // Bevestigde resultaten (nooit automatisch opgehaald) en gedeelde rapporten
+        $results = \App\Models\Result::whereIn('placement_id', array_map(fn ($r) => $r['placement']->id, $rows))->get();
+        $reports = $asClient === 'partner' ? collect() : $plan->reports()->where('visible_to_client', true)->get();
+
+        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient', 'commission', 'results', 'reports');
     }
 }

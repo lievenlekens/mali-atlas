@@ -8,6 +8,7 @@ use App\Http\Controllers\ExactController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PlanItemsController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\ResultController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/mijn', [PortalController::class, 'index'])->name('portal.home');
     Route::get('/mijn/plannen/{plan}', [PortalController::class, 'plan'])->name('portal.plan');
     Route::get('/mijn/plannen/{plan}/afdruk', [PortalController::class, 'print'])->name('portal.print');
+    Route::get('/rapporten/{report}/download', [ResultController::class, 'download'])->name('reports.download');
+    Route::get('/logo/{client}', [ClientController::class, 'showLogo'])->name('clients.logo.show');
 
     // Mali Media intern
     Route::middleware('intern')->group(function () {
@@ -59,6 +62,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/plannen/{plan}/beslissingen', [PlanItemsController::class, 'storeDecision'])->name('decisions.store');
         Route::post('/plannen/{plan}/taken', [PlanItemsController::class, 'storeTask'])->name('tasks.store');
         Route::put('/taken/{task}', [PlanItemsController::class, 'updateTask'])->name('tasks.update');
+
+        Route::post('/klanten/{client}/logo', [ClientController::class, 'logo'])->name('clients.logo');
+
+        // Maandrapporten en resultaten (nooit automatisch: opladen, voorstel, bevestigen)
+        Route::post('/plannen/{plan}/rapporten', [ResultController::class, 'upload'])->name('results.upload');
+        Route::get('/plannen/{plan}/rapporten/{report}/verwerken', [ResultController::class, 'process'])->name('results.process');
+        Route::post('/plannen/{plan}/rapporten/{report}/verwerken', [ResultController::class, 'confirm'])->name('results.confirm');
+        Route::post('/plannen/{plan}/rapporten/{report}/delen', [ResultController::class, 'toggle'])->name('results.toggle');
+        Route::delete('/plannen/{plan}/rapporten/{report}', [ResultController::class, 'destroy'])->name('results.destroy');
+        Route::put('/plannen/{plan}/resultaten/{month}', [ResultController::class, 'manual'])->whereNumber('month')->name('results.manual');
 
         // Commissie-afrekening per maand en zoeken in Exact Online
         Route::put('/plannen/{plan}/commissie/{month}', [CommissionController::class, 'update'])->whereNumber('month')->name('commission.update');
