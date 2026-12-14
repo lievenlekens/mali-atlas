@@ -167,4 +167,5 @@ return [
     'older_years' => 'Années précédentes',
     'runs_until' => 'se poursuit jusqu’en :month',
     'started_in' => 'commencé en :month',
+    'channels_count' => '{1} 1 canal|[2,*] :count canaux',
 ];

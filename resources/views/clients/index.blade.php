@@ -42,7 +42,7 @@
       @foreach ($c->plans->take(4) as $p)
       <li><a href="{{ route('plans.show', $p) }}"><span>{{ $p->name }} <em>{{ $p->period() }}</em></span><span class="badge b-{{ $p->status }}">{{ __('atlas.plan_status')[$p->status] ?? $p->status }}</span></a></li>
       @endforeach
-      @if ($c->plans->count() > 4)<li class="more"><a href="{{ route('clients.show', $c) }}">Nog {{ $c->plans->count() - 4 }} plannen</a></li>@endif
+      @if ($c->plans->count() > 4)<li class="more"><a href="{{ route('clients.show', $c) }}">Nog {{ $c->plans->count() - 4 }} {{ $c->plans->count() - 4 === 1 ? 'plan' : 'plannen' }}</a></li>@endif
     </ul>
     @else<p class="muted small cc-empty">Nog geen plannen. <a href="{{ route('clients.show', $c) }}">Maak het eerste plan</a>.</p>@endif
   </article>

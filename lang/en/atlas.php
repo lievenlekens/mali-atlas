@@ -167,4 +167,5 @@ return [
     'older_years' => 'Earlier years',
     'runs_until' => 'runs until :month',
     'started_in' => 'started in :month',
+    'channels_count' => '{1} 1 channel|[2,*] :count channels',
 ];

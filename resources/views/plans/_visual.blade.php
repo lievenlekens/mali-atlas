@@ -74,7 +74,7 @@
   <button type="button" class="v-mk" data-filter="{{ $id }}" style="--c:{{ $mk['color'] }}" aria-pressed="false" @disabled(! $multi)>
     <span class="v-mk-top"><span class="v-mk-name">@include('partials.flag', ['name' => $mk['name'], 'size' => 22, 'color' => $mk['color']]){{ $mk['name'] }}</span><span class="v-mk-share">{{ $F::pct($mk['share']) }}</span></span>
     @if ($amounts)<span class="v-mk-amount">{{ $F::eur($mk['yearly']) }}</span>@endif
-    <span class="v-mk-meta">{{ $mk['channels'] }} {{ mb_strtolower(__('atlas.channels')) }} · {{ $periodOf($mk['active']) }}</span>
+    <span class="v-mk-meta">{{ trans_choice('atlas.channels_count', $mk['channels'], ['count' => $mk['channels']]) }} · {{ $periodOf($mk['active']) }}</span>
     <span class="v-mk-spark" aria-hidden="true">@foreach ($mk['months'] as $i => $v)<i style="height:{{ $v > 0 ? max(8, round($v / $mMax * 100)) : 0 }}%"></i>@endforeach</span>
   </button>
   @endforeach
@@ -92,7 +92,7 @@
       @php($mMax = max($mk['months']) ?: 1)
       <div class="v-mgroup{{ $multi ? '' : ' open' }}" data-market="{{ $mid }}" style="--c:{{ $mk['color'] }}">
       <button type="button" class="v-row v-mrow" aria-expanded="{{ $multi ? 'false' : 'true' }}" data-cal-toggle>
-        <span class="v-label"><span class="v-mname">@include('partials.flag', ['name' => $mk['name'], 'size' => 20, 'color' => $mk['color']]){{ $mk['name'] }}</span><span class="v-mmeta">{{ $mk['channels'] }} {{ mb_strtolower(__('atlas.channels')) }}<i class="chev" aria-hidden="true"></i></span></span>
+        <span class="v-label"><span class="v-mname">@include('partials.flag', ['name' => $mk['name'], 'size' => 20, 'color' => $mk['color']]){{ $mk['name'] }}</span><span class="v-mmeta">{{ trans_choice('atlas.channels_count', $mk['channels'], ['count' => $mk['channels']]) }}<i class="chev" aria-hidden="true"></i></span></span>
         <span class="v-track">
           @foreach ($M as $i => $m)<span class="cell {{ $nowMonth === $i ? 'now' : '' }}" style="grid-column:{{ $i + 1 }}"></span>@endforeach
           @foreach ($runs($mk['active']) as [$a, $b])
