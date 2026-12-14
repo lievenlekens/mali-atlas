@@ -109,4 +109,7 @@ return [
     'expected' => 'verwacht',
     'results_note' => 'Cijfers uit de maandrapporten, nagekeken door ons team. Verwacht = wat het plan voor die maanden voorzag.',
     'reports' => 'Rapporten',
+    'tab_overview' => 'Overzicht',
+    'tab_figures' => 'Cijfers per maand',
+    'tab_followup' => 'Beslissingen en taken',
 ];

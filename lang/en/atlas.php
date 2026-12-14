@@ -109,4 +109,7 @@ return [
     'expected' => 'expected',
     'results_note' => 'Figures from the monthly reports, checked by our team. Expected = what the plan foresaw for those months.',
     'reports' => 'Reports',
+    'tab_overview' => 'Overview',
+    'tab_figures' => 'Figures per month',
+    'tab_followup' => 'Decisions and tasks',
 ];

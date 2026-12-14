@@ -109,4 +109,7 @@ return [
     'expected' => 'prévu',
     'results_note' => 'Chiffres des rapports mensuels, vérifiés par notre équipe. Prévu = ce que le plan prévoyait pour ces mois.',
     'reports' => 'Rapports',
+    'tab_overview' => 'Aperçu',
+    'tab_figures' => 'Chiffres par mois',
+    'tab_followup' => 'Décisions et tâches',
 ];
