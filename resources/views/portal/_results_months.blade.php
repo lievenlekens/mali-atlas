@@ -32,16 +32,18 @@
       @else
         @php($want = $f === 'impressions' ? ($exp[$pid][$i]['views'] ?? null) : ($f === 'clicks' ? ($exp[$pid][$i]['clicks'] ?? null) : ($plannedRate ?: null)))
         @php($good = $want ? (in_array($f, ['cpm', 'cpc'], true) ? $v <= $want : $v >= $want) : null)
-        <td class="num"><span class="rm-v">{{ in_array($f, ['cpm', 'cpc'], true) ? $F::eur($v, 2) : $F::num($v) }}</span>@if ($want && $f !== 'reach')<span class="rm-p {{ $good ? 'pos' : 'neg' }}" title="{{ __('atlas.expected') }} {{ in_array($f, ['cpm', 'cpc'], true) ? $F::eur($want, 2) : $F::num($want) }}">{{ $F::pct(round($v / $want * 100)) }}</span>@endif</td>
+        <td class="num"><span class="rm-v">{{ in_array($f, ['cpm', 'cpc'], true) ? $F::eur($v, 2) : $F::num($v) }}</span>@if ($want && $f !== 'reach')<span class="rm-p {{ $good ? 'pos' : 'neg' }}" title="{{ __('atlas.expected') }} {{ in_array($f, ['cpm', 'cpc'], true) ? $F::eur($want, 2) : $F::num($want) }}">{{ $F::diffPct($v, $want) }}</span>@endif</td>
       @endif
     @endfor
     @if (in_array($f, ['cpm', 'cpc'], true))
       @php($wf = $f === 'cpm' ? 'impressions' : 'clicks')
       @php($tw = $mine->sum($wf))
       @php($avg = $tw > 0 ? $mine->sum(fn ($x) => $x->$f * $x->$wf) / $tw : $mine->avg($f))
-      <td class="num"><strong>{{ $F::eur($avg, 2) }}</strong></td><td class="num muted">{{ $plannedRate ? $F::eur($plannedRate, 2) : '—' }}</td>
+      <td class="num"><strong class="rm-v">{{ $F::eur($avg, 2) }}</strong>@if ($plannedRate)<span class="rm-p {{ $avg <= $plannedRate ? 'pos' : 'neg' }}">{{ $F::diffPct($avg, $plannedRate) }}</span>@endif</td><td class="num muted">{{ $plannedRate ? $F::eur($plannedRate, 2) : '—' }}</td>
     @elseif ($f === 'reach')<td class="num muted" title="{{ __('atlas.reach_hint') }}">—</td>
-    @else<td class="num"><strong>{{ $F::num($mine->sum($f)) }}</strong></td>@endif
+    @else
+      @php($wantSum = $mine->sum(fn ($x) => $exp[$pid][$x->month][$f === 'impressions' ? 'views' : 'clicks'] ?? 0))
+      <td class="num"><strong class="rm-v">{{ $F::num($mine->sum($f)) }}</strong>@if ($wantSum > 0)<span class="rm-p {{ $mine->sum($f) >= $wantSum ? 'pos' : 'neg' }}" title="{{ __('atlas.expected') }} {{ $F::num($wantSum) }}">{{ $F::diffPct($mine->sum($f), $wantSum) }}</span>@endif</td>@endif
     </tr>
     @endif
     @endforeach
