@@ -24,12 +24,12 @@
 @php($hasCm = $internal && count($rows) && (float) $plan->commission_pct > 0)
 <nav class="tabs" role="tablist" aria-label="{{ $plan->name }}">
   <button type="button" role="tab" data-tab="overzicht" aria-selected="true">Overzicht</button>
+  @if ($canManage)<button type="button" role="tab" data-tab="markten" aria-selected="false">Markten en kanalen</button>@endif
   @if ($internal && count($rows))<button type="button" role="tab" data-tab="opvolging" aria-selected="false">Opvolging</button>@endif
   @if ($canManage && count($rows))<button type="button" role="tab" data-tab="resultaten" aria-selected="false">Resultaten</button>@endif
-  @if ($hasCm)<button type="button" role="tab" data-tab="commissie" aria-selected="false">Commissie</button>@endif
-  @if ($canManage)<button type="button" role="tab" data-tab="markten" aria-selected="false">Markten en kanalen</button>
-  <button type="button" role="tab" data-tab="instellingen" aria-selected="false">Plan en delen</button>@endif
   <button type="button" role="tab" data-tab="beslissingen" aria-selected="false">Beslissingen en taken</button>
+  @if ($canManage)<button type="button" role="tab" data-tab="instellingen" aria-selected="false">Plan en delen</button>@endif
+  @if ($hasCm)<button type="button" role="tab" data-tab="commissie" aria-selected="false">Commissie</button>@endif
 </nav>
 <section class="tab-panel" data-panel="overzicht" role="tabpanel">
 <div class="grid g4">

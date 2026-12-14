@@ -110,9 +110,11 @@ return [
     'results_note' => 'Figures from the monthly reports, checked by our team. Expected = what the plan foresaw for those months.',
     'reports' => 'Reports',
     'tab_overview' => 'Overview',
-    'tab_figures' => 'Figures per month',
+    'tab_figures' => 'Plan per month',
     'tab_followup' => 'Decisions and tasks',
     'results_per_month' => 'Per month',
     'average' => 'Average',
     'results_month_note' => 'The percentage is the difference from what the plan expects for that month: +20% means 20% more than expected. For CPM and CPC, lower is better. Reach does not add up across months, because the same people come back.',
+    'status_until' => 'Status up to :month',
+    'status_open' => 'View the results',
 ];

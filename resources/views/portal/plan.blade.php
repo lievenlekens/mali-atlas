@@ -19,13 +19,14 @@
 @if (auth()->user()->isInternal())<div class="flash">Je bekijkt dit plan zoals een beslisser van de klant het ziet. <a href="{{ route('plans.show', $plan) }}">Terug naar het plan</a></div>@endif
 <nav class="tabs" role="tablist" aria-label="{{ $plan->name }}">
   <button type="button" role="tab" data-tab="overzicht" aria-selected="true">{{ __('atlas.tab_overview') }}</button>
-  @if ($hasResults)<button type="button" role="tab" data-tab="resultaten" aria-selected="false">{{ __('atlas.results') }}</button>@endif
-  @if (! empty($commission))<button type="button" role="tab" data-tab="commissie" aria-selected="false">{{ __('atlas.commission') }}</button>@endif
   @if (count($rows))<button type="button" role="tab" data-tab="cijfers" aria-selected="false">{{ __('atlas.tab_figures') }}</button>@endif
+  @if ($hasResults)<button type="button" role="tab" data-tab="resultaten" aria-selected="false">{{ __('atlas.results') }}</button>@endif
   @if ($hasWork)<button type="button" role="tab" data-tab="opvolging" aria-selected="false">{{ __('atlas.tab_followup') }}</button>@endif
+  @if (! empty($commission))<button type="button" role="tab" data-tab="commissie" aria-selected="false">{{ __('atlas.commission') }}</button>@endif
 </nav>
 
 <section class="tab-panel" data-panel="overzicht" role="tabpanel">
+@include('portal._status')
 @if ($plan->objectives)<div class="card"><h2>{{ __('atlas.objectives') }}</h2><p style="white-space:pre-line;margin:0">{{ $plan->objectives }}</p></div>@endif
 @include('plans._visual', ['rows' => $rows, 'amounts' => $amounts])
 @if ($amounts)<p class="vat-note">{{ $plan->client->vatNote() }}</p>@endif
@@ -34,7 +35,7 @@
 @if (! empty($commission))<section class="tab-panel" data-panel="commissie" role="tabpanel">@include('portal._commission')</section>@endif
 @if (count($rows))
 <section class="tab-panel" data-panel="cijfers" role="tabpanel">
-<div class="card v-card"><div class="v-head"><h2>{{ $amounts ? __('atlas.details_table') : __('atlas.details_table_plain') }}</h2>@if ($amounts)<span class="muted small">{{ $plan->client->vatNote() }}</span>@endif</div>
+<div class="card v-card"><div class="v-head"><h2>{{ __('atlas.tab_figures') }}</h2>@if ($amounts)<span class="muted small">{{ $plan->client->vatNote() }}</span>@endif</div>
 @include('plans._budget', ['rows' => $rows, 'amounts' => $amounts, 'internal' => false])
 </div>
 </section>

@@ -110,9 +110,11 @@ return [
     'results_note' => 'Cijfers uit de maandrapporten, nagekeken door ons team. Verwacht = wat het plan voor die maanden voorzag.',
     'reports' => 'Rapporten',
     'tab_overview' => 'Overzicht',
-    'tab_figures' => 'Cijfers per maand',
+    'tab_figures' => 'Plan per maand',
     'tab_followup' => 'Beslissingen en taken',
     'results_per_month' => 'Per maand',
     'average' => 'Gemiddeld',
     'results_month_note' => 'Het percentage is de afwijking tegenover wat het plan voor die maand verwacht: +20% is 20% meer dan verwacht. Bij CPM en CPC is lager beter. Bereik telt niet op over maanden, omdat dezelfde mensen terugkomen.',
+    'status_until' => 'Stand tot en met :month',
+    'status_open' => 'Bekijk de resultaten',
 ];

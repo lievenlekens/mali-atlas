@@ -110,9 +110,11 @@ return [
     'results_note' => 'Chiffres des rapports mensuels, vérifiés par notre équipe. Prévu = ce que le plan prévoyait pour ces mois.',
     'reports' => 'Rapports',
     'tab_overview' => 'Aperçu',
-    'tab_figures' => 'Chiffres par mois',
+    'tab_figures' => 'Plan par mois',
     'tab_followup' => 'Décisions et tâches',
     'results_per_month' => 'Par mois',
     'average' => 'Moyenne',
     'results_month_note' => 'Le pourcentage est l\'écart par rapport à ce que le plan prévoit pour ce mois : +20% signifie 20% de plus que prévu. Pour le CPM et le CPC, plus bas est mieux. La portée ne s\'additionne pas sur les mois, car les mêmes personnes reviennent.',
+    'status_until' => 'Situation jusqu\'à fin :month',
+    'status_open' => 'Voir les résultats',
 ];
