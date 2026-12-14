@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\AdCreative;
 use App\Models\Plan;
 use App\Models\Report;
 use App\Models\Result;
 use App\Services\BudgetCalculator;
+use App\Services\PptxReport;
 use App\Services\ReportReader;
 use App\Services\ResultMatcher;
 use App\Support\Access;
@@ -32,7 +34,7 @@ class ResultController extends Controller
         $data = $request->validate([
             'month' => 'required|integer|min:1|max:12',
             'title' => 'nullable|string|max:150',
-            'file' => 'required|file|max:20480|mimes:pdf,csv,txt,xlsx',
+            'file' => 'required|file|max:40960|mimes:pdf,csv,txt,xlsx,pptx',
             'visible_to_client' => 'nullable|boolean',
         ]);
         $file = $request->file('file');
@@ -62,11 +64,23 @@ class ResultController extends Controller
         $rows = BudgetCalculator::for($plan)->rows();
         $error = null;
         $campaigns = [];
+        $checks = [];
+        $month = $report->month;
+        $creatives = 0;
         try {
-            $campaigns = ReportReader::campaigns(ReportReader::table(Storage::disk('local')->path($report->path), $report->extension()));
+            $file = Storage::disk('local')->path($report->path);
+            if ($report->extension() === 'pptx') {
+                $pptx = new PptxReport($file);
+                $read = $pptx->read();
+                [$campaigns, $checks] = [$read['campaigns'], $read['checks']];
+                $month = $read['month'] ?: $month;
+                $creatives = count($pptx->creatives());
+            } else {
+                $campaigns = ReportReader::campaigns(ReportReader::table($file, $report->extension()));
+            }
             $m = new ResultMatcher($rows);
             foreach ($campaigns as &$c) {
-                $c['suggest'] = $m->suggest($c['name']);
+                $c['suggest'] = $this->byHint($rows, $c['hint'] ?? null) ?? $m->suggest($c['name']);
             }
             unset($c);
             if (! $campaigns) {
@@ -76,7 +90,23 @@ class ResultController extends Controller
             $error = $e->getMessage();
         }
 
-        return view('results.process', compact('plan', 'report', 'rows', 'campaigns', 'error'));
+        return view('results.process', compact('plan', 'report', 'rows', 'campaigns', 'error', 'checks', 'month', 'creatives'));
+    }
+
+    /** Kanaal en markt die het rapport zelf aangeeft (bv. "BENL Facebook Video" = Facebook video in België). */
+    private function byHint(array $rows, ?array $hint): ?array
+    {
+        if (! $hint) {
+            return null;
+        }
+        $norm = fn ($s) => mb_strtolower(\Illuminate\Support\Str::ascii((string) $s));
+        foreach ($rows as $r) {
+            if ($norm($r['placement']->channel) === $norm($hint['channel']) && $norm($r['market']->name) === $norm($hint['market'])) {
+                return ['placement_id' => $r['placement']->id, 'sure' => true];
+            }
+        }
+
+        return null;
     }
 
     public function confirm(Request $request, Plan $plan, Report $report)
@@ -91,6 +121,9 @@ class ResultController extends Controller
             'rows.*.clicks' => 'nullable|numeric|min:0',
             'rows.*.reach' => 'nullable|numeric|min:0',
             'rows.*.spend' => 'nullable|numeric|min:0',
+            'rows.*.cpm' => 'nullable|numeric|min:0|max:1000',
+            'rows.*.cpc' => 'nullable|numeric|min:0|max:1000',
+            'creatives' => 'nullable|boolean',
         ]);
         $valid = $plan->markets()->with('placements')->get()->flatMap->placements->pluck('id')->all();
         $sum = [];
@@ -104,11 +137,19 @@ class ResultController extends Controller
                     $sum[$pid][$f] = ($sum[$pid][$f] ?? 0) + (float) $r[$f];
                 }
             }
+            // CPM gewogen op views, CPC gewogen op kliks
+            if (! empty($r['cpm']) && ! empty($r['impressions'])) {
+                $sum[$pid]['_cpm'][] = [(float) $r['cpm'], (float) $r['impressions']];
+            }
+            if (! empty($r['cpc']) && ! empty($r['clicks'])) {
+                $sum[$pid]['_cpc'][] = [(float) $r['cpc'], (float) $r['clicks']];
+            }
         }
+        $avg = fn ($pairs) => $pairs ? round(array_sum(array_map(fn ($x) => $x[0] * $x[1], $pairs)) / max(1, array_sum(array_column($pairs, 1))), 3) : null;
         if (! $sum) {
             return back()->withErrors(['rows' => 'Kies bij minstens één campagne een kanaal.']);
         }
-        DB::transaction(function () use ($sum, $plan, $report, $data, $request) {
+        DB::transaction(function () use ($sum, $plan, $report, $data, $request, $avg) {
             foreach ($sum as $pid => $v) {
                 Result::updateOrCreate(['placement_id' => $pid, 'month' => $data['month']], [
                     'plan_id' => $plan->id,
@@ -116,14 +157,71 @@ class ResultController extends Controller
                     'clicks' => isset($v['clicks']) ? (int) round($v['clicks']) : null,
                     'reach' => isset($v['reach']) ? (int) round($v['reach']) : null,
                     'spend' => isset($v['spend']) ? round($v['spend'], 2) : null,
+                    'cpm' => $avg($v['_cpm'] ?? []),
+                    'cpc' => $avg($v['_cpc'] ?? []),
                     'report_id' => $report->id, 'confirmed_by' => $request->user()->id,
                 ]);
             }
             $report->forceFill(['processed_at' => now(), 'month' => $data['month']])->save();
         });
         Activity::record('resultaten bevestigd', $plan, details: Plan::MONTHS[$data['month'] - 1].': '.count($sum).' kanaal/kanalen uit '.$report->title);
+        $n = $report->extension() === 'pptx' && $request->boolean('creatives') ? $this->saveCreatives($plan, $report, (int) $data['month']) : 0;
 
-        return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', 'Resultaten van '.Plan::MONTHS[$data['month'] - 1].' bevestigd voor '.count($sum).' kanaal/kanalen.');
+        return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', 'Resultaten van '.Plan::MONTHS[$data['month'] - 1].' bevestigd voor '.count($sum).' kanaal/kanalen.'.($n ? ' '.$n.' advertenties toegevoegd.' : ''));
+    }
+
+    /** Advertentiebeelden uit het rapport bewaren (een vorige verwerking van hetzelfde rapport wordt vervangen). */
+    private function saveCreatives(Plan $plan, Report $report, int $month): int
+    {
+        try {
+            $pptx = new PptxReport(Storage::disk('local')->path($report->path));
+            $list = $pptx->creatives();
+        } catch (\Throwable) {
+            return 0;
+        }
+        foreach (AdCreative::where('report_id', $report->id)->get() as $old) {
+            Storage::disk('local')->delete($old->path);
+            $old->delete();
+        }
+        $n = 0;
+        foreach ($list as $i => $c) {
+            $jpg = $pptx->jpeg($c['media']);
+            if (! $jpg) {
+                continue;
+            }
+            $path = 'creatives/'.$plan->id.'/'.$report->id.'/'.($i + 1).'.jpg';
+            Storage::disk('local')->put($path, $jpg);
+            $size = @getimagesizefromstring($jpg) ?: [null, null];
+            AdCreative::create(['plan_id' => $plan->id, 'report_id' => $report->id, 'month' => $month, 'channel' => $c['channel'], 'market' => $c['market'],
+                'caption' => $c['caption'] ? mb_substr($c['caption'], 0, 500) : null, 'path' => $path, 'width' => $size[0], 'height' => $size[1], 'position' => $i]);
+            $n++;
+        }
+        if ($n) {
+            Activity::record('advertenties toegevoegd', $plan, details: $n.' beelden uit '.$report->title);
+        }
+
+        return $n;
+    }
+
+    /** Advertentiebeeld tonen: intern, of een klant (geen partner) die het plan mag zien, als het beeld zichtbaar is. */
+    public function creative(Request $request, AdCreative $creative)
+    {
+        $u = $request->user();
+        $plan = $creative->plan;
+        $ok = $u->isInternal() ? Access::canSeePlan($u, $plan)
+            : ($creative->visible && $plan->isShared() && Access::canSeePlan($u, $plan) && Access::roleAt($u, $plan->client_id) !== 'partner');
+        abort_unless($ok && Storage::disk('local')->exists($creative->path), 404);
+
+        return response(Storage::disk('local')->get($creative->path), 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=86400']);
+    }
+
+    public function toggleCreative(Request $request, Plan $plan, AdCreative $creative)
+    {
+        $this->manage($request, $plan);
+        abort_unless($creative->plan_id === $plan->id, 404);
+        $creative->forceFill(['visible' => ! $creative->visible])->save();
+
+        return redirect()->to(route('plans.show', $plan).'#resultaten')->with('status', $creative->visible ? 'Advertentie weer zichtbaar voor de klant.' : 'Advertentie verborgen voor de klant.');
     }
 
     /** Cijfers van één maand met de hand invullen of verbeteren (bv. uit een PDF-rapport). */

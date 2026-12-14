@@ -140,4 +140,9 @@ return [
     'footer_account' => 'My account',
     'footer_by' => 'A platform by',
     'calendar_open_hint' => 'Click a country to see its channels.',
+    'ads_title' => 'Ads',
+    'ads_open' => 'View larger',
+    'ads_other' => 'Ad',
+    'ads_note' => 'Visuals from that month\'s report. Click a visual to see it larger.',
+    'close' => 'Close',
 ];

@@ -227,6 +227,9 @@ class SelfTest extends Command
         $this->check('Lijn over een ander project op een factuur met meer lijnen: geen verkeerd voorstel', $d['plan'] === null);
         $this->check('Exact: betaaldatum komt uit Exact (10-02-2026), openstaande heeft er geen', $inv['GL-1']['paid_on']?->format('Y-m-d') === '2026-02-10' && $inv['GL-2']['paid_on'] === null);
         $this->check('Scherm beslisser toont bedragen', str_contains($html($boss) ?? '', '34.272'));
+        // Het interne plan (met commissie, opvolging, markten) moet voor een beheerder zonder fout tonen
+        $plan->forceFill(['commission_pct' => 10, 'commission_partner' => 'Testpartner'])->save();
+        $this->check('Intern plan toont zonder fout, met commissie en markten', str_contains($this->renderInternal($admin, $plan) ?? '', 'Zo rekenen we'));
         $this->check('Scherm beslisser toont de opdeling mediakost en management fee', str_contains($html($boss) ?? '', 'Mediakost') && str_contains($html($boss) ?? '', 'Management fee'));
         $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));
         $this->check('Scherm partner toont alleen zichtbare kanalen', str_contains($html($partner) ?? '', 'Facebook') && ! str_contains($html($partner) ?? '', 'Google Ads'));
@@ -254,6 +257,24 @@ class SelfTest extends Command
     }
 
     /** Rendert de klantweergave zoals de gebruiker ze zou krijgen; null als de toegang geweigerd wordt. */
+    private function renderInternal(User $u, Plan $plan): ?string
+    {
+        Auth::login($u);
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag);
+        $req = \Illuminate\Http\Request::create('/plannen/'.$plan->id, 'GET');
+        $req->setUserResolver(fn () => $u);
+        app()->instance('request', $req);
+        try {
+            return app(\App\Http\Controllers\PlanController::class)->show($req, $plan->fresh())->render();
+        } catch (\Throwable $e) {
+            $this->line('   '.$e->getMessage());
+
+            return null;
+        } finally {
+            Auth::logout();
+        }
+    }
+
     private function render(User $u, Plan $plan): ?string
     {
         Auth::login($u);

@@ -140,4 +140,9 @@ return [
     'footer_account' => 'Mijn account',
     'footer_by' => 'Een platform van',
     'calendar_open_hint' => 'Klik op een land om de kanalen te zien.',
+    'ads_title' => 'Advertenties',
+    'ads_open' => 'Groter bekijken',
+    'ads_other' => 'Advertentie',
+    'ads_note' => 'Beelden uit het maandrapport van die maand. Klik op een beeld om het groter te zien.',
+    'close' => 'Sluiten',
 ];

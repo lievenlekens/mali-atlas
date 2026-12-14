@@ -140,4 +140,9 @@ return [
     'footer_account' => 'Mon compte',
     'footer_by' => 'Une plateforme de',
     'calendar_open_hint' => 'Cliquez sur un pays pour voir les canaux.',
+    'ads_title' => 'Publicités',
+    'ads_open' => 'Agrandir',
+    'ads_other' => 'Publicité',
+    'ads_note' => 'Visuels du rapport mensuel de ce mois. Cliquez sur un visuel pour l\'agrandir.',
+    'close' => 'Fermer',
 ];

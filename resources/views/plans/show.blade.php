@@ -82,6 +82,7 @@
 @if ($canManage && count($rows))
 <section class="tab-panel" data-panel="resultaten" role="tabpanel">
 @php($results = $plan->results()->get())
+@include('portal._creatives', ['creatives' => $plan->creatives()->get(), 'manage' => true])
 @include('portal._results_months', ['results' => $results])
 @php($reports = $plan->reports()->get())
 @php($withData = $results->pluck('month')->unique()->sort()->values())
@@ -91,7 +92,7 @@
   <form method="post" action="{{ route('results.upload', $plan) }}" enctype="multipart/form-data" class="res-upload">@csrf
     <div class="field"><label>Maand</label><select name="month">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<option value="{{ $i + 1 }}" @selected($rm === $i + 1)>{{ $mn }}</option>@endforeach</select></div>
     <div class="field"><label>Titel (optioneel)</label><input type="text" name="title" placeholder="bv. Rapport Meta oktober"></div>
-    <div class="field"><label>Bestand (CSV of Excel uit Meta, Google Ads of TikTok, of een PDF)</label><input type="file" name="file" accept=".csv,.txt,.xlsx,.pdf" required></div>
+    <div class="field"><label>Bestand: het maandrapport in PowerPoint, een CSV of Excel uit Meta, Google Ads of TikTok, of een PDF</label><input type="file" name="file" accept=".pptx,.csv,.txt,.xlsx,.pdf" required></div>
     <label class="check"><input type="checkbox" name="visible_to_client" value="1"> Rapport ook tonen aan de klant</label>
     <button class="btn gold">Opladen</button>
   </form>
@@ -175,7 +176,7 @@
   @php($budgetYear = collect($rows)->sum('yearly'))
   @php($feeCh = collect($rows)->filter(fn ($r) => (float) $r['placement']->management_fee > 0))
   @php($feeText = \App\Support\Format::feeExplain($rows))
-  <p class="cm-how"><strong>Zo rekenen we:</strong> jaarbudget {{ $F::eur($budgetYear) }} − management fee {{ $F::eur($feeYear) }} ({{ $feeText }}) = mediakost {{ $F::eur($budgetYear - $feeYear) }} × {{ $F::pct($plan->commission_pct) }} = {{ $F::eur(array_sum($cm)) }} commissie@if ($plan->invoice_mode === 'gelijk'), gelijk verdeeld: {{ $F::eur(array_sum($cm) / 12) }} per maand.@else, per maand volgens de mediakost van die maand.@endif
+  <p class="cm-how"><strong>Zo rekenen we:</strong> jaarbudget {{ $F::eur($budgetYear) }} − management fee {{ $F::eur($feeYear) }} ({{ $feeText }}) = mediakost {{ $F::eur($budgetYear - $feeYear) }} × {{ $F::pct($plan->commission_pct) }} = {{ $F::eur(array_sum($cm)) }} commissie @if ($plan->invoice_mode === 'gelijk'), gelijk verdeeld: {{ $F::eur(array_sum($cm) / 12) }} per maand.@else, per maand volgens de mediakost van die maand.@endif
     <span class="muted">De klant ziet dezelfde berekening.</span></p>
   <div class="cm-total">
     <div><span class="l">Berekende commissie</span><span class="n">{{ $F::eur(array_sum($cm)) }}</span></div>

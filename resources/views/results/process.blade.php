@@ -10,14 +10,20 @@
 <div class="errors">{{ $error }}</div>
 <p><a class="btn ghost" href="{{ route('plans.show', $plan) }}#resultaten">Terug, en de cijfers met de hand invullen</a></p>
 @else
+@if ($checks)
+<div class="card checks"><h2>Wat Atlas in het rapport opmerkte</h2>
+  <ul>@foreach ($checks as $c)<li>{{ $c }}</li>@endforeach</ul>
+  <p class="small muted">Kijk deze punten na voor je bevestigt. Je kan elk cijfer hieronder nog aanpassen.</p>
+</div>
+@endif
 <form method="post" action="{{ route('results.confirm', [$plan, $report]) }}">@csrf
 <div class="card">
   <div class="v-head"><h2>Campagnes in het rapport</h2>
     <div class="actions"><label class="small muted" for="month">Maand</label>
-      <select name="month" id="month">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<option value="{{ $i + 1 }}" @selected($report->month === $i + 1)>{{ $mn }} {{ $plan->year }}</option>@endforeach</select></div></div>
+      <select name="month" id="month">@foreach (\App\Models\Plan::MONTHS as $i => $mn)<option value="{{ $i + 1 }}" @selected(($month ?? $report->month) === $i + 1)>{{ $mn }} {{ $plan->year }}</option>@endforeach</select></div></div>
   <p class="small muted" style="margin-top:-6px">Campagnes die bij hetzelfde kanaal horen, telt Atlas op. Bestaande cijfers van dat kanaal in die maand worden vervangen. Kies "niet gebruiken" voor campagnes die niet bij dit plan horen.</p>
   <table>
-    <tr><th>Campagne</th><th>Kanaal in het plan</th><th class="num">Impressies</th><th class="num">Klikken</th><th class="num">Bereik</th><th class="num">Kosten (intern)</th></tr>
+    <tr><th>Campagne</th><th>Kanaal in het plan</th><th class="num">Impressies</th><th class="num">Klikken</th><th class="num">Bereik</th><th class="num">CPM</th><th class="num">CPC</th><th class="num">Kosten (intern)</th></tr>
     @foreach ($campaigns as $i => $c)
     <tr>
       <td>{{ $c['name'] }}@unless ($c['suggest']['sure'])<div class="small muted">{{ $c['suggest']['placement_id'] ? 'Voorstel, kijk na' : 'Geen kanaal herkend' }}</div>@endunless</td>
@@ -26,10 +32,15 @@
       <td class="num"><input type="number" name="rows[{{ $i }}][impressions]" value="{{ $c['impressions'] }}" min="0" style="width:120px" aria-label="Impressies"></td>
       <td class="num"><input type="number" name="rows[{{ $i }}][clicks]" value="{{ $c['clicks'] }}" min="0" style="width:100px" aria-label="Klikken"></td>
       <td class="num"><input type="number" name="rows[{{ $i }}][reach]" value="{{ $c['reach'] }}" min="0" style="width:110px" aria-label="Bereik"></td>
+      <td class="num"><input type="number" name="rows[{{ $i }}][cpm]" value="{{ $c['cpm'] ?? '' }}" min="0" step="0.001" style="width:80px" aria-label="CPM"></td>
+      <td class="num"><input type="number" name="rows[{{ $i }}][cpc]" value="{{ $c['cpc'] ?? '' }}" min="0" step="0.001" style="width:80px" aria-label="CPC"></td>
       <td class="num"><input type="number" name="rows[{{ $i }}][spend]" value="{{ $c['spend'] }}" min="0" step="0.01" style="width:110px" aria-label="Kosten"></td>
     </tr>
     @endforeach
   </table>
+  @if (($creatives ?? 0) > 0)
+  <label class="check" style="margin-top:14px"><input type="checkbox" name="creatives" value="1" checked> Ook de {{ $creatives }} advertentiebeelden uit het rapport bij deze maand zetten (de klant ziet ze bij de resultaten; je kan er nadien verbergen)</label>
+  @endif
   <div class="actions" style="margin-top:14px;justify-content:flex-end"><a class="btn ghost" href="{{ route('plans.show', $plan) }}#resultaten">Annuleren</a><button class="btn gold">Bevestigen en in het plan zetten</button></div>
 </div>
 </form>

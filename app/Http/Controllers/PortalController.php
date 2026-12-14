@@ -66,6 +66,8 @@ class PortalController extends Controller
         $results = \App\Models\Result::whereIn('placement_id', array_map(fn ($r) => $r['placement']->id, $rows))->get();
         $reports = $asClient === 'partner' ? collect() : $plan->reports()->where('visible_to_client', true)->get();
 
-        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient', 'commission', 'results', 'reports');
+        $creatives = $asClient === 'partner' ? collect() : $plan->creatives()->where('visible', true)->get();
+
+        return compact('plan', 'calc', 'rows', 'amounts', 'tasks', 'decisions', 'asClient', 'commission', 'results', 'reports', 'creatives');
     }
 }

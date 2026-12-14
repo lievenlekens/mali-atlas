@@ -27,6 +27,6 @@ class Report extends Model
 
     public function readable(): bool
     {
-        return in_array($this->extension(), ['csv', 'txt', 'tsv', 'xlsx'], true);
+        return in_array($this->extension(), ['csv', 'txt', 'tsv', 'xlsx', 'pptx'], true);
     }
 }
