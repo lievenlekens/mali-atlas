@@ -112,4 +112,7 @@ return [
     'tab_overview' => 'Overview',
     'tab_figures' => 'Figures per month',
     'tab_followup' => 'Decisions and tasks',
+    'results_per_month' => 'Per month',
+    'average' => 'Average',
+    'results_month_note' => 'The percentage compares with what the plan expects for that month. For CPM and CPC, lower is better. Reach does not add up across months, because the same people come back.',
 ];

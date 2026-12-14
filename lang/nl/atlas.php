@@ -112,4 +112,7 @@ return [
     'tab_overview' => 'Overzicht',
     'tab_figures' => 'Cijfers per maand',
     'tab_followup' => 'Beslissingen en taken',
+    'results_per_month' => 'Per maand',
+    'average' => 'Gemiddeld',
+    'results_month_note' => 'Het percentage vergelijkt met wat het plan voor die maand verwacht. Bij CPM en CPC is lager beter. Bereik telt niet op over maanden, omdat dezelfde mensen terugkomen.',
 ];

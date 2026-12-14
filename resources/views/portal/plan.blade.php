@@ -30,7 +30,7 @@
 @include('plans._visual', ['rows' => $rows, 'amounts' => $amounts])
 @if ($amounts)<p class="vat-note">{{ $plan->client->vatNote() }}</p>@endif
 </section>
-@if ($hasResults)<section class="tab-panel" data-panel="resultaten" role="tabpanel">@include('portal._results')</section>@endif
+@if ($hasResults)<section class="tab-panel" data-panel="resultaten" role="tabpanel">@include('portal._results')@include('portal._results_months')</section>@endif
 @if (! empty($commission))<section class="tab-panel" data-panel="commissie" role="tabpanel">@include('portal._commission')</section>@endif
 @if (count($rows))
 <section class="tab-panel" data-panel="cijfers" role="tabpanel">

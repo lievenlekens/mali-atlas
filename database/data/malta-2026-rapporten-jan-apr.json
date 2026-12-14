@@ -10,7 +10,9 @@
     "campaign": "Responsive Ads BEFR",
     "impressions": 305414,
     "clicks": 6154,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.09
    },
    {
     "channel": "Google Ads",
@@ -18,7 +20,9 @@
     "campaign": "Responsive Ads BENL",
     "impressions": 540944,
     "clicks": 12547,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.08
    },
    {
     "channel": "Google Ads",
@@ -26,7 +30,9 @@
     "campaign": "Responsive Ads LUX",
     "impressions": 210587,
     "clicks": 4005,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.09
    },
    {
     "channel": "Facebook",
@@ -34,7 +40,9 @@
     "campaign": "Facebook Ads BENL",
     "impressions": 104844,
     "clicks": 1399,
-    "reach": 80454
+    "reach": 80454,
+    "cpm": 3.87,
+    "cpc": 0.29
    },
    {
     "channel": "Facebook",
@@ -42,7 +50,9 @@
     "campaign": "Facebook Ads BEFR",
     "impressions": 67587,
     "clicks": 854,
-    "reach": 48744
+    "reach": 48744,
+    "cpm": 3.79,
+    "cpc": 0.3
    },
    {
     "channel": "Facebook",
@@ -50,7 +60,9 @@
     "campaign": "Facebook Ads LUX",
     "impressions": 66985,
     "clicks": 825,
-    "reach": 47598
+    "reach": 47598,
+    "cpm": 3.82,
+    "cpc": 0.31
    },
    {
     "channel": "Facebook",
@@ -58,7 +70,9 @@
     "campaign": "Post push 15/01",
     "impressions": 11500,
     "clicks": null,
-    "reach": 9874
+    "reach": 9874,
+    "cpm": null,
+    "cpc": null
    },
    {
     "channel": "Facebook",
@@ -66,7 +80,9 @@
     "campaign": "Post push 20/01",
     "impressions": 7000,
     "clicks": null,
-    "reach": 5698
+    "reach": 5698,
+    "cpm": null,
+    "cpc": null
    },
    {
     "channel": "Facebook",
@@ -74,7 +90,9 @@
     "campaign": "Post push 22/01",
     "impressions": 12500,
     "clicks": null,
-    "reach": 10548
+    "reach": 10548,
+    "cpm": null,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -82,7 +100,9 @@
     "campaign": "Facebook Video BENL",
     "impressions": 128746,
     "clicks": 217,
-    "reach": 90212
+    "reach": 90212,
+    "cpm": 3.92,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -90,7 +110,9 @@
     "campaign": "Facebook Video BEFR",
     "impressions": 100587,
     "clicks": 187,
-    "reach": 75874
+    "reach": 75874,
+    "cpm": 3.94,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -98,7 +120,9 @@
     "campaign": "Facebook Video LUX",
     "impressions": 51468,
     "clicks": 68,
-    "reach": 32874
+    "reach": 32874,
+    "cpm": 3.95,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -106,7 +130,9 @@
     "campaign": "Instagram Video BENL",
     "impressions": 113584,
     "clicks": 201,
-    "reach": 70211
+    "reach": 70211,
+    "cpm": 3.93,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -114,7 +140,9 @@
     "campaign": "Instagram Video BEFR",
     "impressions": 64745,
     "clicks": 97,
-    "reach": 29541
+    "reach": 29541,
+    "cpm": 3.95,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -122,7 +150,9 @@
     "campaign": "Instagram Video LUX",
     "impressions": 51983,
     "clicks": 51,
-    "reach": 30121
+    "reach": 30121,
+    "cpm": 3.96,
+    "cpc": null
    },
    {
     "channel": "TikTok",
@@ -130,7 +160,9 @@
     "campaign": "TikTok @visitmalta.be",
     "impressions": 333178,
     "clicks": 551,
-    "reach": 270401
+    "reach": 270401,
+    "cpm": 1.79,
+    "cpc": null
    }
   ],
   "2": [
@@ -140,7 +172,9 @@
     "campaign": "Responsive Ads BEFR",
     "impressions": 470451,
     "clicks": 9543,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.09
    },
    {
     "channel": "Google Ads",
@@ -148,7 +182,9 @@
     "campaign": "Responsive Ads BENL",
     "impressions": 880967,
     "clicks": 20987,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.08
    },
    {
     "channel": "Google Ads",
@@ -156,7 +192,9 @@
     "campaign": "Responsive Ads LUX",
     "impressions": 320984,
     "clicks": 6133,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.09
    },
    {
     "channel": "Facebook",
@@ -164,7 +202,9 @@
     "campaign": "Facebook Ads BENL",
     "impressions": 244659,
     "clicks": 3125,
-    "reach": 180544
+    "reach": 180544,
+    "cpm": 3.7,
+    "cpc": 0.29
    },
    {
     "channel": "Facebook",
@@ -172,7 +212,9 @@
     "campaign": "Facebook Ads BEFR",
     "impressions": 117469,
     "clicks": 1487,
-    "reach": 80564
+    "reach": 80564,
+    "cpm": 3.8,
+    "cpc": 0.3
    },
    {
     "channel": "Facebook",
@@ -180,7 +222,9 @@
     "campaign": "Facebook Ads LUX",
     "impressions": 104689,
     "clicks": 1299,
-    "reach": 55489
+    "reach": 55489,
+    "cpm": 3.85,
+    "cpc": 0.31
    },
    {
     "channel": "Facebook",
@@ -188,7 +232,9 @@
     "campaign": "Post push 04/02",
     "impressions": 61824,
     "clicks": null,
-    "reach": 32567
+    "reach": 32567,
+    "cpm": null,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -196,7 +242,9 @@
     "campaign": "Facebook Video BENL",
     "impressions": 257487,
     "clicks": 478,
-    "reach": 210364
+    "reach": 210364,
+    "cpm": 3.87,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -204,7 +252,9 @@
     "campaign": "Facebook Video BEFR",
     "impressions": 130565,
     "clicks": 199,
-    "reach": 100215
+    "reach": 100215,
+    "cpm": 3.93,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -212,7 +262,9 @@
     "campaign": "Facebook Video LUX",
     "impressions": 98512,
     "clicks": 141,
-    "reach": 67984
+    "reach": 67984,
+    "cpm": 3.95,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -220,7 +272,9 @@
     "campaign": "Instagram Video BENL",
     "impressions": 189617,
     "clicks": 299,
-    "reach": 114012
+    "reach": 114012,
+    "cpm": 3.92,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -228,7 +282,9 @@
     "campaign": "Instagram Video BEFR",
     "impressions": 116597,
     "clicks": 154,
-    "reach": 69554
+    "reach": 69554,
+    "cpm": 3.94,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -236,7 +292,9 @@
     "campaign": "Instagram Video LUX",
     "impressions": 89561,
     "clicks": 80,
-    "reach": 50121
+    "reach": 50121,
+    "cpm": 3.95,
+    "cpc": null
    },
    {
     "channel": "TikTok",
@@ -244,7 +302,9 @@
     "campaign": "TikTok @visitmalta.be",
     "impressions": 618798,
     "clicks": 789,
-    "reach": 456397
+    "reach": 456397,
+    "cpm": 1.79,
+    "cpc": null
    }
   ],
   "3": [
@@ -254,7 +314,9 @@
     "campaign": "Responsive Ads BEFR",
     "impressions": 472494,
     "clicks": 9602,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.09
    },
    {
     "channel": "Google Ads",
@@ -262,7 +324,9 @@
     "campaign": "Responsive Ads BENL",
     "impressions": 882998,
     "clicks": 21008,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.08
    },
    {
     "channel": "Google Ads",
@@ -270,7 +334,9 @@
     "campaign": "Responsive Ads LUX",
     "impressions": 321077,
     "clicks": 6168,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.09
    },
    {
     "channel": "Facebook",
@@ -278,7 +344,9 @@
     "campaign": "Facebook Ads BENL",
     "impressions": 184547,
     "clicks": 2490,
-    "reach": 140515
+    "reach": 140515,
+    "cpm": 3.91,
+    "cpc": 0.29
    },
    {
     "channel": "Facebook",
@@ -286,7 +354,9 @@
     "campaign": "Facebook Ads BEFR",
     "impressions": 122546,
     "clicks": 1599,
-    "reach": 110945
+    "reach": 110945,
+    "cpm": 3.91,
+    "cpc": 0.3
    },
    {
     "channel": "Facebook",
@@ -294,7 +364,9 @@
     "campaign": "Facebook Ads LUX",
     "impressions": 101586,
     "clicks": 1287,
-    "reach": 78987
+    "reach": 78987,
+    "cpm": 3.93,
+    "cpc": 0.31
    },
    {
     "channel": "Facebook",
@@ -302,7 +374,9 @@
     "campaign": "Post push 14/03",
     "impressions": 11803,
     "clicks": null,
-    "reach": 9987
+    "reach": 9987,
+    "cpm": null,
+    "cpc": null
    },
    {
     "channel": "Facebook",
@@ -310,7 +384,9 @@
     "campaign": "Post push 21/03",
     "impressions": 10486,
     "clicks": null,
-    "reach": 8647
+    "reach": 8647,
+    "cpm": null,
+    "cpc": null
    },
    {
     "channel": "Facebook",
@@ -318,7 +394,9 @@
     "campaign": "Post push 31/03",
     "impressions": 15145,
     "clicks": null,
-    "reach": 13484
+    "reach": 13484,
+    "cpm": null,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -326,7 +404,9 @@
     "campaign": "Facebook Video BENL",
     "impressions": 257984,
     "clicks": 487,
-    "reach": 210537
+    "reach": 210537,
+    "cpm": 3.87,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -334,7 +414,9 @@
     "campaign": "Facebook Video BEFR",
     "impressions": 130987,
     "clicks": 217,
-    "reach": 100301
+    "reach": 100301,
+    "cpm": 3.93,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -342,7 +424,9 @@
     "campaign": "Facebook Video LUX",
     "impressions": 99001,
     "clicks": 152,
-    "reach": 68741
+    "reach": 68741,
+    "cpm": 3.95,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -350,7 +434,9 @@
     "campaign": "Instagram Video BENL",
     "impressions": 189714,
     "clicks": 304,
-    "reach": 114124
+    "reach": 114124,
+    "cpm": 3.92,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -358,7 +444,9 @@
     "campaign": "Instagram Video BEFR",
     "impressions": 116987,
     "clicks": 158,
-    "reach": 69645
+    "reach": 69645,
+    "cpm": 3.94,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -366,7 +454,9 @@
     "campaign": "Instagram Video LUX",
     "impressions": 89547,
     "clicks": 78,
-    "reach": 50104
+    "reach": 50104,
+    "cpm": 3.95,
+    "cpc": null
    },
    {
     "channel": "TikTok",
@@ -374,7 +464,9 @@
     "campaign": "TikTok @visitmalta.be",
     "impressions": 663874,
     "clicks": 797,
-    "reach": 459274
+    "reach": 459274,
+    "cpm": 1.79,
+    "cpc": null
    }
   ],
   "4": [
@@ -384,7 +476,9 @@
     "campaign": "Responsive Ads BEFR",
     "impressions": 550657,
     "clicks": 11487,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.09
    },
    {
     "channel": "Google Ads",
@@ -392,7 +486,9 @@
     "campaign": "Responsive Ads BENL",
     "impressions": 999454,
     "clicks": 24009,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.08
    },
    {
     "channel": "Google Ads",
@@ -400,7 +496,9 @@
     "campaign": "Responsive Ads LUX",
     "impressions": 378541,
     "clicks": 7315,
-    "reach": null
+    "reach": null,
+    "cpm": null,
+    "cpc": 0.09
    },
    {
     "channel": "Facebook",
@@ -408,7 +506,9 @@
     "campaign": "Facebook Ads BENL",
     "impressions": 304516,
     "clicks": 3987,
-    "reach": 260656
+    "reach": 260656,
+    "cpm": 3.8,
+    "cpc": 0.29
    },
    {
     "channel": "Facebook",
@@ -416,7 +516,9 @@
     "campaign": "Facebook Ads BEFR",
     "impressions": 169554,
     "clicks": 2148,
-    "reach": 135641
+    "reach": 135641,
+    "cpm": 3.8,
+    "cpc": 0.3
    },
    {
     "channel": "Facebook",
@@ -424,7 +526,9 @@
     "campaign": "Facebook Ads LUX",
     "impressions": 118454,
     "clicks": 1451,
-    "reach": 89544
+    "reach": 89544,
+    "cpm": 3.8,
+    "cpc": 0.31
    },
    {
     "channel": "Facebook video",
@@ -432,7 +536,9 @@
     "campaign": "Facebook Video BENL",
     "impressions": 266874,
     "clicks": 486,
-    "reach": 220454
+    "reach": 220454,
+    "cpm": 3.87,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -440,7 +546,9 @@
     "campaign": "Facebook Video BEFR",
     "impressions": 158474,
     "clicks": 219,
-    "reach": 120987
+    "reach": 120987,
+    "cpm": 3.93,
+    "cpc": null
    },
    {
     "channel": "Facebook video",
@@ -448,7 +556,9 @@
     "campaign": "Facebook Video LUX",
     "impressions": 105987,
     "clicks": 153,
-    "reach": 72487
+    "reach": 72487,
+    "cpm": 3.95,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -456,7 +566,9 @@
     "campaign": "Instagram Video BENL",
     "impressions": 219565,
     "clicks": 339,
-    "reach": 129543
+    "reach": 129543,
+    "cpm": 3.92,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -464,7 +576,9 @@
     "campaign": "Instagram Video BEFR",
     "impressions": 134596,
     "clicks": 177,
-    "reach": 79412
+    "reach": 79412,
+    "cpm": 3.94,
+    "cpc": null
    },
    {
     "channel": "Instagram video",
@@ -472,7 +586,9 @@
     "campaign": "Instagram Video LUX",
     "impressions": 91458,
     "clicks": 119,
-    "reach": 53960
+    "reach": 53960,
+    "cpm": 3.95,
+    "cpc": null
    },
    {
     "channel": "TikTok",
@@ -480,8 +596,11 @@
     "campaign": "TikTok @visitmalta.be",
     "impressions": 617198,
     "clicks": 758,
-    "reach": 451987
+    "reach": 451987,
+    "cpm": 1.79,
+    "cpc": null
    }
   ]
- }
+ },
+ "note": "Bedragen (budget, kost) bewust niet overgenomen. CPM en CPC zoals in de rapporten, per campagne."
 }

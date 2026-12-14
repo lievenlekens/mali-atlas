@@ -82,6 +82,7 @@
 @if ($canManage && count($rows))
 <section class="tab-panel" data-panel="resultaten" role="tabpanel">
 @php($results = $plan->results()->get())
+@include('portal._results_months', ['results' => $results])
 @php($reports = $plan->reports()->get())
 @php($withData = $results->pluck('month')->unique()->sort()->values())
 @php($rm = (int) request('resultaten', $withData->last() ?? max(1, min(12, (int) $plan->year === (int) now()->year ? now()->month : 1))))

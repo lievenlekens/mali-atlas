@@ -288,3 +288,14 @@ table.budget td:first-child,table.budget th:first-child{position:sticky;left:0;b
 table.budget tr.market td{background:var(--light)}table.budget tr.market td:first-child{background:var(--light)}
 table.budget tbody tr:hover td,table.budget tr:not(.market):not(.total):hover td{background:#f7f9fb}
 table.budget tr.total td{background:#fff}
+
+/* Resultaten per maand */
+.seg{display:inline-flex;gap:2px;background:var(--light);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer}
+.seg button:hover{color:var(--navy)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(1,48,71,.15)}
+.rm-grid td.num{vertical-align:middle}
+.rm-v{display:block}
+.rm-p{display:block;font-size:11px;font-weight:500;margin-top:1px}
+.rm-p.pos{color:#1f7a4d}.rm-p.neg{color:#b5541c}
+.rm [hidden]{display:none!important}
