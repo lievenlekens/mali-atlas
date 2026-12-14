@@ -119,7 +119,9 @@ class ExactOnline
         $url = self::base().'/api/v1/'.$division.'/'.ltrim($path, '/');
         $rows = [];
         for ($page = 0; $url && $page < $maxPages; $page++) {
-            $r = Http::withToken($token)->acceptJson()->timeout(30)->get($url, $page === 0 ? $query : []);
+            // Exact laat $select weg in de link naar de volgende pagina, maar eist hem wel
+            $params = $page === 0 ? $query : (isset($query['$select']) && ! str_contains(urldecode($url), '$select') ? ['$select' => $query['$select']] : []);
+            $r = Http::withToken($token)->acceptJson()->timeout(30)->get($url, $params);
             if (! $r->successful()) {
                 $msg = $r->json('error.message.value') ?? $r->json('error.message') ?? mb_substr(strip_tags($r->body()), 0, 200);
                 throw new RuntimeException('Exact Online gaf een fout ('.$r->status().') bij '.$path.': '.(is_string($msg) ? $msg : json_encode($msg)));
