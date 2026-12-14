@@ -46,7 +46,7 @@ class ImportRates extends Command
         // Aandelen per markt moeten na de wijziging op 100% uitkomen.
         foreach (collect($todo)->groupBy(fn ($t) => $t[0]->id) as $group) {
             $m = $group[0][0];
-            $sum = $m->placements->sum(fn ($p) => (float) (collect($group)->first(fn ($t) => $t[1]->id === $p->id)[2]['share_pct'] ?? $p->share_pct));
+            $sum = $m->placements()->get()->sum(fn ($p) => (float) (collect($group)->first(fn ($t) => $t[1]->id === $p->id)[2]['share_pct'] ?? $p->share_pct));
             if (abs($sum - 100) > 0.01) {
                 $this->error('Aandelen in '.$m->name.' komen uit op '.$sum.'% in plaats van 100%. Niets gewijzigd.');
 
