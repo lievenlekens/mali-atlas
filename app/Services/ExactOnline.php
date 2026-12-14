@@ -25,6 +25,8 @@ class ExactOnline
         return \App\Support\Settings::get('exact_client_secret') ?: config('services.exact.client_secret');
     }
 
+    public static ?string $lastWarning = null;
+
     public static function configured(): bool
     {
         return filled(self::clientId()) && filled(self::clientSecret());
@@ -188,6 +190,7 @@ class ExactOnline
             } catch (RuntimeException $e) {
                 // Terugval: alleen open of niet open, zonder betaaldatum
                 report($e);
+                self::$lastWarning = $e->getMessage();
                 $open = self::get('read/financial/PayablesList', ['$filter' => "AccountId eq guid'".$id."'", '$select' => 'InvoiceNumber']);
                 $openNr = array_map('strval', array_column($open, 'InvoiceNumber'));
                 $payments = array_map(fn ($e) => ['EntryNumber' => $e['EntryNumber'] ?? null, 'Status' => in_array((string) ($e['EntryNumber'] ?? ''), $openNr, true) ? 20 : 40, 'EndDate' => null], $entries);
