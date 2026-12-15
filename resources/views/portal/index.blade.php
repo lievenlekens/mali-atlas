@@ -12,7 +12,7 @@
 @php($any = true)
 @php($byYear = $c->plans->groupBy(fn ($p) => $p->mainYear())->sortKeysDesc())
 <div class="card pi-card">
-  <div class="client-head">@if ($c->logo_path)<span class="logo-preview"><img src="{{ route('clients.logo.show', $c) }}" alt="{{ $c->name }}"></span>@endif@if ($c->logo_path)<h2 class="sr-only">{{ $c->name }}</h2>@else<h2>{{ $c->name }}</h2>@endif</div>
+  <div class="client-head">@if ($c->logo_path)<span class="logo-preview"><img src="{{ route('clients.logo.show', $c) }}" alt="{{ $c->name }}"></span>@endif @if ($c->logo_path)<h2 class="sr-only">{{ $c->name }}</h2>@else<h2>{{ $c->name }}</h2>@endif</div>
   @php($recent = $byYear->filter(fn ($ps, $y) => $y >= $thisYear))
   @php($older = $byYear->filter(fn ($ps, $y) => $y < $thisYear))
   @if ($recent->isEmpty() && $older->isNotEmpty())@php($recent = $older->take(1))@php($older = $older->slice(1))@endif

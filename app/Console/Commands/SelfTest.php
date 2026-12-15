@@ -245,6 +245,16 @@ class SelfTest extends Command
             Auth::logout();
         }
         $this->check('Cockpit toont zonder fout', $ck !== null && str_contains($ck, 'Open taken'));
+        Auth::login($boss);
+        try {
+            $mine = app(\App\Http\Controllers\PortalController::class)->index(tap(\Illuminate\Http\Request::create('/mijn'), fn ($r) => $r->setUserResolver(fn () => $boss)))->render();
+        } catch (\Throwable $e) {
+            $mine = null;
+            $this->line('   '.$e->getMessage());
+        } finally {
+            Auth::logout();
+        }
+        $this->check('Mijn plannen toont zonder fout voor de klant', $mine !== null && str_contains($mine, 'pi-plan'));
         $this->check('Intern plan toont zonder fout, met commissie en markten', str_contains($this->renderInternal($admin, $plan) ?? '', 'Zo rekenen we'));
         $this->check('Scherm beslisser toont de opdeling mediakost en management fee', str_contains($html($boss) ?? '', 'Mediakost') && str_contains($html($boss) ?? '', 'Management fee'));
         $this->check('Scherm medewerker toont geen bedragen', ! str_contains($html($staff) ?? '', '34.272') && ! str_contains($html($staff) ?? '', '144.000'));
